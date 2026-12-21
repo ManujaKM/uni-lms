@@ -1,0 +1,111 @@
+# [BRAND_NAME] LMS
+
+@AGENTS.md
+
+## Project goal
+
+A learning management system for a university tuition business in Sri Lanka.
+Students are 1st and 2nd year university students. We start with UCSC and
+later add private universities (SLIIT, NSBM, IIT). Students browse courses, pay,
+get enrolled, then watch video lessons (Bunny Stream) and read PDF notes. Admins
+create courses and lessons and post announcements.
+
+Most students use phones on mobile data. Design mobile-first and keep pages light.
+
+The brand name is a placeholder: change it in `src/lib/site.ts` (and this file).
+
+## Tech stack
+
+- **Next.js 16** (App Router, TypeScript, `src/` dir, Turbopack). Next 16 has
+  breaking changes: `middleware.ts` is now `src/proxy.ts`, and `cookies()`,
+  `headers()` and `params` are async. Check `node_modules/next/dist/docs/` first.
+- **React 19**
+- **Tailwind CSS v4** (config is in `src/app/globals.css`, there is no `tailwind.config`)
+- **shadcn/ui** (style `base-nova`, built on Base UI, not Radix). Add components with
+  `npx shadcn@latest add <name>`. Base UI uses a `render` prop, not `asChild`.
+- **Supabase** (Postgres, Auth, Storage, RLS) via `@supabase/supabase-js` + `@supabase/ssr`
+- **Bunny Stream** for video (signed/token-authenticated playback)
+- **ESLint** (next config + prettier) and **Prettier** (with Tailwind class sorting)
+
+## Commands
+
+```bash
+npm run dev          # dev server on http://localhost:3000
+npm run lint         # ESLint
+npm run typecheck    # tsc --noEmit
+npm run format       # Prettier write
+npm run build        # production build
+```
+
+Run `lint`, `typecheck` and `build` before committing.
+
+## Folder structure
+
+```
+src/
+  app/                    # routes (App Router). Server components by default.
+    layout.tsx            # root layout: header + footer
+    page.tsx              # home
+    courses/              # public course pages
+    login/                # auth
+  components/
+    ui/                   # shadcn/ui primitives (generated; edit sparingly)
+    layout/               # header, footer, mobile nav, logo
+  lib/
+    site.ts               # brand name, nav, site description
+    env.ts                # typed access to public env vars
+    utils.ts              # cn() helper
+    supabase/
+      client.ts           # browser client ("use client" components only)
+      server.ts           # server client (RSC, server actions, route handlers)
+      admin.ts            # service-role client: SERVER ONLY, bypasses RLS
+      proxy.ts            # session refresh used by src/proxy.ts
+  proxy.ts                # Next 16 proxy (formerly middleware)
+  types/
+    database.ts           # generated Supabase types
+supabase/
+  migrations/             # SQL migrations (timestamped, append-only)
+```
+
+## Coding rules
+
+1. **TypeScript strict.** No `any`; use `unknown` and narrow it. Use the generated
+   `Database` types for every Supabase query.
+2. **Server components by default.** Add `"use client"` only for interactivity
+   (state, effects, event handlers), and keep client components small and at the leaves.
+   Fetch data on the server.
+3. **Never expose the service role key to the client.** It lives only in
+   `SUPABASE_SERVICE_ROLE_KEY` (no `NEXT_PUBLIC_` prefix) and is used only through
+   `src/lib/supabase/admin.ts`, which imports `server-only`. Bunny keys
+   (`BUNNY_API_KEY`, `BUNNY_TOKEN_KEY`) are also server-only.
+4. **Always check enrollment on the server before serving paid content.** Before
+   returning a lesson, signed video URL or PDF link, verify on the server that
+   the user is signed in and has an active enrollment for that course. Never
+   rely on hiding a button in the UI. Video URLs must be short-lived signed URLs,
+   and PDFs come from private storage through signed URLs.
+5. **RLS on every table.** Enable Row Level Security on every table in the
+   migration that creates it. The anon/user client must never be able to read
+   paid content or other users' data.
+6. **Auth identity:** on the server, use `supabase.auth.getUser()` or `getClaims()`,
+   never `getSession()`, to trust who the user is.
+7. **Mutations** go through Server Actions or Route Handlers. Validate the input
+   and check authorization (role/enrollment) in each one.
+8. **Migrations** are SQL files in `supabase/migrations/`. Never edit an applied
+   migration; add a new one.
+9. **Mobile-first UI.** Write base styles for small screens, then add `sm:`/`md:`.
+   Tap targets should be at least 44px. Keep it simple and clean.
+10. **Secrets** go in `.env.local` (git-ignored). Document every new variable in `.env.example`.
+
+## Roadmap
+
+1. **Setup**: Next.js, Tailwind, shadcn/ui, Supabase clients, lint/format, layout ✅
+2. **Database**: schema (profiles, universities, courses, modules, lessons,
+   enrollments, payments, announcements), RLS policies, generated types
+3. **Auth**: sign up / login, profiles, roles (student/admin), protected routes
+4. **Public course pages**: course list (filter by university/year), course detail
+5. **Admin course editor**: create/edit courses, modules and lessons, upload PDFs, attach Bunny videos
+6. **Payments + enrollment**: checkout, payment confirmation (webhook/manual), enrollment records
+7. **Video/PDF lesson player**: Bunny signed playback, signed PDF URLs, enrollment-gated
+8. **Student dashboard + announcements**: my courses, progress, course announcements
+9. **Security review**: RLS audit, server-side checks, secret handling, rate limiting
+10. **Polish + deploy**: SEO, performance, error states, Vercel deploy, domain
