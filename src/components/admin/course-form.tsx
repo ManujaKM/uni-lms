@@ -1,0 +1,141 @@
+"use client";
+
+import { useActionState, useState } from "react";
+
+import {
+  CheckboxField,
+  Field,
+  FormAlert,
+  SelectField,
+  SubmitButton,
+} from "@/components/auth/form-parts";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { saveCourse, type AdminFormState } from "@/lib/admin/actions";
+import { slugify } from "@/lib/admin/validation";
+import { UNIVERSITIES } from "@/lib/auth/constants";
+import type { Course } from "@/types";
+
+const YEARS = [1, 2, 3, 4].map((y) => ({
+  value: String(y),
+  label: `Year ${y}`,
+}));
+const SEMESTERS = [1, 2].map((s) => ({
+  value: String(s),
+  label: `Semester ${s}`,
+}));
+
+export function CourseForm({ course }: { course?: Course }) {
+  const [state, action] = useActionState<AdminFormState, FormData>(
+    saveCourse,
+    {},
+  );
+  const fe = state.fieldErrors;
+  const v = state.values;
+
+  // New courses: the slug follows the title until the admin edits it.
+  const [title, setTitle] = useState(v?.title ?? course?.title ?? "");
+  const [slug, setSlug] = useState(v?.slug ?? course?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(Boolean(course));
+
+  return (
+    <form action={action} className="grid gap-5" noValidate>
+      <FormAlert error={state.error} message={state.message} />
+      {course && <input type="hidden" name="courseId" value={course.id} />}
+
+      <Field
+        label="Title"
+        name="title"
+        required
+        value={title}
+        onChange={(e) => {
+          setTitle(e.target.value);
+          if (!slugTouched) setSlug(slugify(e.target.value));
+        }}
+        errors={fe?.title}
+      />
+      <Field
+        label="URL slug"
+        name="slug"
+        required
+        value={slug}
+        onChange={(e) => {
+          setSlugTouched(true);
+          setSlug(e.target.value);
+        }}
+        hint={`Page address: /courses/${slug || "…"}${course ? " (changing it breaks old links)" : ""}`}
+        errors={fe?.slug}
+      />
+
+      <div className="grid gap-2">
+        <Label htmlFor="description">Description</Label>
+        <Textarea
+          id="description"
+          name="description"
+          rows={7}
+          defaultValue={v?.description ?? course?.description ?? ""}
+          className="text-base md:text-sm"
+          aria-invalid={fe?.description ? true : undefined}
+        />
+        <p className="text-xs text-muted-foreground">
+          Shown on the course page. Leave a blank line between paragraphs.
+        </p>
+        {fe?.description && (
+          <p className="text-sm text-destructive">{fe.description[0]}</p>
+        )}
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-3">
+        <SelectField
+          label="University"
+          name="university"
+          options={UNIVERSITIES}
+          defaultValue={v?.university ?? course?.university}
+          errors={fe?.university}
+        />
+        <SelectField
+          label="Year"
+          name="year"
+          options={YEARS}
+          defaultValue={v?.year ?? (course ? String(course.year) : undefined)}
+          errors={fe?.year}
+        />
+        <SelectField
+          label="Semester"
+          name="semester"
+          options={SEMESTERS}
+          defaultValue={
+            v?.semester ?? (course ? String(course.semester) : undefined)
+          }
+          errors={fe?.semester}
+        />
+      </div>
+
+      <Field
+        label="Price (LKR)"
+        name="priceLkr"
+        type="number"
+        inputMode="numeric"
+        min={0}
+        step={1}
+        required
+        defaultValue={v?.priceLkr ?? (course ? String(course.price_lkr) : "")}
+        hint="Whole rupees, e.g. 4500. Use 0 for a free course."
+        errors={fe?.priceLkr}
+      />
+
+      <CheckboxField
+        label="Published"
+        name="isPublished"
+        defaultChecked={course?.is_published ?? false}
+        hint="Published courses appear on the website. Leave unticked while you build it."
+      />
+
+      <div className="sm:max-w-xs">
+        <SubmitButton pendingText="Saving…">
+          {course ? "Save changes" : "Create course"}
+        </SubmitButton>
+      </div>
+    </form>
+  );
+}

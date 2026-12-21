@@ -139,6 +139,26 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
 - Sample data: `supabase/seed.sql` (3 courses). Safe to re-run; see the header for how
   to remove it.
 
+## Admin panel
+
+- `/admin` (dashboard counts), `/admin/courses` (list, publish/unpublish, delete),
+  `/admin/courses/new`, `/admin/courses/[courseId]` (course form + curriculum editor),
+  `/admin/courses/[courseId]/lessons/new?section=` and `.../lessons/[lessonId]`.
+- Server actions: `src/lib/admin/actions.ts`. **Every action starts with
+  `requireAdmin()`** and validates with zod (`src/lib/admin/validation.ts`). Reads:
+  `src/lib/admin/queries.ts`. Every mutation calls `updateTag("courses")`.
+- Ordering uses up/down buttons. They call `reorder_sections` / `reorder_lessons`
+  (migration `20261222000000_admin_reorder.sql`), which check `is_admin()` and
+  rewrite all positions in one statement.
+- Lesson types: **video** = Bunny video ID (GUID); **pdf** = uploaded from the browser
+  straight to `lesson-files/<course_id>/<file>.pdf` with a signed upload URL from
+  `createLessonUpload` (the server checks the file exists before saving);
+  **live** = https Zoom/Meet link + date/time entered in Sri Lanka time (+05:30).
+  Live lessons are never free previews. Replacing or deleting a PDF lesson removes the file.
+- A course with enrollments or payments cannot be deleted (unpublish it instead).
+- React 19 resets a form after its action runs. Keep values that must survive a
+  failed save in state (hidden inputs) or `key` the field by its default value.
+
 ## Coding rules
 
 1. **TypeScript strict.** No `any`; use `unknown` and narrow it. Use the generated
@@ -175,7 +195,7 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
    payments, announcements), RLS policies, storage buckets, types ✅
 3. **Auth**: sign up / login (email + Google), forgot password, roles, protected routes ✅
 4. **Public course pages**: home, course list with filters, course detail, free previews, SEO ✅
-5. **Admin course editor**: create/edit courses, sections and lessons, upload PDFs, attach Bunny videos
+5. **Admin course editor**: create/edit courses, sections and lessons, upload PDFs, attach Bunny videos ✅
 6. **Payments + enrollment**: checkout, payment confirmation (webhook/manual), enrollment records
 7. **Video/PDF lesson player**: Bunny signed playback, signed PDF URLs, enrollment-gated
 8. **Student dashboard + announcements**: my courses, progress, course announcements

@@ -308,6 +308,14 @@ export type Database = {
         Args: never;
         Returns: boolean;
       };
+      reorder_sections: {
+        Args: { p_course_id: string; p_section_ids: string[] };
+        Returns: undefined;
+      };
+      reorder_lessons: {
+        Args: { p_section_id: string; p_lesson_ids: string[] };
+        Returns: undefined;
+      };
       can_read_lesson_file: {
         Args: { p_object_name: string };
         Returns: boolean;

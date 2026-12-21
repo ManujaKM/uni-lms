@@ -52,7 +52,7 @@ export function SelectField({
 }: {
   label: string;
   name: string;
-  options: readonly string[];
+  options: readonly (string | { value: string; label: string })[];
   errors?: string[];
   defaultValue?: string;
   placeholder?: string;
@@ -61,8 +61,11 @@ export function SelectField({
   return (
     <div className="grid gap-2">
       <Label htmlFor={name}>{label}</Label>
-      {/* Native select: best experience on phones. */}
+      {/* Native select: best experience on phones. Keyed by defaultValue:
+          React resets forms after an action and a <select> would otherwise
+          snap back to its first default, losing the submitted choice. */}
       <select
+        key={defaultValue ?? ""}
         id={name}
         name={name}
         defaultValue={defaultValue ?? ""}
@@ -74,11 +77,17 @@ export function SelectField({
         <option value="" disabled>
           {placeholder}
         </option>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
+        {options.map((option) => {
+          const { value, label } =
+            typeof option === "string"
+              ? { value: option, label: option }
+              : option;
+          return (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          );
+        })}
       </select>
       <FieldError id={errorId} errors={errors} />
     </div>
@@ -138,4 +147,31 @@ export function FormAlert({
     );
   }
   return null;
+}
+
+export function CheckboxField({
+  label,
+  name,
+  defaultChecked,
+  hint,
+}: {
+  label: string;
+  name: string;
+  defaultChecked?: boolean;
+  hint?: string;
+}) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3">
+      <input
+        type="checkbox"
+        name={name}
+        defaultChecked={defaultChecked}
+        className="mt-0.5 size-5 shrink-0 accent-primary"
+      />
+      <span className="grid gap-0.5">
+        <span className="text-sm font-medium">{label}</span>
+        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+      </span>
+    </label>
+  );
 }
