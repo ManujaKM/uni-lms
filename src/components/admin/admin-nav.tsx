@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   { href: "/admin", label: "Overview", exact: true },
   { href: "/admin/courses", label: "Courses" },
+  { href: "/admin/payments", label: "Payments" },
 ];
 
 export function AdminNav() {

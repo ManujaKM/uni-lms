@@ -27,6 +27,8 @@ export type Database = {
           phone: string | null;
           university: string | null;
           role: Database["public"]["Enums"]["user_role"];
+          /** Assigned automatically, never changes. Part of payment references. */
+          student_number: number;
           created_at: string;
         };
         Insert: {
@@ -52,6 +54,8 @@ export type Database = {
           id: string;
           title: string;
           slug: string;
+          /** e.g. "DSA": uppercase, 2–8 chars, unique. Used in payment references. */
+          short_code: string;
           description: string | null;
           university: string;
           year: number;
@@ -65,6 +69,7 @@ export type Database = {
           id?: string;
           title: string;
           slug: string;
+          short_code: string;
           description?: string | null;
           university: string;
           year: number;
@@ -78,6 +83,7 @@ export type Database = {
           id?: string;
           title?: string;
           slug?: string;
+          short_code?: string;
           description?: string | null;
           university?: string;
           year?: number;
@@ -217,6 +223,16 @@ export type Database = {
           slip_path: string | null;
           status: Database["public"]["Enums"]["payment_status"];
           admin_note: string | null;
+          /** Course short code + student number, set by the database. */
+          reference_code: string;
+          deposit_date: string | null;
+          deposited_amount_lkr: number | null;
+          deposit_method: Database["public"]["Enums"]["deposit_method"] | null;
+          student_note: string | null;
+          submitted_at: string | null;
+          reject_reason: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
           created_at: string;
         };
         Insert: {
@@ -229,6 +245,16 @@ export type Database = {
           slip_path?: string | null;
           status?: Database["public"]["Enums"]["payment_status"];
           admin_note?: string | null;
+          /** Always derived by the database on insert. */
+          reference_code?: string;
+          deposit_date?: string | null;
+          deposited_amount_lkr?: number | null;
+          deposit_method?: Database["public"]["Enums"]["deposit_method"] | null;
+          student_note?: string | null;
+          submitted_at?: string | null;
+          reject_reason?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
           created_at?: string;
         };
         Update: {
@@ -240,6 +266,16 @@ export type Database = {
           slip_path?: string | null;
           status?: Database["public"]["Enums"]["payment_status"];
           admin_note?: string | null;
+          /** Always derived by the database on insert. */
+          reference_code?: string;
+          deposit_date?: string | null;
+          deposited_amount_lkr?: number | null;
+          deposit_method?: Database["public"]["Enums"]["deposit_method"] | null;
+          student_note?: string | null;
+          submitted_at?: string | null;
+          reject_reason?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
           created_at?: string;
         };
         Relationships: [
@@ -255,6 +291,13 @@ export type Database = {
             columns: ["course_id"];
             isOneToOne: false;
             referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -316,6 +359,15 @@ export type Database = {
         Args: { p_section_id: string; p_lesson_ids: string[] };
         Returns: undefined;
       };
+      /** Approves a pending payment; returns the enrollment expiry. */
+      approve_payment: {
+        Args: { p_payment_id: string };
+        Returns: string;
+      };
+      reject_payment: {
+        Args: { p_payment_id: string; p_reason: string };
+        Returns: undefined;
+      };
       can_read_lesson_file: {
         Args: { p_object_name: string };
         Returns: boolean;
@@ -341,6 +393,7 @@ export type Database = {
       enrollment_status: "pending" | "active" | "expired";
       payment_method: "bank_transfer" | "payhere";
       payment_status: "pending" | "approved" | "rejected";
+      deposit_method: "cash_deposit" | "online_transfer" | "cdm";
     };
     CompositeTypes: {
       [_ in never]: never;

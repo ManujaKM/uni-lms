@@ -234,5 +234,5 @@ export async function completeProfile(
   if (error)
     return { error: "Could not save your details. Please try again.", values };
 
-  redirect(DEFAULT_AFTER_LOGIN);
+  redirect(safeNext(formData.get("next")?.toString()));
 }

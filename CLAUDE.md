@@ -80,9 +80,10 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
   students actively enrolled in the course, and `is_free_preview` lessons. For
   public course pages, use `rpc('get_course_outline', { p_course_id })`, which
   returns titles/types/order and no `bunny_video_id`, `file_path` or `live_url`.
-- **Payments:** students insert their own payments. A trigger forces `status = 'pending'`
-  and `amount_lkr = course price`, and only `method`/`slip_path` can change while
-  pending. Approving a payment and creating the enrollment is admin/server work.
+- **Payments:** students insert their own payments. `payments_guard` forces
+  `status = 'pending'`, `amount_lkr = course price`, `method = 'bank_transfer'` and the
+  reference code; while pending, students may change only the slip and deposit details.
+  Approving/rejecting goes through `approve_payment()` / `reject_payment()` (see Payments).
 - **Enrollments:** read-only for students. Admins or trusted server code write them.
 - **Guard triggers** skip the service role and the SQL editor, so server code using
   `createAdminClient()` can do anything. Check authorization before using it.
@@ -159,6 +160,33 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
 - React 19 resets a form after its action runs. Keep values that must survive a
   failed save in state (hidden inputs) or `key` the field by its default value.
 
+## Payments (v1: bank deposit + slip upload)
+
+All payment code lives in `src/lib/payments/` (constants, zod validation, bank
+details, slip file check, queries, server actions). Pages only call into it.
+
+- **Student:** `/enroll/[courseSlug]` (login + complete profile required; already
+  enrolled → `/learn/[courseSlug]`). Step 1 shows the bank account from server-only
+  env vars `BANK_NAME`, `BANK_BRANCH`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER` (the
+  page asks students to use WhatsApp until all four are set), the exact fee and the
+  reference. Step 2 uploads the slip (JPG/PNG/PDF ≤ 5 MB; big photos are shrunk in
+  the browser; the server checks the file's bytes). `?replace=1` re-uploads while pending.
+- **Reference code** = course `short_code` + `profiles.student_number`, e.g. `DSA-10023`.
+  Derived in the database on insert; the same for every attempt at that course.
+- **Storage:** `payment-slips/<user_id>/<payment_id>/<timestamp>.<ext>`. Re-uploads add
+  a file (students cannot delete), and the payment points at the latest.
+- **One pending payment per student per course** (unique index): a re-upload updates
+  it. Inserting a payment opens a pending enrollment (trigger).
+- **Admin:** `/admin/payments` (filter by status, pending = oldest first) and
+  `/admin/payments/[paymentId]` (slip via a 5-minute signed URL, expected vs entered
+  amount, approve/reject). `approve_payment()` sets approved + `reviewed_by/at` and
+  makes the enrollment active until now + 6 months. `reject_payment()` stores the
+  reason; the enrollment stays pending and the student uploads a new slip.
+- **Adding a gateway later:** create the payment with `method = 'payhere'` from server
+  code (service role), then call `approve_payment()` from the verified webhook. Both
+  review functions accept the service role. Nothing outside `src/lib/payments` changes.
+- Server actions accept bodies up to 6 MB (`experimental.serverActions.bodySizeLimit`).
+
 ## Coding rules
 
 1. **TypeScript strict.** No `any`; use `unknown` and narrow it. Use the generated
@@ -196,7 +224,7 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
 3. **Auth**: sign up / login (email + Google), forgot password, roles, protected routes ✅
 4. **Public course pages**: home, course list with filters, course detail, free previews, SEO ✅
 5. **Admin course editor**: create/edit courses, sections and lessons, upload PDFs, attach Bunny videos ✅
-6. **Payments + enrollment**: checkout, payment confirmation (webhook/manual), enrollment records
+6. **Payments + enrollment**: bank deposit + slip upload, admin review, enrollment records ✅
 7. **Video/PDF lesson player**: Bunny signed playback, signed PDF URLs, enrollment-gated
 8. **Student dashboard + announcements**: my courses, progress, course announcements
 9. **Security review**: RLS audit, server-side checks, secret handling, rate limiting

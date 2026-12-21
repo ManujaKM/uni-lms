@@ -200,8 +200,11 @@ export function ResetPasswordForm() {
 
 export function CompleteProfileForm({
   defaults,
+  next,
 }: {
   defaults: { fullName?: string; phone?: string; university?: string };
+  /** Where to go afterwards (already checked with safeNext). */
+  next?: string;
 }) {
   const [state, action] = useActionState(completeProfile, initial);
   const fe = state.fieldErrors;
@@ -209,6 +212,7 @@ export function CompleteProfileForm({
   return (
     <form action={action} className="grid gap-4" noValidate>
       <FormAlert error={state.error} />
+      <input type="hidden" name="next" value={next ?? ""} />
       <Field
         label="Full name"
         name="fullName"

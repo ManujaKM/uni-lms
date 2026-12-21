@@ -14,6 +14,7 @@ import {
   yearLabel,
 } from "@/lib/courses/format";
 import { getCourseBySlug, getPublishedSlugs } from "@/lib/courses/queries";
+import { enrollPath } from "@/lib/courses/paths";
 import { siteConfig, whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -213,7 +214,7 @@ function EnrollBox({
       </p>
       {/* Server-side check happens on /enroll: signed-out users are sent to /login. */}
       <Link
-        href={`/courses/${slug}/enroll`}
+        href={enrollPath(slug)}
         className={cn(buttonVariants({ size: "lg" }), "h-12 w-full text-base")}
       >
         Enroll now

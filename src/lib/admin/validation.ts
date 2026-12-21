@@ -27,6 +27,31 @@ export function slugify(input: string) {
     .slice(0, 80);
 }
 
+/** "Data Structures and Algorithms" -> "DSA". A suggestion the admin can edit. */
+export function suggestShortCode(title: string) {
+  const words = title
+    .normalize("NFKD")
+    .replace(/[^A-Za-z0-9 ]+/g, " ")
+    .split(/\s+/)
+    .filter((w) => w && !/^(and|of|the|for|to|in|with|a|an)$/i.test(w));
+  const code =
+    words.length > 1
+      ? words.map((w) => w[0]).join("")
+      : (words[0] ?? "").slice(0, 4);
+  return code
+    .toUpperCase()
+    .replace(/^[0-9]+/, "")
+    .slice(0, 8);
+}
+
+export const shortCodeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z][A-Z0-9]{1,7}$/, {
+    error: "2–8 letters or numbers, starting with a letter (e.g. DSA).",
+  });
+
 export const courseSchema = z.object({
   title: z
     .string()
@@ -42,6 +67,7 @@ export const courseSchema = z.object({
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, {
       error: "Use lowercase letters, numbers and single hyphens only.",
     }),
+  shortCode: shortCodeSchema,
   description: optionalText(5000),
   university: z.enum(UNIVERSITIES, { error: "Choose a university." }),
   year: z.coerce

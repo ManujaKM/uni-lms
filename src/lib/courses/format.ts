@@ -39,3 +39,27 @@ export function excerpt(text: string | null | undefined, max = 155) {
   if (clean.length <= max) return clean;
   return `${clean.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
 }
+
+/** "21 Dec 2026, 3:45 pm" in Sri Lanka time. */
+export function formatDateTime(iso: string) {
+  return new Intl.DateTimeFormat("en-GB", {
+    hour12: true,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Colombo",
+  }).format(new Date(iso));
+}
+
+/** "21 Dec 2026". Accepts a timestamp or a plain "YYYY-MM-DD" date. */
+export function formatDate(value: string) {
+  const plainDate = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: plainDate ? "UTC" : "Asia/Colombo",
+  }).format(new Date(plainDate ? `${value}T00:00:00Z` : value));
+}

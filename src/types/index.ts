@@ -33,6 +33,7 @@ export type LessonType = Enums<"lesson_type">;
 export type EnrollmentStatus = Enums<"enrollment_status">;
 export type PaymentMethod = Enums<"payment_method">;
 export type PaymentStatus = Enums<"payment_status">;
+export type DepositMethod = Enums<"deposit_method">;
 
 /** Storage buckets (both private). */
 export const STORAGE_BUCKETS = {

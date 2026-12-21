@@ -14,7 +14,7 @@ export const COURSES_TAG = "courses";
 
 /** Columns shown publicly for a course (everything on courses is public). */
 const COURSE_COLUMNS =
-  "id, title, slug, description, university, year, semester, price_lkr, thumbnail_url, is_published, created_at";
+  "id, title, slug, short_code, description, university, year, semester, price_lkr, thumbnail_url, is_published, created_at";
 
 export type CourseFilters = {
   university?: string;

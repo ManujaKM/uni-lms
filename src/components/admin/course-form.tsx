@@ -12,7 +12,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { saveCourse, type AdminFormState } from "@/lib/admin/actions";
-import { slugify } from "@/lib/admin/validation";
+import { slugify, suggestShortCode } from "@/lib/admin/validation";
 import { UNIVERSITIES } from "@/lib/auth/constants";
 import type { Course } from "@/types";
 
@@ -37,6 +37,10 @@ export function CourseForm({ course }: { course?: Course }) {
   const [title, setTitle] = useState(v?.title ?? course?.title ?? "");
   const [slug, setSlug] = useState(v?.slug ?? course?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(course));
+  const [shortCode, setShortCode] = useState(
+    v?.shortCode ?? course?.short_code ?? "",
+  );
+  const [codeTouched, setCodeTouched] = useState(Boolean(course));
 
   return (
     <form action={action} className="grid gap-5" noValidate>
@@ -51,6 +55,7 @@ export function CourseForm({ course }: { course?: Course }) {
         onChange={(e) => {
           setTitle(e.target.value);
           if (!slugTouched) setSlug(slugify(e.target.value));
+          if (!codeTouched) setShortCode(suggestShortCode(e.target.value));
         }}
         errors={fe?.title}
       />
@@ -65,6 +70,21 @@ export function CourseForm({ course }: { course?: Course }) {
         }}
         hint={`Page address: /courses/${slug || "…"}${course ? " (changing it breaks old links)" : ""}`}
         errors={fe?.slug}
+      />
+      <Field
+        label="Short code"
+        name="shortCode"
+        required
+        maxLength={8}
+        autoCapitalize="characters"
+        className="sm:max-w-64"
+        value={shortCode}
+        onChange={(e) => {
+          setCodeTouched(true);
+          setShortCode(e.target.value.toUpperCase());
+        }}
+        hint={`Used in payment references, e.g. ${shortCode || "DSA"}-10023.${course ? " Changing it does not change references already given out." : ""}`}
+        errors={fe?.shortCode}
       />
 
       <div className="grid gap-2">

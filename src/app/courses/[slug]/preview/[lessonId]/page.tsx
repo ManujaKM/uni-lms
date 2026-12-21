@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { getBunnyEmbedUrl } from "@/lib/bunny";
 import { getCourseBySlug, getFreePreviewLesson } from "@/lib/courses/queries";
+import { enrollPath } from "@/lib/courses/paths";
 import { createPublicClient } from "@/lib/supabase/public";
 import { cn } from "@/lib/utils";
 import { STORAGE_BUCKETS } from "@/types";
@@ -96,7 +97,7 @@ async function Preview({
           Like it? Enroll to unlock every lesson in this course.
         </p>
         <Link
-          href={`/courses/${slug}/enroll`}
+          href={enrollPath(slug)}
           className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base")}
         >
           Enroll now

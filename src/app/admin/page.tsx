@@ -78,9 +78,16 @@ export default async function AdminDashboardPage() {
       </ul>
 
       {stats.pendingPayments > 0 && (
-        <p className="text-sm text-muted-foreground">
-          Payment review is coming in the next step (Payments + enrollment).
-        </p>
+        <Link
+          href="/admin/payments"
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "h-11 justify-self-start px-4",
+          )}
+        >
+          Review {stats.pendingPayments} pending{" "}
+          {stats.pendingPayments === 1 ? "payment" : "payments"} →
+        </Link>
       )}
     </div>
   );

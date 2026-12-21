@@ -15,6 +15,8 @@ export const PROTECTED_PREFIXES = [
   "/dashboard",
   "/admin",
   "/complete-profile",
+  "/enroll",
+  "/learn",
 ] as const;
 
 /** Routes that need an admin. */

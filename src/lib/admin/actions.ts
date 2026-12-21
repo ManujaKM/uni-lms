@@ -79,6 +79,7 @@ export async function saveCourse(
     [
       "title",
       "slug",
+      "shortCode",
       "description",
       "university",
       "year",
@@ -103,6 +104,7 @@ export async function saveCourse(
   const row = {
     title: c.title,
     slug: c.slug,
+    short_code: c.shortCode,
     description: c.description,
     university: c.university,
     year: c.year,
@@ -123,10 +125,19 @@ export async function saveCourse(
 
   if (result.error) {
     if (result.error.code === "23505") {
-      return {
-        fieldErrors: { slug: ["This slug is already used by another course."] },
-        values,
-      };
+      return result.error.message.includes("short_code")
+        ? {
+            fieldErrors: {
+              shortCode: ["This code is already used by another course."],
+            },
+            values,
+          }
+        : {
+            fieldErrors: {
+              slug: ["This slug is already used by another course."],
+            },
+            values,
+          };
     }
     logError("save course", result.error);
     return { error: GENERIC_ERROR, values };

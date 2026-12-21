@@ -4,16 +4,20 @@ import { Suspense } from "react";
 
 import { AuthCard, AuthCardSkeleton } from "@/components/auth/auth-card";
 import { CompleteProfileForm } from "@/components/auth/auth-forms";
-import { UNIVERSITIES } from "@/lib/auth/constants";
+import { safeNext, UNIVERSITIES } from "@/lib/auth/constants";
 import { getProfile, isProfileComplete, requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Complete your profile" };
 
 // Google sign-ups don't give us a phone number or university, so we ask here.
-async function CompleteProfileContent() {
+async function CompleteProfileContent({
+  searchParams,
+}: PageProps<"/complete-profile">) {
+  const { next: nextParam } = await searchParams;
+  const next = safeNext(typeof nextParam === "string" ? nextParam : null);
   await requireUser("/complete-profile");
   const profile = await getProfile();
-  if (profile && isProfileComplete(profile)) redirect("/dashboard");
+  if (profile && isProfileComplete(profile)) redirect(next);
 
   const university = profile?.university ?? undefined;
   return (
@@ -22,6 +26,7 @@ async function CompleteProfileContent() {
       description="Just a few details so we can show you the right courses."
     >
       <CompleteProfileForm
+        next={next}
         defaults={{
           fullName: profile?.full_name ?? undefined,
           phone: profile?.phone ?? undefined,
@@ -36,10 +41,12 @@ async function CompleteProfileContent() {
   );
 }
 
-export default function CompleteProfilePage() {
+export default function CompleteProfilePage(
+  props: PageProps<"/complete-profile">,
+) {
   return (
     <Suspense fallback={<AuthCardSkeleton />}>
-      <CompleteProfileContent />
+      <CompleteProfileContent {...props} />
     </Suspense>
   );
 }
