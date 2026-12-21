@@ -24,8 +24,8 @@ export async function SiteFooter() {
           <Link href="/courses" className="hover:text-foreground">
             Courses
           </Link>
-          <Link href="/login" className="hover:text-foreground">
-            Login
+          <Link href="/dashboard" className="hover:text-foreground">
+            My dashboard
           </Link>
         </nav>
       </div>

@@ -93,6 +93,26 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
 - After any schema change, add a new migration and update `src/types/database.ts`
   (`npx supabase gen types typescript --linked > src/types/database.ts`).
 
+## Auth
+
+- Supabase Auth: email + password, and Google OAuth (PKCE). Server actions are in
+  `src/lib/auth/actions.ts`; validation (zod) in `src/lib/auth/validation.ts`.
+- Pages: `/login`, `/signup`, `/forgot-password`, `/reset-password`,
+  `/complete-profile` (Google users must add phone + university before `/dashboard`).
+- Email links land on `/auth/callback` (`?code=`, PKCE) or `/auth/confirm`
+  (`?token_hash=&type=`, which also works when the link is opened in another browser).
+- **Protection has two layers.** `src/proxy.ts` redirects signed-out users away from
+  `/dashboard/*`, `/admin/*` and `/complete-profile`, and non-admins away from
+  `/admin/*`. Layouts then check again with `requireUser()` / `requireAdmin()`
+  from `src/lib/auth/session.ts`. Every server action that mutates data must call
+  these itself, because the proxy alone is not enough.
+- Use `getAuthUser()` / `getProfile()` (cached per request) to read the current
+  user in server components. With Cache Components, anything reading cookies
+  must render inside `<Suspense>`.
+- Redirect targets from `?next=` go through `safeNext()` (stops open redirects).
+  Errors are passed as fixed codes (`?error=link_invalid`), never raw text.
+- Phone numbers are stored normalized as `+947XXXXXXXX`.
+
 ## Coding rules
 
 1. **TypeScript strict.** No `any`; use `unknown` and narrow it. Use the generated
@@ -127,7 +147,7 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
 1. **Setup**: Next.js, Tailwind, shadcn/ui, Supabase clients, lint/format, layout ✅
 2. **Database**: schema (profiles, courses, sections, lessons, enrollments,
    payments, announcements), RLS policies, storage buckets, types ✅
-3. **Auth**: sign up / login, profiles, roles (student/admin), protected routes
+3. **Auth**: sign up / login (email + Google), forgot password, roles, protected routes ✅
 4. **Public course pages**: course list (filter by university/year), course detail
 5. **Admin course editor**: create/edit courses, sections and lessons, upload PDFs, attach Bunny videos
 6. **Payments + enrollment**: checkout, payment confirmation (webhook/manual), enrollment records

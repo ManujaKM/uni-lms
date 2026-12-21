@@ -12,12 +12,21 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { signOut } from "@/lib/auth/actions";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export function MobileNav() {
+export type NavUser = { name: string; isAdmin: boolean };
+
+export function MobileNav({ user }: { user: NavUser | null }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+
+  const links = [
+    ...siteConfig.nav,
+    ...(user ? [{ href: "/dashboard", label: "Dashboard" }] : []),
+    ...(user?.isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
+  ];
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -35,10 +44,10 @@ export function MobileNav() {
       </SheetTrigger>
       <SheetContent side="right">
         <SheetHeader>
-          <SheetTitle>{siteConfig.name}</SheetTitle>
+          <SheetTitle>{user ? user.name : siteConfig.name}</SheetTitle>
         </SheetHeader>
         <nav className="flex flex-col gap-1 px-4">
-          {siteConfig.nav.map((item) => (
+          {links.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -48,16 +57,28 @@ export function MobileNav() {
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/login"
-            onClick={close}
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "mt-4 h-11 text-base",
-            )}
-          >
-            Login
-          </Link>
+          {user ? (
+            <form action={signOut} className="mt-4">
+              <Button
+                type="submit"
+                variant="outline"
+                className="h-11 w-full text-base"
+              >
+                Log out
+              </Button>
+            </form>
+          ) : (
+            <Link
+              href="/login"
+              onClick={close}
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "mt-4 h-11 text-base",
+              )}
+            >
+              Login
+            </Link>
+          )}
         </nav>
       </SheetContent>
     </Sheet>

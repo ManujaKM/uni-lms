@@ -1,0 +1,230 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+
+import {
+  Field,
+  FormAlert,
+  SelectField,
+  SubmitButton,
+} from "@/components/auth/form-parts";
+import {
+  completeProfile,
+  requestPasswordReset,
+  signIn,
+  signUp,
+  updatePassword,
+  type FormState,
+} from "@/lib/auth/actions";
+import { UNIVERSITIES } from "@/lib/auth/constants";
+
+const initial: FormState = {};
+
+export function LoginForm({
+  next,
+  error,
+  message,
+}: {
+  next?: string;
+  error?: string;
+  message?: string;
+}) {
+  const [state, action] = useActionState(signIn, initial);
+  const fe = state.fieldErrors;
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      <FormAlert
+        error={state.error ?? (state === initial ? error : undefined)}
+        message={state === initial ? message : undefined}
+      />
+      <input type="hidden" name="next" value={next ?? ""} />
+      <Field
+        label="Email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        required
+        defaultValue={state.values?.email}
+        errors={fe?.email}
+      />
+      <div className="grid gap-2">
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          errors={fe?.password}
+        />
+        <Link
+          href="/forgot-password"
+          className="justify-self-end text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Forgot password?
+        </Link>
+      </div>
+      <SubmitButton pendingText="Logging in…">Log in</SubmitButton>
+    </form>
+  );
+}
+
+export function SignupForm() {
+  const [state, action] = useActionState(signUp, initial);
+  const fe = state.fieldErrors;
+  const v = state.values;
+
+  if (state.message) return <FormAlert message={state.message} />;
+
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      <FormAlert error={state.error} />
+      <Field
+        label="Full name"
+        name="fullName"
+        autoComplete="name"
+        required
+        defaultValue={v?.fullName}
+        errors={fe?.fullName}
+      />
+      <Field
+        label="Email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        required
+        defaultValue={v?.email}
+        errors={fe?.email}
+      />
+      <Field
+        label="Mobile number"
+        name="phone"
+        type="tel"
+        autoComplete="tel"
+        inputMode="tel"
+        placeholder="07X XXX XXXX"
+        required
+        defaultValue={v?.phone}
+        errors={fe?.phone}
+      />
+      <SelectField
+        label="University"
+        name="university"
+        options={UNIVERSITIES}
+        placeholder="Select your university"
+        defaultValue={v?.university}
+        errors={fe?.university}
+      />
+      <Field
+        label="Password"
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        required
+        hint="At least 8 characters."
+        errors={fe?.password}
+      />
+      <SubmitButton pendingText="Creating account…">
+        Create account
+      </SubmitButton>
+    </form>
+  );
+}
+
+export function ForgotPasswordForm({ error }: { error?: string }) {
+  const [state, action] = useActionState(requestPasswordReset, initial);
+
+  if (state.message) return <FormAlert message={state.message} />;
+
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      <FormAlert
+        error={state.error ?? (state === initial ? error : undefined)}
+      />
+      <Field
+        label="Email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        required
+        defaultValue={state.values?.email}
+        errors={state.fieldErrors?.email}
+      />
+      <SubmitButton pendingText="Sending…">Send reset link</SubmitButton>
+    </form>
+  );
+}
+
+export function ResetPasswordForm() {
+  const [state, action] = useActionState(updatePassword, initial);
+  const fe = state.fieldErrors;
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      <FormAlert error={state.error} />
+      <Field
+        label="New password"
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        required
+        hint="At least 8 characters."
+        errors={fe?.password}
+      />
+      <Field
+        label="Confirm new password"
+        name="confirmPassword"
+        type="password"
+        autoComplete="new-password"
+        required
+        errors={fe?.confirmPassword}
+      />
+      <SubmitButton pendingText="Saving…">Update password</SubmitButton>
+    </form>
+  );
+}
+
+export function CompleteProfileForm({
+  defaults,
+}: {
+  defaults: { fullName?: string; phone?: string; university?: string };
+}) {
+  const [state, action] = useActionState(completeProfile, initial);
+  const fe = state.fieldErrors;
+  const v = state.values ?? defaults;
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      <FormAlert error={state.error} />
+      <Field
+        label="Full name"
+        name="fullName"
+        autoComplete="name"
+        required
+        defaultValue={v.fullName}
+        errors={fe?.fullName}
+      />
+      <Field
+        label="Mobile number"
+        name="phone"
+        type="tel"
+        autoComplete="tel"
+        inputMode="tel"
+        placeholder="07X XXX XXXX"
+        required
+        defaultValue={v.phone}
+        errors={fe?.phone}
+      />
+      <SelectField
+        label="University"
+        name="university"
+        options={UNIVERSITIES}
+        placeholder="Select your university"
+        defaultValue={v.university}
+        errors={fe?.university}
+      />
+      <SubmitButton pendingText="Saving…">Continue</SubmitButton>
+    </form>
+  );
+}

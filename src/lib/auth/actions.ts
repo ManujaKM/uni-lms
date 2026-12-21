@@ -1,0 +1,232 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+import { DEFAULT_AFTER_LOGIN, safeNext } from "@/lib/auth/constants";
+import { getAuthUser } from "@/lib/auth/session";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  profileSchema,
+  resetPasswordSchema,
+  signupSchema,
+} from "@/lib/auth/validation";
+import { getSiteUrl } from "@/lib/site-url";
+import { createClient } from "@/lib/supabase/server";
+
+export type FormState = {
+  error?: string;
+  message?: string;
+  fieldErrors?: Record<string, string[] | undefined>;
+  /** Echo of submitted (non-secret) values, to refill the form after errors. */
+  values?: Record<string, string>;
+};
+
+function formValues(formData: FormData, keys: string[]) {
+  const values: Record<string, string> = {};
+  for (const key of keys) {
+    const v = formData.get(key);
+    if (typeof v === "string") values[key] = v;
+  }
+  return values;
+}
+
+function invalid(error: z.ZodError, values: Record<string, string>) {
+  return {
+    fieldErrors: z.flattenError(error).fieldErrors as Record<
+      string,
+      string[] | undefined
+    >,
+    values,
+  } satisfies FormState;
+}
+
+function friendlyAuthError(error: {
+  message: string;
+  status?: number;
+  code?: string;
+}) {
+  if (error.status === 429 || error.code === "over_email_send_rate_limit") {
+    return "Too many attempts. Please wait a few minutes and try again.";
+  }
+  if (error.code === "invalid_credentials") return "Wrong email or password.";
+  if (error.code === "email_not_confirmed") {
+    return "Please confirm your email first. Check your inbox for the link.";
+  }
+  if (error.code === "weak_password") {
+    return "That password is too weak. Try a longer one.";
+  }
+  if (error.code === "same_password") {
+    return "Choose a password different from your old one.";
+  }
+  return "Something went wrong. Please try again.";
+}
+
+// ---------------------------------------------------------------------------
+
+export async function signUp(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = formValues(formData, [
+    "fullName",
+    "email",
+    "phone",
+    "university",
+  ]);
+  const parsed = signupSchema.safeParse({
+    ...values,
+    password: formData.get("password"),
+  });
+  if (!parsed.success) return invalid(parsed.error, values);
+
+  const { fullName, email, phone, university, password } = parsed.data;
+  const supabase = await createClient();
+  const siteUrl = await getSiteUrl();
+
+  // Profile fields go into user metadata; the on_auth_user_created trigger
+  // copies them into public.profiles (role is always 'student').
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${siteUrl}/auth/callback?next=${DEFAULT_AFTER_LOGIN}`,
+      data: { full_name: fullName, phone, university },
+    },
+  });
+
+  if (error) return { error: friendlyAuthError(error), values };
+
+  // Email confirmation off: we already have a session.
+  if (data.session) redirect(DEFAULT_AFTER_LOGIN);
+
+  // Same message whether or not the email was already registered, so the form
+  // can't be used to discover who has an account.
+  return {
+    message: `Almost done! We sent a confirmation link to ${email}. Open it to activate your account.`,
+  };
+}
+
+export async function signIn(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = formValues(formData, ["email"]);
+  const parsed = loginSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+  if (!parsed.success) return invalid(parsed.error, values);
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) return { error: friendlyAuthError(error), values };
+
+  redirect(safeNext(formData.get("next")?.toString()));
+}
+
+export async function signInWithGoogle(formData: FormData) {
+  const next = safeNext(formData.get("next")?.toString());
+  const supabase = await createClient();
+  const siteUrl = await getSiteUrl();
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
+  });
+
+  if (error || !data.url) {
+    redirect("/login?error=oauth_unavailable");
+  }
+  redirect(data.url);
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/");
+}
+
+export async function requestPasswordReset(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = formValues(formData, ["email"]);
+  const parsed = forgotPasswordSchema.safeParse(values);
+  if (!parsed.success) return invalid(parsed.error, values);
+
+  const supabase = await createClient();
+  const siteUrl = await getSiteUrl();
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    parsed.data.email,
+    {
+      redirectTo: `${siteUrl}/auth/callback?next=/reset-password`,
+    },
+  );
+
+  if (
+    error &&
+    (error.status === 429 || error.code === "over_email_send_rate_limit")
+  ) {
+    return { error: friendlyAuthError(error), values };
+  }
+
+  // Don't reveal whether the account exists.
+  return {
+    message:
+      "If an account exists for that email, we sent a link to reset your password.",
+  };
+}
+
+export async function updatePassword(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const parsed = resetPasswordSchema.safeParse({
+    password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
+  });
+  if (!parsed.success) return invalid(parsed.error, {});
+
+  const user = await getAuthUser();
+  if (!user) {
+    return { error: "Your reset link has expired. Please request a new one." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+  });
+  if (error) return { error: friendlyAuthError(error) };
+
+  redirect("/dashboard?message=password-updated");
+}
+
+export async function completeProfile(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = formValues(formData, ["fullName", "phone", "university"]);
+  const parsed = profileSchema.safeParse(values);
+  if (!parsed.success) return invalid(parsed.error, values);
+
+  const user = await getAuthUser();
+  if (!user) redirect("/login?next=/complete-profile");
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      full_name: parsed.data.fullName,
+      phone: parsed.data.phone,
+      university: parsed.data.university,
+    })
+    .eq("id", user.id);
+  if (error)
+    return { error: "Could not save your details. Please try again.", values };
+
+  redirect(DEFAULT_AFTER_LOGIN);
+}
