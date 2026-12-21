@@ -1,7 +1,9 @@
+import { Mail, MessageCircle } from "lucide-react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 
-import { siteConfig } from "@/lib/site";
+import { Logo } from "@/components/brand/logo";
+import { brand, whatsappLink } from "@/config/brand";
 
 // Cache Components (on in next.config.ts) forbids reading the clock during
 // prerender, so the year is cached and refreshed daily.
@@ -11,23 +13,65 @@ async function currentYear() {
   return new Date().getFullYear();
 }
 
+const LINKS = [
+  { href: "/courses", label: "Courses" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/refund-policy", label: "Refund policy" },
+];
+
+const linkClass =
+  "inline-flex min-h-11 items-center text-[15px] text-muted-foreground transition-colors duration-150 hover:text-primary-hover sm:min-h-9";
+
 export async function SiteFooter() {
   const year = await currentYear();
 
   return (
-    <footer className="border-t bg-muted/40">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>
-          © {year} {siteConfig.name}. All rights reserved.
-        </p>
-        <nav className="flex gap-6">
-          <Link href="/courses" className="hover:text-foreground">
-            Courses
-          </Link>
-          <Link href="/dashboard" className="hover:text-foreground">
-            My dashboard
-          </Link>
+    <footer className="border-t bg-surface">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
+          <Logo href="/" />
+          <p className="max-w-xs text-[15px] text-muted-foreground">
+            {brand.tagline} Video lessons, notes and live revision classes for
+            university students in Sri Lanka.
+          </p>
+        </div>
+        <nav aria-label="Footer" className="flex flex-col">
+          <h2 className="mb-2 font-heading text-sm font-semibold tracking-wide text-ink uppercase">
+            Explore
+          </h2>
+          {LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className={linkClass}>
+              {l.label}
+            </Link>
+          ))}
         </nav>
+        <div className="flex flex-col">
+          <h2 className="mb-2 font-heading text-sm font-semibold tracking-wide text-ink uppercase">
+            Contact
+          </h2>
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${linkClass} gap-2`}
+          >
+            <MessageCircle aria-hidden className="size-4 text-[#1DA851]" />
+            WhatsApp us
+          </a>
+          {brand.email && (
+            <a href={`mailto:${brand.email}`} className={`${linkClass} gap-2`}>
+              <Mail aria-hidden className="size-4" />
+              {brand.email}
+            </a>
+          )}
+        </div>
+      </div>
+      <div className="border-t">
+        <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted-foreground sm:px-6">
+          © {year} {brand.name}. All rights reserved.
+        </p>
       </div>
     </footer>
   );

@@ -5,11 +5,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { enrollPath } from "@/lib/courses/paths";
-import {
-  formatLkr,
-  semesterLabel,
-  yearLabel,
-} from "@/lib/courses/format";
+import { formatLkr, semesterLabel, yearLabel } from "@/lib/courses/format";
 import { courseKind, subjectOf } from "@/lib/courses/subject";
 import { cn } from "@/lib/utils";
 import type { Course } from "@/types";

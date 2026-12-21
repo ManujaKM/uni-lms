@@ -2,88 +2,70 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Logo } from "@/components/brand/logo";
-import { MobileNav, type NavUser } from "@/components/layout/mobile-nav";
-import { LogoutButton } from "@/components/auth/logout-button";
 import { buttonVariants } from "@/components/ui/button";
 import { getAuthUser, getProfile } from "@/lib/auth/session";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
+import { HeaderShell } from "./header-shell";
+import { MobileNav } from "./mobile-nav";
+import { initialsOf, type NavUser } from "./nav-types";
+import { UserMenu } from "./user-menu";
+
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/70">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <HeaderShell>
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Logo href="/" />
-        <div className="flex items-center gap-6">
-          <nav className="hidden items-center gap-6 md:flex">
-            {siteConfig.nav.map((item) => (
-              <NavLink key={item.href} href={item.href}>
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-          {/* Reads the session cookie, so it streams in at request time. */}
-          <Suspense fallback={<div className="h-8 w-20" aria-hidden />}>
-            <HeaderAuth />
-          </Suspense>
-        </div>
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {siteConfig.nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-lg px-3.5 py-2.5 text-[15px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-primary-soft hover:text-primary-hover"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        {/* Reads the session cookie, so it streams in at request time. */}
+        <Suspense fallback={<div className="h-11 w-11 md:w-56" aria-hidden />}>
+          <HeaderAuth />
+        </Suspense>
       </div>
-    </header>
+    </HeaderShell>
   );
 }
 
 async function HeaderAuth() {
   const user = await getAuthUser();
   const profile = user ? await getProfile() : null;
+  const name = profile?.full_name || user?.email || "My account";
   const navUser: NavUser | null = user
-    ? {
-        name: profile?.full_name || user.email || "My account",
-        isAdmin: profile?.role === "admin",
-      }
+    ? { name, initials: initialsOf(name), isAdmin: profile?.role === "admin" }
     : null;
 
   return (
-    <>
-      <div className="hidden items-center gap-6 md:flex">
+    <div className="flex items-center gap-2">
+      <div className="hidden items-center gap-2 md:flex">
         {navUser ? (
-          <>
-            <NavLink href="/dashboard">Dashboard</NavLink>
-            {navUser.isAdmin && <NavLink href="/admin">Admin</NavLink>}
-            <span
-              className="max-w-40 truncate text-sm font-medium"
-              data-testid="header-user-name"
-            >
-              {navUser.name}
-            </span>
-            <LogoutButton />
-          </>
+          <UserMenu user={navUser} />
         ) : (
-          <Link href="/login" className={buttonVariants()}>
-            Login
-          </Link>
+          <>
+            <Link
+              href="/login"
+              className={buttonVariants({ variant: "ghost" })}
+            >
+              Log in
+            </Link>
+            <Link href="/signup" className={cn(buttonVariants(), "px-5")}>
+              Get started
+            </Link>
+          </>
         )}
       </div>
       {/* Keyed by auth state so the menu closes after logging in or out. */}
       <MobileNav key={user?.id ?? "guest"} user={navUser} />
-    </>
-  );
-}
-
-function NavLink({
-  href,
-  children,
-}: {
-  href: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
-      )}
-    >
-      {children}
-    </Link>
+    </div>
   );
 }

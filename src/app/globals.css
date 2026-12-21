@@ -211,3 +211,12 @@
     }
   }
 }
+
+/* Scroll reveal (components/motion/reveal.tsx) */
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-reveal="shown"] {
+  animation: var(--animate-fade-up);
+}
