@@ -62,10 +62,36 @@ src/
       proxy.ts            # session refresh used by src/proxy.ts
   proxy.ts                # Next 16 proxy (formerly middleware)
   types/
-    database.ts           # generated Supabase types
+    database.ts           # Supabase types (regenerate after schema changes)
+    index.ts              # Tables<>, Enums<>, Course, Lesson, ... helpers
 supabase/
   migrations/             # SQL migrations (timestamped, append-only)
 ```
+
+## Database access model
+
+Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
+
+- **Roles:** `profiles.role` is `student` (default) or `admin`. A trigger creates the
+  profile on signup. To make the first admin, run this in the SQL editor:
+  `update profiles set role = 'admin' where id = '<user uuid>';`
+- **Helpers:** `is_admin()`, `is_enrolled(course_id)` (active and not expired).
+- **Lessons are secret by default.** The `lessons` table only returns rows to admins,
+  students actively enrolled in the course, and `is_free_preview` lessons. For
+  public course pages, use `rpc('get_course_outline', { p_course_id })`, which
+  returns titles/types/order and no `bunny_video_id`, `file_path` or `live_url`.
+- **Payments:** students insert their own payments. A trigger forces `status = 'pending'`
+  and `amount_lkr = course price`, and only `method`/`slip_path` can change while
+  pending. Approving a payment and creating the enrollment is admin/server work.
+- **Enrollments:** read-only for students. Admins or trusted server code write them.
+- **Guard triggers** skip the service role and the SQL editor, so server code using
+  `createAdminClient()` can do anything. Check authorization before using it.
+- **Storage (private buckets):**
+  - `payment-slips/<user_id>/<file>`: students upload/read their own folder, admins everything.
+  - `lesson-files/<course_id>/<file>`: readable when the path equals a `lessons.file_path`
+    the user can access. Serve it with short-lived signed URLs.
+- After any schema change, add a new migration and update `src/types/database.ts`
+  (`npx supabase gen types typescript --linked > src/types/database.ts`).
 
 ## Coding rules
 
@@ -99,11 +125,11 @@ supabase/
 ## Roadmap
 
 1. **Setup**: Next.js, Tailwind, shadcn/ui, Supabase clients, lint/format, layout ✅
-2. **Database**: schema (profiles, universities, courses, modules, lessons,
-   enrollments, payments, announcements), RLS policies, generated types
+2. **Database**: schema (profiles, courses, sections, lessons, enrollments,
+   payments, announcements), RLS policies, storage buckets, types ✅
 3. **Auth**: sign up / login, profiles, roles (student/admin), protected routes
 4. **Public course pages**: course list (filter by university/year), course detail
-5. **Admin course editor**: create/edit courses, modules and lessons, upload PDFs, attach Bunny videos
+5. **Admin course editor**: create/edit courses, sections and lessons, upload PDFs, attach Bunny videos
 6. **Payments + enrollment**: checkout, payment confirmation (webhook/manual), enrollment records
 7. **Video/PDF lesson player**: Bunny signed playback, signed PDF URLs, enrollment-gated
 8. **Student dashboard + announcements**: my courses, progress, course announcements

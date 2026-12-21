@@ -1,8 +1,10 @@
 /**
- * Supabase database types.
+ * Supabase database types, matching supabase/migrations.
  *
- * Placeholder until the schema exists (roadmap step 2). Regenerate with:
- *   npx supabase gen types typescript --project-id <id> > src/types/database.ts
+ * Hand-written in the same shape as `supabase gen types`. Once the project is
+ * linked, regenerate (and overwrite this file) with:
+ *   npx supabase gen types typescript --linked > src/types/database.ts
+ * then re-add the helper exports at the bottom if needed (see src/types/index.ts).
  */
 export type Json =
   | string
@@ -13,11 +15,327 @@ export type Json =
   | Json[];
 
 export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: "13";
+  };
   public: {
-    Tables: Record<string, never>;
-    Views: Record<string, never>;
-    Functions: Record<string, never>;
-    Enums: Record<string, never>;
-    CompositeTypes: Record<string, never>;
+    Tables: {
+      profiles: {
+        Row: {
+          id: string;
+          full_name: string | null;
+          phone: string | null;
+          university: string | null;
+          role: Database["public"]["Enums"]["user_role"];
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          full_name?: string | null;
+          phone?: string | null;
+          university?: string | null;
+          role?: Database["public"]["Enums"]["user_role"];
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          full_name?: string | null;
+          phone?: string | null;
+          university?: string | null;
+          role?: Database["public"]["Enums"]["user_role"];
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      courses: {
+        Row: {
+          id: string;
+          title: string;
+          slug: string;
+          description: string | null;
+          university: string;
+          year: number;
+          semester: number;
+          price_lkr: number;
+          thumbnail_url: string | null;
+          is_published: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          slug: string;
+          description?: string | null;
+          university: string;
+          year: number;
+          semester: number;
+          price_lkr?: number;
+          thumbnail_url?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          slug?: string;
+          description?: string | null;
+          university?: string;
+          year?: number;
+          semester?: number;
+          price_lkr?: number;
+          thumbnail_url?: string | null;
+          is_published?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      sections: {
+        Row: {
+          id: string;
+          course_id: string;
+          title: string;
+          position: number;
+        };
+        Insert: {
+          id?: string;
+          course_id: string;
+          title: string;
+          position?: number;
+        };
+        Update: {
+          id?: string;
+          course_id?: string;
+          title?: string;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sections_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lessons: {
+        Row: {
+          id: string;
+          section_id: string;
+          title: string;
+          type: Database["public"]["Enums"]["lesson_type"];
+          bunny_video_id: string | null;
+          file_path: string | null;
+          live_url: string | null;
+          live_at: string | null;
+          position: number;
+          is_free_preview: boolean;
+        };
+        Insert: {
+          id?: string;
+          section_id: string;
+          title: string;
+          type: Database["public"]["Enums"]["lesson_type"];
+          bunny_video_id?: string | null;
+          file_path?: string | null;
+          live_url?: string | null;
+          live_at?: string | null;
+          position?: number;
+          is_free_preview?: boolean;
+        };
+        Update: {
+          id?: string;
+          section_id?: string;
+          title?: string;
+          type?: Database["public"]["Enums"]["lesson_type"];
+          bunny_video_id?: string | null;
+          file_path?: string | null;
+          live_url?: string | null;
+          live_at?: string | null;
+          position?: number;
+          is_free_preview?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lessons_section_id_fkey";
+            columns: ["section_id"];
+            isOneToOne: false;
+            referencedRelation: "sections";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      enrollments: {
+        Row: {
+          id: string;
+          user_id: string;
+          course_id: string;
+          status: Database["public"]["Enums"]["enrollment_status"];
+          expires_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          course_id: string;
+          status?: Database["public"]["Enums"]["enrollment_status"];
+          expires_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          course_id?: string;
+          status?: Database["public"]["Enums"]["enrollment_status"];
+          expires_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrollments_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "enrollments_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payments: {
+        Row: {
+          id: string;
+          user_id: string;
+          course_id: string;
+          amount_lkr: number;
+          method: Database["public"]["Enums"]["payment_method"];
+          slip_path: string | null;
+          status: Database["public"]["Enums"]["payment_status"];
+          admin_note: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          course_id: string;
+          /** Overwritten with the course price for student inserts. */
+          amount_lkr: number;
+          method: Database["public"]["Enums"]["payment_method"];
+          slip_path?: string | null;
+          status?: Database["public"]["Enums"]["payment_status"];
+          admin_note?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          course_id?: string;
+          amount_lkr?: number;
+          method?: Database["public"]["Enums"]["payment_method"];
+          slip_path?: string | null;
+          status?: Database["public"]["Enums"]["payment_status"];
+          admin_note?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      announcements: {
+        Row: {
+          id: string;
+          course_id: string | null;
+          title: string;
+          message: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          course_id?: string | null;
+          title: string;
+          message: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          course_id?: string | null;
+          title?: string;
+          message?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "announcements_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      is_admin: {
+        Args: never;
+        Returns: boolean;
+      };
+      is_enrolled: {
+        Args: { p_course_id: string };
+        Returns: boolean;
+      };
+      is_end_user_request: {
+        Args: never;
+        Returns: boolean;
+      };
+      can_read_lesson_file: {
+        Args: { p_object_name: string };
+        Returns: boolean;
+      };
+      get_course_outline: {
+        Args: { p_course_id: string };
+        Returns: {
+          section_id: string;
+          section_title: string;
+          section_position: number;
+          lesson_id: string | null;
+          lesson_title: string | null;
+          lesson_type: Database["public"]["Enums"]["lesson_type"] | null;
+          live_at: string | null;
+          lesson_position: number | null;
+          is_free_preview: boolean | null;
+        }[];
+      };
+    };
+    Enums: {
+      user_role: "student" | "admin";
+      lesson_type: "video" | "pdf" | "live";
+      enrollment_status: "pending" | "active" | "expired";
+      payment_method: "bank_transfer" | "payhere";
+      payment_status: "pending" | "approved" | "rejected";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
   };
 };
