@@ -206,6 +206,20 @@ details, slip file check, queries, server actions). Pages only call into it.
   enrolled in, and read/delete only their own rows; `completed_at` is set by the database.
   Progress % = completed / all lessons in the course (shown in the player and dashboard).
 
+## Student area and announcements
+
+- `/dashboard`: payments that need attention, my courses (progress bar, access end date,
+  warning in the last 14 days), courses whose access ended (Renew → `/enroll/...`), and the
+  latest announcements. `/dashboard/profile`: edit name, phone, university
+  (`updateProfile` in `src/lib/auth/actions.ts`; email and student number are read-only).
+- Announcements: `src/lib/announcements/` (zod validation, queries, admin actions).
+  Admins post/edit/delete at `/admin/announcements`, for everyone (`course_id` null) or one
+  course. RLS shows course announcements only to actively enrolled students.
+- Messages are plain text: rendered as React text with `whitespace-pre-line`, and only
+  `http(s)://` links become `<a>` (never `dangerouslySetInnerHTML`).
+- The public course page stays static; `EnrolledPanel` (inside `<Suspense>`) adds
+  "Continue learning" and the course announcements for enrolled students at request time.
+
 ## Coding rules
 
 1. **TypeScript strict.** No `any`; use `unknown` and narrow it. Use the generated
@@ -245,6 +259,6 @@ details, slip file check, queries, server actions). Pages only call into it.
 5. **Admin course editor**: create/edit courses, sections and lessons, upload PDFs, attach Bunny videos ✅
 6. **Payments + enrollment**: bank deposit + slip upload, admin review, enrollment records ✅
 7. **Video/PDF lesson player**: Bunny signed playback, signed PDF URLs, enrollment-gated ✅
-8. **Student dashboard + announcements**: my courses, progress, course announcements
+8. **Student dashboard + announcements**: my courses, progress, profile, course announcements ✅
 9. **Security review**: RLS audit, server-side checks, secret handling, rate limiting
 10. **Polish + deploy**: SEO, performance, error states, Vercel deploy, domain

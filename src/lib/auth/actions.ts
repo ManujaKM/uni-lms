@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -209,6 +210,34 @@ export async function updatePassword(
   if (error) return { error: friendlyAuthError(error) };
 
   redirect("/dashboard?message=password-updated");
+}
+
+/** Signed-in student edits their name, phone and university. */
+export async function updateProfile(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await getAuthUser();
+  if (!user) redirect("/login?next=/dashboard/profile");
+
+  const values = formValues(formData, ["fullName", "phone", "university"]);
+  const parsed = profileSchema.safeParse(values);
+  if (!parsed.success) return invalid(parsed.error, values);
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      full_name: parsed.data.fullName,
+      phone: parsed.data.phone,
+      university: parsed.data.university,
+    })
+    .eq("id", user.id);
+  if (error)
+    return { error: "Could not save your details. Please try again.", values };
+
+  refresh(); // header name, dashboard greeting
+  return { message: "Your profile was saved.", values };
 }
 
 export async function completeProfile(

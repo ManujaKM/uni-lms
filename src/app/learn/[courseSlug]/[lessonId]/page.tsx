@@ -19,6 +19,7 @@ import {
 } from "@/components/learn/lesson-list";
 import { VideoPlayer } from "@/components/learn/video-player";
 import { buttonVariants } from "@/components/ui/button";
+import { displayPhone } from "@/lib/auth/constants";
 import { requireUser } from "@/lib/auth/session";
 import { formatDate, formatLiveAt } from "@/lib/courses/format";
 import { enrollPath } from "@/lib/courses/paths";
@@ -41,11 +42,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** "Nimal Perera · 077 123 4567" (falls back to the email). */
 function watermarkText(profile: Profile | null, email: string | null) {
-  const phone = profile?.phone?.replace(
-    /^\+94(\d{2})(\d{3})(\d{4})$/,
-    "0$1 $2 $3",
-  );
-  return [profile?.full_name, phone ?? email].filter(Boolean).join(" · ");
+  const phone = displayPhone(profile?.phone);
+  return [profile?.full_name, phone || email].filter(Boolean).join(" · ");
 }
 
 async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {

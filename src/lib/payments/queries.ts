@@ -106,11 +106,21 @@ export async function getMyCoursesAndPayments(userId: string) {
   const now = Date.now();
   const open = new Set<string>();
   const courses: DashboardCourse[] = [];
+  /** Access ended (a renewal payment resets the enrollment to pending). */
+  const ended: DashboardCourse[] = [];
   for (const e of enrollments ?? []) {
-    const active =
-      e.status === "active" &&
-      (!e.expires_at || Date.parse(e.expires_at) > now);
-    if (!active || !e.courses) continue;
+    if (!e.courses) continue;
+    const timeLeft = !e.expires_at || Date.parse(e.expires_at) > now;
+    if (e.status === "expired" || (e.status === "active" && !timeLeft)) {
+      ended.push({
+        courseId: e.course_id,
+        title: e.courses.title,
+        slug: e.courses.slug,
+        expiresAt: e.expires_at,
+      });
+      continue;
+    }
+    if (e.status !== "active") continue;
     open.add(e.course_id);
     courses.push({
       courseId: e.course_id,
@@ -138,7 +148,7 @@ export async function getMyCoursesAndPayments(userId: string) {
       course: { title: p.courses.title, slug: p.courses.slug },
     });
   }
-  return { courses, updates };
+  return { courses, ended, updates };
 }
 
 /* -------------------------------------------------------------------------- */

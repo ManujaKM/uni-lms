@@ -1,10 +1,12 @@
 import { CheckIcon, PlayCircleIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { CourseThumbnail } from "@/components/courses/course-thumbnail";
 import { Curriculum } from "@/components/courses/curriculum";
+import { EnrolledPanel } from "@/components/courses/enrolled-panel";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -120,6 +122,11 @@ export default async function CoursePage({
               {course.title}
             </h1>
           </header>
+
+          {/* Enrolled students: continue link + course announcements. */}
+          <Suspense fallback={null}>
+            <EnrolledPanel courseId={course.id} courseSlug={course.slug} />
+          </Suspense>
 
           {/* Mobile: price + enroll near the top. */}
           <div className="lg:hidden">

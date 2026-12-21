@@ -61,3 +61,9 @@ export function authErrorMessage(code: string | null | undefined) {
     ? AUTH_ERRORS[code as AuthErrorCode]
     : undefined;
 }
+
+/** "+94771234567" -> "077 123 4567" (other values unchanged). */
+export function displayPhone(phone: string | null | undefined) {
+  if (!phone) return "";
+  return phone.replace(/^\+94(\d{2})(\d{3})(\d{4})$/, "0$1 $2 $3");
+}

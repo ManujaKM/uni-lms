@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/admin", label: "Overview", exact: true },
   { href: "/admin/courses", label: "Courses" },
   { href: "/admin/payments", label: "Payments" },
+  { href: "/admin/announcements", label: "Announcements" },
 ];
 
 export function AdminNav() {
@@ -18,8 +19,11 @@ export function AdminNav() {
 /** Also rendered on its own (no active tab) as the Suspense fallback. */
 export function AdminNavLinks({ pathname }: { pathname: string }) {
   return (
-    <nav aria-label="Admin" className="flex items-center gap-1 border-b pb-3">
-      <span className="mr-3 rounded-md bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">
+    <nav
+      aria-label="Admin"
+      className="-mx-4 flex items-center gap-1 overflow-x-auto border-b px-4 pb-3 whitespace-nowrap sm:mx-0 sm:px-0"
+    >
+      <span className="mr-3 shrink-0 rounded-md bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">
         Admin
       </span>
       {LINKS.map((link) => {
