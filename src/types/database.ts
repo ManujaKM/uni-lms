@@ -302,6 +302,38 @@ export type Database = {
           },
         ];
       };
+      lesson_progress: {
+        Row: {
+          user_id: string;
+          lesson_id: string;
+          completed_at: string;
+        };
+        Insert: {
+          user_id: string;
+          lesson_id: string;
+          /** Set by the database (students have no insert grant on it). */
+          completed_at?: never;
+        };
+        Update: {
+          [_ in never]: never;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_progress_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_progress_lesson_id_fkey";
+            columns: ["lesson_id"];
+            isOneToOne: false;
+            referencedRelation: "lessons";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       announcements: {
         Row: {
           id: string;
@@ -358,6 +390,10 @@ export type Database = {
       reorder_lessons: {
         Args: { p_section_id: string; p_lesson_ids: string[] };
         Returns: undefined;
+      };
+      lesson_course_id: {
+        Args: { p_lesson_id: string };
+        Returns: string | null;
       };
       /** Approves a pending payment; returns the enrollment expiry. */
       approve_payment: {

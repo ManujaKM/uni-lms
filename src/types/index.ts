@@ -22,6 +22,7 @@ export type Lesson = Tables<"lessons">;
 export type Enrollment = Tables<"enrollments">;
 export type Payment = Tables<"payments">;
 export type Announcement = Tables<"announcements">;
+export type LessonProgress = Tables<"lesson_progress">;
 
 /** One row of get_course_outline(): public titles only, no secret columns. */
 export type CourseOutlineRow =
