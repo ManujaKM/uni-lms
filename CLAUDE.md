@@ -113,6 +113,32 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
   Errors are passed as fixed codes (`?error=link_invalid`), never raw text.
 - Phone numbers are stored normalized as `+947XXXXXXXX`.
 
+## Public pages and caching
+
+- `/` (hero, featured, how it works, FAQ, WhatsApp), `/courses` (filters in the URL:
+  `?university=&year=&semester=`), `/courses/[slug]` (prebuilt via
+  `generateStaticParams`), `/courses/[slug]/preview/[lessonId]` (free previews),
+  `/courses/[slug]/enroll` (requires login, payments come in step 6).
+- Catalogue reads live in `src/lib/courses/queries.ts`: `"use cache"` +
+  `cacheTag("courses")` + `cacheLife("hours")`, using `createPublicClient()`
+  (`src/lib/supabase/public.ts`: no cookies, always anonymous, so RLS applies).
+  **After any admin change to courses/sections/lessons, call `updateTag("courses")`.**
+- Public lesson titles come only from `get_course_outline()`. Free previews read the
+  lesson as anon (RLS returns only `is_free_preview` rows), then sign media URLs:
+  Bunny embed token (`src/lib/bunny.ts`) or a Storage signed URL. Signed URLs must be
+  created at request time (after `await io()`), never inside `"use cache"`.
+- The cookie-based server client calls `await io()`, so anything auth-related is
+  request-time and must render inside `<Suspense>`.
+- Sign-in state changes (login, sign-up with session, logout) do a **full page load**
+  (`window.location.replace`), not a client navigation, so routes cached by the
+  client router for the previous auth state are never reused.
+- SEO: per-page `metadata`/`generateMetadata` with canonical URLs, JSON-LD
+  (`src/components/seo/json-ld.tsx`), `sitemap.ts`, `robots.ts`. Set
+  `NEXT_PUBLIC_SITE_URL` to the real domain in production.
+- Contact details (WhatsApp number) live in `src/lib/site.ts`.
+- Sample data: `supabase/seed.sql` (3 courses). Safe to re-run; see the header for how
+  to remove it.
+
 ## Coding rules
 
 1. **TypeScript strict.** No `any`; use `unknown` and narrow it. Use the generated
@@ -148,7 +174,7 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
 2. **Database**: schema (profiles, courses, sections, lessons, enrollments,
    payments, announcements), RLS policies, storage buckets, types ✅
 3. **Auth**: sign up / login (email + Google), forgot password, roles, protected routes ✅
-4. **Public course pages**: course list (filter by university/year), course detail
+4. **Public course pages**: home, course list with filters, course detail, free previews, SEO ✅
 5. **Admin course editor**: create/edit courses, sections and lessons, upload PDFs, attach Bunny videos
 6. **Payments + enrollment**: checkout, payment confirmation (webhook/manual), enrollment records
 7. **Video/PDF lesson player**: Bunny signed playback, signed PDF URLs, enrollment-gated

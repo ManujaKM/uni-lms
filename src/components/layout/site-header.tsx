@@ -3,8 +3,8 @@ import { Suspense } from "react";
 
 import { Logo } from "@/components/layout/logo";
 import { MobileNav, type NavUser } from "@/components/layout/mobile-nav";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { signOut } from "@/lib/auth/actions";
+import { LogoutButton } from "@/components/auth/logout-button";
+import { buttonVariants } from "@/components/ui/button";
 import { getAuthUser, getProfile } from "@/lib/auth/session";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -55,11 +55,7 @@ async function HeaderAuth() {
             >
               {navUser.name}
             </span>
-            <form action={signOut}>
-              <Button type="submit" variant="outline">
-                Log out
-              </Button>
-            </form>
+            <LogoutButton />
           </>
         ) : (
           <Link href="/login" className={buttonVariants()}>

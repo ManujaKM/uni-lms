@@ -18,16 +18,37 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
     default: siteConfig.name,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  applicationName: siteConfig.name,
+  keywords: [
+    "university tuition Sri Lanka",
+    "UCSC tuition",
+    "SLIIT tuition",
+    "NSBM tuition",
+    "IIT tuition",
+    "University of Moratuwa",
+    "University of Kelaniya",
+    "online classes",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    locale: "en_LK",
+    title: siteConfig.name,
+    description: siteConfig.description,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

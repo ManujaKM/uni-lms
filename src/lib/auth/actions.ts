@@ -21,6 +21,12 @@ export type FormState = {
   fieldErrors?: Record<string, string[] | undefined>;
   /** Echo of submitted (non-secret) values, to refill the form after errors. */
   values?: Record<string, string>;
+  /**
+   * Set when the sign-in state changed. The form does a full page load to this
+   * path (not a client-side navigation), so no page cached while signed out
+   * (or signed in) is ever reused.
+   */
+  redirectTo?: string;
 };
 
 function formValues(formData: FormData, keys: string[]) {
@@ -99,7 +105,7 @@ export async function signUp(
   if (error) return { error: friendlyAuthError(error), values };
 
   // Email confirmation off: we already have a session.
-  if (data.session) redirect(DEFAULT_AFTER_LOGIN);
+  if (data.session) return { redirectTo: DEFAULT_AFTER_LOGIN };
 
   // Same message whether or not the email was already registered, so the form
   // can't be used to discover who has an account.
@@ -123,7 +129,7 @@ export async function signIn(
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: friendlyAuthError(error), values };
 
-  redirect(safeNext(formData.get("next")?.toString()));
+  return { redirectTo: safeNext(formData.get("next")?.toString()) };
 }
 
 export async function signInWithGoogle(formData: FormData) {
@@ -144,10 +150,10 @@ export async function signInWithGoogle(formData: FormData) {
   redirect(data.url);
 }
 
+/** Signs out. The caller (LogoutButton) then does a full page load to "/". */
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/");
 }
 
 export async function requestPasswordReset(

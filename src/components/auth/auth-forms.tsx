@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import {
   Field,
@@ -21,6 +21,16 @@ import { UNIVERSITIES } from "@/lib/auth/constants";
 
 const initial: FormState = {};
 
+/**
+ * After the sign-in state changes, load the next page fresh (full navigation)
+ * so the client router never reuses pages cached for the previous state.
+ */
+function useHardRedirect(to?: string) {
+  useEffect(() => {
+    if (to) window.location.replace(to);
+  }, [to]);
+}
+
 export function LoginForm({
   next,
   error,
@@ -31,6 +41,7 @@ export function LoginForm({
   message?: string;
 }) {
   const [state, action] = useActionState(signIn, initial);
+  useHardRedirect(state.redirectTo);
   const fe = state.fieldErrors;
   return (
     <form action={action} className="grid gap-4" noValidate>
@@ -72,6 +83,7 @@ export function LoginForm({
 
 export function SignupForm() {
   const [state, action] = useActionState(signUp, initial);
+  useHardRedirect(state.redirectTo);
   const fe = state.fieldErrors;
   const v = state.values;
 

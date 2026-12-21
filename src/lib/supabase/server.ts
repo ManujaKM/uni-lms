@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 import { publicEnv } from "@/lib/env";
@@ -13,6 +14,9 @@ import type { Database } from "@/types/database";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  // Auth calls read the clock (token expiry). Mark this as request-time work
+  // so Cache Components / partial prefetching never tries to prerender it.
+  await io();
 
   return createServerClient<Database>(
     publicEnv.supabaseUrl(),
