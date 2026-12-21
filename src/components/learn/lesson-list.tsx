@@ -24,13 +24,16 @@ export function lessonHref(courseSlug: string, lessonId: string) {
 /** Progress bar + "3 of 19 lessons done". */
 export function ProgressSummary({
   progress,
+  compact,
 }: {
   progress: { completed?: number; total?: number; percent: number };
+  /** Smaller spacing, for the player's course header. */
+  compact?: boolean;
 }) {
   return (
-    <div className="grid gap-2">
+    <div className={cn("grid", compact ? "gap-1.5" : "gap-2")}>
       <div className="flex items-baseline justify-between gap-2 text-sm">
-        <span className="font-medium">
+        <span className="font-medium text-ink">
           <span data-testid="progress-percent">{progress.percent}%</span>{" "}
           complete
         </span>
@@ -46,10 +49,10 @@ export function ProgressSummary({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress.percent}
-        className="h-2 overflow-hidden rounded-full bg-muted"
+        className="h-2 overflow-hidden rounded-full bg-primary-soft"
       >
         <div
-          className="h-full rounded-full bg-emerald-600 transition-[width]"
+          className="h-full rounded-full bg-primary transition-[width] duration-500"
           style={{ width: `${progress.percent}%` }}
         />
       </div>
@@ -81,9 +84,12 @@ export function LessonList({
 
   return (
     <nav aria-label="Course content" className="grid gap-4">
-      {sections.map((section) => (
+      {sections.map((section, si) => (
         <div key={section.id} className="grid gap-1">
-          <h3 className="px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <h3 className="flex items-baseline gap-2 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <span className="font-heading text-primary">
+              {String(si + 1).padStart(2, "0")}
+            </span>
             {section.title}
           </h3>
           <ol className="grid gap-0.5">
@@ -94,27 +100,39 @@ export function LessonList({
                 <>
                   {lesson.completed ? (
                     <CheckCircle2Icon
-                      className="mt-0.5 size-4 shrink-0 text-emerald-600"
+                      className="mt-0.5 size-4 shrink-0 text-success"
                       aria-label="Completed"
+                      role="img"
                     />
                   ) : lesson.accessible ? (
                     <Icon
-                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                      className={cn(
+                        "mt-0.5 size-4 shrink-0",
+                        current ? "text-primary" : "text-muted-foreground",
+                      )}
                       aria-hidden
                     />
                   ) : (
                     <LockIcon
                       className="mt-0.5 size-4 shrink-0 text-muted-foreground"
                       aria-label="Locked"
+                      role="img"
                     />
                   )}
                   <span className="min-w-0 flex-1">{lesson.title}</span>
+                  {current && (
+                    <span aria-hidden className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-white uppercase">
+                      Now
+                    </span>
+                  )}
                 </>
               );
               const classes = cn(
                 "flex min-h-11 items-start gap-2 rounded-lg px-2 py-2.5 text-sm",
-                current && "bg-primary/10 font-medium text-foreground",
-                !current && lesson.accessible && "hover:bg-muted",
+                current && "bg-primary-soft font-medium text-ink",
+                !current &&
+                  lesson.accessible &&
+                  "text-ink transition-colors hover:bg-muted",
                 !lesson.accessible && "text-muted-foreground",
               );
               return (

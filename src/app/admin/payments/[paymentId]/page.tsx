@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { PaymentReviewActions } from "@/components/admin/payment-review-actions";
+import { Skeleton } from "@/components/ui/skeleton";
 import { StatusPill } from "@/components/ui/status-pill";
 import { PAYMENT_STATUS_LABEL } from "@/lib/payments/constants";
 import { buttonVariants } from "@/components/ui/button";
@@ -38,7 +39,10 @@ async function Review({ params }: PageProps<"/admin/payments/[paymentId]">) {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+            Review payment
+          </p>
+          <h1 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
             <span className="font-mono">{payment.reference_code}</span>
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -51,15 +55,21 @@ async function Review({ params }: PageProps<"/admin/payments/[paymentId]">) {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
         <SlipPanel slip={slip} reference={payment.reference_code} />
 
-        <div className="grid content-start gap-6">
+        {/* Review side panel */}
+        <aside
+          aria-label="Review"
+          className="grid content-start gap-5 rounded-card border bg-surface p-4 shadow-lift sm:p-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto"
+        >
           <Details review={review} />
 
           {payment.status === "pending" ? (
-            <section aria-label="Decision" className="grid gap-2">
-              <h2 className="font-medium">Decision</h2>
+            <section aria-label="Decision" className="grid gap-2 border-t pt-5">
+              <h2 className="font-heading text-lg font-semibold text-ink">
+                Decision
+              </h2>
               <p className="text-sm text-muted-foreground">
                 Approving opens the course for {ACCESS_MONTHS} months from
                 today.
@@ -71,7 +81,7 @@ async function Review({ params }: PageProps<"/admin/payments/[paymentId]">) {
             </section>
           ) : (
             <section
-              className="grid gap-1 rounded-xl border p-4 text-sm"
+              className="grid gap-1 rounded-lg border bg-background p-4 text-sm"
               aria-label="Decision"
             >
               <p>
@@ -96,7 +106,7 @@ async function Review({ params }: PageProps<"/admin/payments/[paymentId]">) {
               )}
             </section>
           )}
-        </div>
+        </aside>
       </div>
     </div>
   );
@@ -111,7 +121,7 @@ function SlipPanel({
 }) {
   if (!slip?.url) {
     return (
-      <div className="flex min-h-64 items-center justify-center rounded-xl border bg-muted/40 p-6 text-sm text-muted-foreground">
+      <div className="flex min-h-64 items-center justify-center rounded-card border border-dashed bg-surface p-6 text-sm text-muted-foreground">
         {slip
           ? "Could not load the slip. Refresh the page."
           : "No slip uploaded."}
@@ -120,7 +130,7 @@ function SlipPanel({
   }
   return (
     <section aria-label="Deposit slip" className="grid content-start gap-2">
-      <div className="overflow-hidden rounded-xl border bg-muted/40">
+      <div className="overflow-hidden rounded-card border bg-surface shadow-card">
         {slip.isPdf ? (
           <iframe
             src={slip.url}
@@ -152,12 +162,10 @@ function SlipPanel({
           href={slip.url}
           target="_blank"
           rel="noreferrer"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "h-9",
-          )}
+          className={buttonVariants({ variant: "secondary", size: "sm" })}
         >
-          <ExternalLinkIcon /> Open {slip.isPdf ? "PDF" : "full size"}
+          <ExternalLinkIcon aria-hidden /> Open{" "}
+          {slip.isPdf ? "PDF" : "full size"}
         </a>
       </div>
     </section>
@@ -173,7 +181,7 @@ function Details({ review }: { review: PaymentReview }) {
   const diff = entered !== null ? entered - charged : 0;
 
   return (
-    <dl className="grid gap-3 rounded-xl border p-4 text-sm">
+    <dl className="grid gap-3 text-sm">
       <Item label="Student">
         {payment.student?.full_name ?? "Unknown"}
         <span className="block text-xs text-muted-foreground">
@@ -184,7 +192,7 @@ function Details({ review }: { review: PaymentReview }) {
         <Item label="Phone">
           <a
             href={`tel:${payment.student.phone}`}
-            className="underline underline-offset-4"
+            className="text-primary underline underline-offset-4"
           >
             {payment.student.phone}
           </a>
@@ -197,9 +205,7 @@ function Details({ review }: { review: PaymentReview }) {
         data-mismatch={mismatch ? "true" : "false"}
         className={cn(
           "grid grid-cols-2 gap-3 rounded-lg p-3",
-          mismatch
-            ? "bg-destructive/10 ring-1 ring-destructive/40"
-            : "bg-muted/50",
+          mismatch ? "bg-danger-soft ring-1 ring-danger/40" : "bg-background",
         )}
       >
         <div>
@@ -213,13 +219,13 @@ function Details({ review }: { review: PaymentReview }) {
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">Entered by student</dt>
-          <dd className={cn("font-semibold", mismatch && "text-destructive")}>
+          <dd className={cn("font-semibold", mismatch && "text-danger")}>
             {entered !== null ? formatLkr(entered) : "—"}
           </dd>
         </div>
         {mismatch && (
-          <p className="col-span-2 flex items-center gap-1.5 text-xs font-medium text-destructive">
-            <TriangleAlertIcon className="size-4" />
+          <p className="col-span-2 flex items-center gap-1.5 text-xs font-medium text-danger">
+            <TriangleAlertIcon aria-hidden className="size-4" />
             {formatLkr(Math.abs(diff))} {diff < 0 ? "less" : "more"} than the
             course fee
           </p>
@@ -270,13 +276,11 @@ export default function ReviewPaymentPage(
     <div className="grid gap-4 pt-4">
       <Link
         href="/admin/payments"
-        className="inline-flex min-h-11 items-center gap-1 justify-self-start text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex min-h-11 items-center gap-1 justify-self-start text-sm font-medium text-muted-foreground hover:text-ink"
       >
-        <ArrowLeftIcon className="size-4" /> All payments
+        <ArrowLeftIcon aria-hidden className="size-4" /> All payments
       </Link>
-      <Suspense
-        fallback={<div className="h-96 animate-pulse rounded-xl bg-muted" />}
-      >
+      <Suspense fallback={<Skeleton className="h-96 rounded-card" />}>
         <Review {...props} />
       </Suspense>
     </div>

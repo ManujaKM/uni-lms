@@ -31,16 +31,11 @@ export function CompleteButton({
       />
       <div className="flex flex-col gap-2 sm:flex-row">
         {completed ? (
-          <Button
-            type="submit"
-            variant="outline"
-            disabled={pending}
-            className="h-11 text-base"
-          >
+          <Button type="submit" variant="secondary" disabled={pending}>
             {pending ? (
               <Loader2Icon className="animate-spin" />
             ) : (
-              <CheckCircle2Icon className="text-emerald-600" />
+              <CheckCircle2Icon className="text-success" />
             )}
             Completed · mark as not done
           </Button>
@@ -50,9 +45,8 @@ export function CompleteButton({
               type="submit"
               name="next"
               value=""
-              variant={nextHref ? "outline" : "default"}
+              variant={nextHref ? "secondary" : "default"}
               disabled={pending}
-              className="h-11 text-base"
             >
               {pending ? (
                 <Loader2Icon className="animate-spin" />
@@ -67,7 +61,6 @@ export function CompleteButton({
                 name="next"
                 value={nextHref}
                 disabled={pending}
-                className="h-11 text-base"
               >
                 Complete and continue
                 <ArrowRightIcon />
@@ -77,7 +70,7 @@ export function CompleteButton({
         )}
       </div>
       {state.error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       )}

@@ -47,7 +47,7 @@ export function StatusSteps({
               aria-hidden
               className={cn(
                 "absolute top-8 left-[15px] h-[calc(100%-2rem)] w-0.5",
-                step.state === "done" ? "bg-emerald-600" : "bg-border",
+                step.state === "done" ? "bg-success" : "bg-border",
               )}
             />
           )}
@@ -55,14 +55,12 @@ export function StatusSteps({
             aria-hidden
             className={cn(
               "flex size-8 shrink-0 items-center justify-center rounded-full border-2",
-              step.state === "done" &&
-                "border-emerald-600 bg-emerald-600 text-white",
+              step.state === "done" && "border-success bg-success text-white",
               step.state === "current" &&
-                "border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950",
-              step.state === "failed" &&
-                "border-destructive bg-destructive text-white",
+                "border-warning bg-warning-soft text-warning",
+              step.state === "failed" && "border-danger bg-danger text-white",
               step.state === "todo" &&
-                "border-border bg-background text-muted-foreground",
+                "border-border bg-surface text-muted-foreground",
             )}
           >
             {step.state === "done" && <CheckIcon className="size-4" />}

@@ -1,6 +1,7 @@
 "use client";
 
-import { Loader2Icon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { Button } from "@/components/ui/button";
@@ -23,19 +24,52 @@ export function Field({
   hint?: string;
 }) {
   const errorId = `${name}-error`;
+  const hintId = `${name}-hint`;
+  const isPassword = inputProps.type === "password";
+  const [shown, setShown] = useState(false);
+  const describedBy =
+    [errors?.length ? errorId : null, hint && !errors?.length ? hintId : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
+  const input = (
+    <Input
+      id={name}
+      name={name}
+      aria-invalid={errors?.length ? true : undefined}
+      aria-describedby={describedBy}
+      {...inputProps}
+      className={cn("h-11", isPassword && "pr-12")}
+      type={isPassword && shown ? "text" : inputProps.type}
+    />
+  );
   return (
     <div className={cn("grid gap-2", className)}>
       <Label htmlFor={name}>{label}</Label>
-      <Input
-        id={name}
-        name={name}
-        className="h-11"
-        aria-invalid={errors?.length ? true : undefined}
-        aria-describedby={errors?.length ? errorId : undefined}
-        {...inputProps}
-      />
+      {isPassword ? (
+        <div className="relative">
+          {input}
+          <button
+            type="button"
+            onClick={() => setShown((v) => !v)}
+            aria-label={shown ? "Hide password" : "Show password"}
+            aria-pressed={shown}
+            aria-controls={name}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            {shown ? (
+              <EyeOffIcon aria-hidden className="size-4" />
+            ) : (
+              <EyeIcon aria-hidden className="size-4" />
+            )}
+          </button>
+        </div>
+      ) : (
+        input
+      )}
       {hint && !errors?.length && (
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
       )}
       <FieldError id={errorId} errors={errors} />
     </div>
@@ -72,7 +106,7 @@ export function SelectField({
         required
         aria-invalid={errors?.length ? true : undefined}
         aria-describedby={errors?.length ? errorId : undefined}
-        className="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm"
+        className="h-11 w-full rounded-lg border border-input bg-surface px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm"
       >
         <option value="" disabled>
           {placeholder}
@@ -97,7 +131,7 @@ export function SelectField({
 export function FieldError({ id, errors }: { id: string; errors?: string[] }) {
   if (!errors?.length) return null;
   return (
-    <p id={id} className="text-sm text-destructive">
+    <p id={id} className="text-sm font-medium text-danger">
       {errors[0]}
     </p>
   );
@@ -130,7 +164,7 @@ export function FormAlert({
     return (
       <p
         role="alert"
-        className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        className="rounded-lg border border-danger/25 bg-danger-soft px-3 py-2.5 text-sm text-danger"
       >
         {error}
       </p>
@@ -140,7 +174,7 @@ export function FormAlert({
     return (
       <p
         role="status"
-        className="rounded-lg border border-emerald-600/30 bg-emerald-600/10 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-300"
+        className="rounded-lg border border-success/25 bg-success-soft px-3 py-2.5 text-sm text-success"
       >
         {message}
       </p>
@@ -161,7 +195,7 @@ export function CheckboxField({
   hint?: string;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3">
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border bg-surface p-3">
       <input
         type="checkbox"
         name={name}

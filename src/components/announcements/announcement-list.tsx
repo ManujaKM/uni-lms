@@ -44,14 +44,18 @@ export function AnnouncementList({
   emptyText?: string;
 }) {
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">{emptyText}</p>;
+    return (
+      <p className="rounded-card border border-dashed bg-surface p-5 text-center text-sm text-muted-foreground">
+        {emptyText}
+      </p>
+    );
   }
   return (
     <ul className="grid gap-3">
       {items.map((a) => (
         <li
           key={a.id}
-          className="grid gap-1.5 rounded-lg border p-4"
+          className="grid gap-1.5 rounded-card border bg-surface p-4 shadow-card"
           data-testid="announcement"
         >
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -60,12 +64,12 @@ export function AnnouncementList({
               (a.course ? (
                 <Link
                   href={`/learn/${a.course.slug}`}
-                  className="font-medium text-foreground hover:underline"
+                  className="font-medium text-primary hover:underline"
                 >
                   {a.course.title}
                 </Link>
               ) : (
-                <span className="font-medium text-foreground">Everyone</span>
+                <span className="font-medium text-ink">Everyone</span>
               ))}
             <time dateTime={a.created_at}>{formatDateTime(a.created_at)}</time>
             {isNewAnnouncement(a.created_at) && (
@@ -74,7 +78,7 @@ export function AnnouncementList({
               </span>
             )}
           </div>
-          <h3 className="font-medium">{a.title}</h3>
+          <h3 className="font-heading font-semibold text-ink">{a.title}</h3>
           <p className="text-sm whitespace-pre-line text-muted-foreground">
             <Linkified text={a.message} />
           </p>

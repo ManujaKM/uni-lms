@@ -158,28 +158,126 @@ export async function signLessonMedia(
   };
 }
 
-/** Progress per course for the dashboard: { courseId: percent }. */
-export async function getCourseProgress(userId: string, courseIds: string[]) {
-  if (courseIds.length === 0) return {};
+export type DashboardLearning = {
+  /** Per course: completed / total lessons and percent. */
+  courses: Record<string, { done: number; total: number; percent: number }>;
+  lessonsCompleted: number;
+  /** The next unfinished lesson of the course the student used most recently. */
+  continueWith: {
+    courseId: string;
+    lessonId: string;
+    title: string;
+    type: "video" | "pdf" | "live";
+    sectionTitle: string;
+  } | null;
+  /** The next upcoming live class across the student's courses. */
+  nextLive: {
+    courseId: string;
+    lessonId: string;
+    title: string;
+    liveAt: string;
+  } | null;
+};
+
+/**
+ * Progress, "continue learning" and the next live class for the dashboard.
+ * Uses the viewer's client: RLS returns lesson rows only for courses the
+ * student is actively enrolled in.
+ */
+export async function getDashboardLearning(
+  userId: string,
+  courseIds: string[],
+): Promise<DashboardLearning> {
+  const empty: DashboardLearning = {
+    courses: {},
+    lessonsCompleted: 0,
+    continueWith: null,
+    nextLive: null,
+  };
+  if (courseIds.length === 0) return empty;
   const supabase = await createClient();
   const [lessons, progress] = await Promise.all([
     supabase
       .from("lessons")
-      .select("id, sections!inner(course_id)")
+      .select(
+        "id, title, type, position, live_at, sections!inner(course_id, title, position)",
+      )
       .in("sections.course_id", courseIds),
-    supabase.from("lesson_progress").select("lesson_id").eq("user_id", userId),
+    supabase
+      .from("lesson_progress")
+      .select("lesson_id, completed_at")
+      .eq("user_id", userId),
   ]);
-  const done = new Set((progress.data ?? []).map((p) => p.lesson_id));
-  const totals: Record<string, { total: number; done: number }> = {};
-  for (const l of lessons.data ?? []) {
-    const t = (totals[l.sections.course_id] ??= { total: 0, done: 0 });
-    t.total++;
-    if (done.has(l.id)) t.done++;
+  const rows = (lessons.data ?? []).toSorted(
+    (a, b) =>
+      a.sections.position - b.sections.position || a.position - b.position,
+  );
+  const doneAt = new Map(
+    (progress.data ?? []).map((p) => [p.lesson_id, p.completed_at]),
+  );
+
+  const courses: DashboardLearning["courses"] = {};
+  const lastActive: Record<string, string> = {};
+  let lessonsCompleted = 0;
+  for (const l of rows) {
+    const id = l.sections.course_id;
+    const c = (courses[id] ??= { done: 0, total: 0, percent: 0 });
+    c.total++;
+    const at = doneAt.get(l.id);
+    if (at) {
+      c.done++;
+      lessonsCompleted++;
+      if (!lastActive[id] || at > lastActive[id]) lastActive[id] = at;
+    }
   }
-  return Object.fromEntries(
-    Object.entries(totals).map(([id, t]) => [
-      id,
-      t.total ? Math.round((t.done / t.total) * 100) : 0,
-    ]),
-  ) as Record<string, number>;
+  for (const c of Object.values(courses)) {
+    c.percent = c.total ? Math.round((c.done / c.total) * 100) : 0;
+  }
+
+  // Most recently active course with lessons left; otherwise the first course
+  // (in the dashboard's order) that still has lessons left.
+  const candidates = courseIds
+    .filter((id) => courses[id] && courses[id].done < courses[id].total)
+    .toSorted((a, b) =>
+      (lastActive[b] ?? "").localeCompare(lastActive[a] ?? ""),
+    );
+  const courseId = candidates[0];
+  const next = courseId
+    ? rows.find((l) => l.sections.course_id === courseId && !doneAt.has(l.id))
+    : undefined;
+
+  const now = Date.now();
+  const live = rows
+    .filter(
+      (l) =>
+        l.type === "live" &&
+        l.live_at &&
+        // Still show a class that started up to 2 hours ago.
+        Date.parse(l.live_at) > now - 2 * 60 * 60 * 1000,
+    )
+    .toSorted((a, b) => (a.live_at ?? "").localeCompare(b.live_at ?? ""))[0];
+
+  return {
+    courses,
+    lessonsCompleted,
+    continueWith:
+      next && courseId
+        ? {
+            courseId,
+            lessonId: next.id,
+            title: next.title,
+            type: next.type,
+            sectionTitle: next.sections.title,
+          }
+        : null,
+    nextLive:
+      live && live.live_at
+        ? {
+            courseId: live.sections.course_id,
+            lessonId: live.id,
+            title: live.title,
+            liveAt: live.live_at,
+          }
+        : null,
+  };
 }

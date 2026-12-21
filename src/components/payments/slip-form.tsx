@@ -2,6 +2,7 @@
 
 import {
   CameraIcon,
+  CheckCircle2Icon,
   FileTextIcon,
   Loader2Icon,
   UploadIcon,
@@ -98,10 +99,15 @@ export function SlipForm({
     [],
   );
 
-  async function pick(input: HTMLInputElement) {
+  const [dragging, setDragging] = useState(false);
+
+  function pick(input: HTMLInputElement) {
     const chosen = input.files?.[0];
     input.value = ""; // so choosing the same file again still fires change
-    if (!chosen) return;
+    if (chosen) void accept(chosen);
+  }
+
+  async function accept(chosen: File) {
     setFileError(null);
 
     const known =
@@ -152,17 +158,17 @@ export function SlipForm({
       <div className="grid gap-2" id="slip-picker">
         <Label id="slip-label">Deposit slip</Label>
         {file ? (
-          <div className="flex items-center gap-3 rounded-lg border p-3">
+          <div className="flex items-center gap-3 rounded-card border border-primary/30 bg-primary-soft/60 p-3">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element -- local blob preview
               <img
                 src={preview}
                 alt="Your slip"
-                className="size-16 shrink-0 rounded-md border object-cover"
+                className="size-16 shrink-0 rounded-lg border bg-surface object-cover"
               />
             ) : (
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-md border bg-muted">
-                <FileTextIcon className="size-6 text-muted-foreground" />
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-lg border bg-surface">
+                <FileTextIcon className="size-6 text-primary" />
               </span>
             )}
             <div className="min-w-0 flex-1">
@@ -175,6 +181,10 @@ export function SlipForm({
               <p className="text-xs text-muted-foreground">
                 {formatSize(file.size)}
               </p>
+              <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-success">
+                <CheckCircle2Icon aria-hidden className="size-3.5" /> Ready to
+                submit
+              </span>
             </div>
             <Button
               type="button"
@@ -190,12 +200,37 @@ export function SlipForm({
         ) : (
           <div
             className={cn(
-              "grid gap-2 rounded-lg border border-dashed p-4 sm:grid-cols-2",
-              slipError && "border-destructive",
+              "grid gap-3 rounded-card border-2 border-dashed bg-surface p-5 transition-colors sm:grid-cols-2 sm:p-6",
+              dragging && "border-primary bg-primary-soft",
+              slipError && !dragging && "border-danger/60",
             )}
             aria-labelledby="slip-label"
             role="group"
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "copy";
+              setDragging(true);
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                setDragging(false);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              const dropped = e.dataTransfer.files?.[0];
+              if (dropped) void accept(dropped);
+            }}
           >
+            <div className="hidden flex-col items-center gap-2 text-center sm:col-span-2 pointer-fine:flex">
+              <span className="flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <UploadIcon aria-hidden className="size-5" />
+              </span>
+              <p className="font-medium text-ink">
+                {dragging ? "Drop your slip here" : "Drag your slip here"}
+              </p>
+              <p className="text-sm text-muted-foreground">or</p>
+            </div>
             {/* Phones: opens the camera straight away. */}
             <label
               className={cn(
@@ -215,8 +250,8 @@ export function SlipForm({
             </label>
             <label
               className={cn(
-                buttonVariants({ variant: "outline" }),
-                "h-11 cursor-pointer text-base has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50 pointer-fine:col-span-2",
+                buttonVariants({ variant: "secondary" }),
+                "h-11 cursor-pointer text-base has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50 pointer-fine:col-span-2 pointer-fine:justify-self-center pointer-fine:px-6",
               )}
             >
               <UploadIcon />
@@ -284,10 +319,10 @@ export function SlipForm({
             <label
               key={m.value}
               className={cn(
-                "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+                "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border bg-surface p-3 text-sm transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
                 method === m.value
-                  ? "border-primary bg-primary/5"
-                  : "hover:bg-muted",
+                  ? "border-primary bg-primary-soft"
+                  : "hover:border-primary/40",
               )}
             >
               <input

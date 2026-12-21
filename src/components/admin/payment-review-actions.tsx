@@ -29,12 +29,36 @@ export function PaymentReviewActions({
   >(rejectPayment, {});
   const [reason, setReason] = useState(rejectState.values?.reason ?? "");
   const [showReject, setShowReject] = useState(false);
+  // UI-only safety check: the server action does its own checks.
+  const [found, setFound] = useState(false);
   const busy = approving || rejecting;
   const fe = rejectState.fieldErrors;
 
   return (
     <div className="grid gap-4">
       <FormAlert error={approveState.error ?? rejectState.error} />
+
+      <label
+        className={cn(
+          "flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+          found ? "border-success/40 bg-success-soft" : "bg-surface",
+        )}
+      >
+        <input
+          type="checkbox"
+          checked={found}
+          onChange={(e) => setFound(e.target.checked)}
+          className="mt-0.5 size-5 shrink-0 accent-success"
+        />
+        <span className="grid gap-0.5">
+          <span className="font-medium text-ink">
+            I found this deposit in our bank account
+          </span>
+          <span className="text-xs text-muted-foreground">
+            Same amount and reference as the slip.
+          </span>
+        </span>
+      </label>
 
       <form
         action={approve}
@@ -46,20 +70,20 @@ export function PaymentReviewActions({
         <input type="hidden" name="paymentId" value={paymentId} />
         <Button
           type="submit"
-          disabled={busy}
-          className="h-11 bg-emerald-600 text-base text-white hover:bg-emerald-700"
+          disabled={busy || !found}
+          className="bg-success text-white hover:bg-success/90"
         >
           {approving ? <Loader2Icon className="animate-spin" /> : <CheckIcon />}
           Approve
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           disabled={busy}
           aria-expanded={showReject}
           aria-controls="reject-form"
           onClick={() => setShowReject((v) => !v)}
-          className="h-11 text-base text-destructive"
+          className="text-danger"
         >
           <XIcon /> Reject
         </Button>
@@ -69,7 +93,7 @@ export function PaymentReviewActions({
         <form
           id="reject-form"
           action={reject}
-          className="grid gap-3 rounded-lg border border-destructive/30 p-4"
+          className="grid gap-3 rounded-lg border border-danger/30 bg-surface p-4"
         >
           <input type="hidden" name="paymentId" value={paymentId} />
           {/* Submitted from state so the choice survives a failed submit. */}
@@ -83,7 +107,7 @@ export function PaymentReviewActions({
                 key={r}
                 className={cn(
                   "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm",
-                  reason === r && "border-destructive bg-destructive/5",
+                  reason === r && "border-danger bg-danger-soft",
                 )}
               >
                 <input
@@ -116,12 +140,7 @@ export function PaymentReviewActions({
               <FieldError id="otherReason-error" errors={fe?.otherReason} />
             </div>
           )}
-          <Button
-            type="submit"
-            variant="destructive"
-            disabled={busy}
-            className="h-11 text-base"
-          >
+          <Button type="submit" variant="destructive" disabled={busy}>
             {rejecting && <Loader2Icon className="animate-spin" />}
             Reject payment
           </Button>

@@ -1,4 +1,12 @@
-import { ArrowLeftIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  CalendarClockIcon,
+  InfoIcon,
+  LandmarkIcon,
+  MessageCircleIcon,
+  ShieldCheckIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -8,6 +16,8 @@ import { FormAlert } from "@/components/auth/form-parts";
 import { CopyButton } from "@/components/payments/copy-button";
 import { SlipForm } from "@/components/payments/slip-form";
 import { StatusSteps } from "@/components/payments/status-steps";
+import { CourseArt } from "@/components/courses/course-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { getProfile, isProfileComplete, requireUser } from "@/lib/auth/session";
 import {
@@ -23,7 +33,6 @@ import { ACCESS_MONTHS } from "@/lib/payments/constants";
 import { getCheckoutState } from "@/lib/payments/queries";
 import { colomboToday } from "@/lib/payments/validation";
 import { whatsappLink } from "@/lib/site";
-import { cn } from "@/lib/utils";
 import type { Course, Payment } from "@/types";
 
 export const metadata: Metadata = {
@@ -76,11 +85,16 @@ async function Enroll({
       {rejected && (
         <div
           role="alert"
-          className="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+          className="flex gap-3 rounded-card border border-danger/25 bg-danger-soft p-4 text-sm"
         >
-          <TriangleAlertIcon className="mt-0.5 size-5 shrink-0 text-destructive" />
+          <TriangleAlertIcon
+            aria-hidden
+            className="mt-0.5 size-5 shrink-0 text-danger"
+          />
           <div className="grid gap-1">
-            <p className="font-medium">Your last slip was not accepted</p>
+            <p className="font-semibold text-danger">
+              Your last slip was not accepted
+            </p>
             <p data-testid="reject-reason">{rejected.reject_reason}</p>
             <p className="text-muted-foreground">
               Please upload a new slip below. Use the same reference.
@@ -149,29 +163,48 @@ function DepositDetails({
 }) {
   return (
     <div className="grid gap-4">
-      <div>
-        <p className="text-sm text-muted-foreground">Amount to deposit</p>
-        <p
-          className="text-3xl font-semibold tracking-tight"
-          data-testid="amount"
-        >
-          {formatLkr(amount)}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          Deposit this exact amount. It gives you {ACCESS_MONTHS} months of
-          access.
-        </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid content-start gap-1 rounded-card bg-ink p-5 text-white">
+          <p className="text-sm text-white/70">Amount to deposit</p>
+          <p
+            className="font-heading text-4xl font-semibold tracking-tight"
+            data-testid="amount"
+          >
+            {formatLkr(amount)}
+          </p>
+          <p className="text-xs text-white/70">
+            Deposit this exact amount. It gives you {ACCESS_MONTHS} months of
+            access.
+          </p>
+        </div>
+
+        <div className="grid content-start gap-2 rounded-card border-2 border-primary bg-primary-soft p-5">
+          <p className="text-sm font-semibold text-primary">Your reference</p>
+          <div className="flex items-center justify-between gap-3">
+            <span
+              className="font-mono text-2xl font-bold tracking-wider text-ink"
+              data-testid="reference"
+            >
+              {reference}
+            </span>
+            <CopyButton value={reference} label="reference" />
+          </div>
+          <p className="text-sm text-ink">
+            <strong>Write this reference on the deposit slip.</strong> For an
+            online transfer, put it in the remarks or description.
+          </p>
+        </div>
       </div>
 
-      <dl className="grid gap-3 rounded-lg border p-4 text-sm">
+      <dl className="grid gap-4 rounded-card border bg-surface p-5 text-sm sm:grid-cols-2">
         <Row label="Bank">{bank.bankName}</Row>
         <Row label="Branch">{bank.branch}</Row>
         <Row label="Account name">{bank.accountName}</Row>
-        <div className="grid gap-1">
+        <div className="grid gap-1 sm:col-span-2 sm:border-t sm:pt-4">
           <dt className="text-muted-foreground">Account number</dt>
           <dd className="flex items-center justify-between gap-3">
             <span
-              className="font-mono text-lg font-semibold tracking-wide"
+              className="font-mono text-xl font-semibold tracking-wide text-ink"
               data-testid="account-number"
             >
               {bank.accountNumber}
@@ -180,23 +213,6 @@ function DepositDetails({
           </dd>
         </div>
       </dl>
-
-      <div className="grid gap-2 rounded-lg border-2 border-primary/40 bg-primary/5 p-4">
-        <p className="text-sm font-medium">Your reference</p>
-        <div className="flex items-center justify-between gap-3">
-          <span
-            className="font-mono text-2xl font-bold tracking-wider"
-            data-testid="reference"
-          >
-            {reference}
-          </span>
-          <CopyButton value={reference} label="reference" />
-        </div>
-        <p className="text-sm">
-          <strong>Write this reference on the deposit slip.</strong> For an
-          online transfer, put it in the remarks or description.
-        </p>
-      </div>
     </div>
   );
 }
@@ -215,17 +231,22 @@ function SlipReceived({
       {justSubmitted && (
         <FormAlert message="Thank you! We received your deposit slip." />
       )}
-      <div className="grid gap-5 rounded-xl border p-5">
+      <div className="grid gap-6 rounded-card border bg-surface p-5 shadow-card sm:p-6">
         <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div>
+          <div className="rounded-lg bg-background p-3">
             <dt className="text-muted-foreground">Reference</dt>
-            <dd className="font-mono font-semibold" data-testid="reference">
+            <dd
+              className="font-mono text-base font-semibold text-ink"
+              data-testid="reference"
+            >
               {payment.reference_code}
             </dd>
           </div>
-          <div>
+          <div className="rounded-lg bg-background p-3">
             <dt className="text-muted-foreground">Course fee</dt>
-            <dd className="font-semibold">{formatLkr(payment.amount_lkr)}</dd>
+            <dd className="text-base font-semibold text-ink">
+              {formatLkr(payment.amount_lkr)}
+            </dd>
           </div>
         </dl>
         <StatusSteps
@@ -242,21 +263,16 @@ function SlipReceived({
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Link
-          href="/dashboard"
-          className={cn(buttonVariants(), "h-11 text-base")}
-        >
+        <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>
           Go to my dashboard
         </Link>
         <a
           href={whatsappLink(
             `Hi! I uploaded my slip for ${course.title} (reference ${payment.reference_code}).`,
           )}
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "h-11 text-base",
-          )}
+          className={buttonVariants({ variant: "secondary", size: "lg" })}
         >
+          <MessageCircleIcon aria-hidden />
           Ask on WhatsApp
         </a>
       </div>
@@ -264,12 +280,86 @@ function SlipReceived({
         Uploaded the wrong slip?{" "}
         <Link
           href={`${enrollPath(course.slug)}?replace=1`}
-          className="font-medium text-foreground underline underline-offset-4"
+          className="font-medium text-primary underline underline-offset-4"
         >
           Upload it again
         </Link>
       </p>
     </PageShell>
+  );
+}
+
+function OrderSummary({ course }: { course: Course }) {
+  return (
+    <aside
+      aria-label="Order summary"
+      className="grid content-start gap-4 lg:sticky lg:top-24"
+    >
+      <div className="overflow-hidden rounded-card border bg-surface shadow-card">
+        <CourseArt course={course} className="aspect-[16/7]" />
+        <div className="grid gap-4 p-5">
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+              Order summary
+            </p>
+            <p className="mt-1 font-heading text-lg leading-snug font-semibold text-ink">
+              {course.title}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {course.university} · {yearLabel(course.year)} ·{" "}
+              {semesterLabel(course.semester)}
+            </p>
+          </div>
+          <dl className="grid gap-2 border-t pt-4 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">Course fee</dt>
+              <dd className="font-medium text-ink">
+                {formatLkr(course.price_lkr)}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">Access</dt>
+              <dd className="font-medium text-ink">{ACCESS_MONTHS} months</dd>
+            </div>
+            <div className="flex justify-between gap-3 border-t pt-3 text-base">
+              <dt className="font-semibold text-ink">Total</dt>
+              <dd className="font-heading font-semibold text-ink">
+                {formatLkr(course.price_lkr)}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+      <ul className="grid gap-3 rounded-card border bg-surface p-5 text-sm text-muted-foreground">
+        <li className="flex gap-3">
+          <LandmarkIcon aria-hidden className="size-5 shrink-0 text-primary" />
+          Pay at any bank branch, ATM or by online transfer.
+        </li>
+        <li className="flex gap-3">
+          <CalendarClockIcon
+            aria-hidden
+            className="size-5 shrink-0 text-primary"
+          />
+          We check slips within 24 hours, usually much sooner.
+        </li>
+        <li className="flex gap-3">
+          <ShieldCheckIcon
+            aria-hidden
+            className="size-5 shrink-0 text-primary"
+          />
+          Your slip is private and only seen by our team.
+        </li>
+      </ul>
+      <a
+        href={whatsappLink(
+          `Hi! I have a question about enrolling in ${course.title}.`,
+        )}
+        className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-medium text-primary hover:underline"
+      >
+        <MessageCircleIcon aria-hidden className="size-4" />
+        Need help? Chat on WhatsApp
+      </a>
+    </aside>
   );
 }
 
@@ -283,23 +373,28 @@ function PageShell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mx-auto grid w-full max-w-2xl gap-5 px-4 py-6 sm:py-10">
+    <section className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-10">
       <Link
         href={`/courses/${course.slug}`}
-        className="inline-flex min-h-11 items-center gap-1 justify-self-start text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-ink"
       >
-        <ArrowLeftIcon className="size-4" /> Back to course
+        <ArrowLeftIcon aria-hidden className="size-4" /> Back to course
       </Link>
-      <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-          {title}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {course.university} · {yearLabel(course.year)} ·{" "}
-          {semesterLabel(course.semester)}
-        </p>
+      <div className="mt-2 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="grid min-w-0 gap-5">
+          <div>
+            <h1 className="font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              {title}
+            </h1>
+            <p className="mt-2 text-muted-foreground">
+              {course.university} · {yearLabel(course.year)} ·{" "}
+              {semesterLabel(course.semester)}
+            </p>
+          </div>
+          {children}
+        </div>
+        <OrderSummary course={course} />
       </div>
-      {children}
     </section>
   );
 }
@@ -316,13 +411,13 @@ function Step({
   return (
     <section
       aria-labelledby={`step-${number}`}
-      className="grid gap-4 rounded-xl border p-4 sm:p-6"
+      className="grid gap-5 rounded-card border bg-surface p-5 shadow-card sm:p-6"
     >
       <h2
         id={`step-${number}`}
-        className="flex items-center gap-3 text-lg font-semibold"
+        className="flex items-center gap-3 font-heading text-xl font-semibold text-ink"
       >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-base text-primary-foreground">
           {number}
         </span>
         {title}
@@ -342,15 +437,15 @@ function Row({
   return (
     <div className="grid gap-0.5">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="font-medium">{children}</dd>
+      <dd className="font-medium text-ink">{children}</dd>
     </div>
   );
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex gap-3 rounded-xl border bg-muted/40 p-4 text-sm">
-      <InfoIcon className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+    <p className="flex gap-3 rounded-card border bg-surface p-4 text-sm">
+      <InfoIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
       <span>{children}</span>
     </p>
   );
@@ -358,10 +453,13 @@ function Notice({ children }: { children: React.ReactNode }) {
 
 function EnrollSkeleton() {
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-5 px-4 py-10">
-      <div className="h-8 w-2/3 animate-pulse rounded-lg bg-muted" />
-      <div className="h-64 animate-pulse rounded-xl bg-muted" />
-      <div className="h-96 animate-pulse rounded-xl bg-muted" />
+    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid content-start gap-5">
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="h-72 rounded-card" />
+        <Skeleton className="h-96 rounded-card" />
+      </div>
+      <Skeleton className="hidden h-96 rounded-card lg:block" />
     </div>
   );
 }
