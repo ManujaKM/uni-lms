@@ -10,13 +10,17 @@ export function EmptyState({
   description,
   action,
   className,
+  headingLevel = 3,
 }: {
   icon?: LucideIcon;
   title: string;
   description?: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
+  /** Heading level for the title: match the page outline. */
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <div
       className={cn(
@@ -29,7 +33,9 @@ export function EmptyState({
           <Icon aria-hidden className="size-6" />
         </span>
       )}
-      <h3 className="font-heading text-lg font-semibold">{title}</h3>
+      <Heading className="font-heading text-lg font-semibold text-ink">
+        {title}
+      </Heading>
       {description && (
         <p className="max-w-md text-[15px] text-muted-foreground">
           {description}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { AuthCard, AuthCardSkeleton } from "@/components/auth/auth-card";
+import { AuthCard, AuthFormSkeleton } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/auth-forms";
 import { GoogleButton, OrDivider } from "@/components/auth/google-button";
 import { authErrorMessage, safeNext } from "@/lib/auth/constants";
@@ -13,13 +13,28 @@ const MESSAGES: Record<string, string> = {
   "password-updated": "Your password was updated. Please log in.",
 };
 
-async function LoginContent({ searchParams }: PageProps<"/login">) {
+async function LoginFields({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const one = (v: string | string[] | undefined) =>
     Array.isArray(v) ? v[0] : v;
   const next = safeNext(one(params.next));
   const message = one(params.message);
 
+  return (
+    <>
+      <GoogleButton next={next} />
+      <OrDivider />
+      <LoginForm
+        next={next}
+        error={authErrorMessage(one(params.error))}
+        message={message ? MESSAGES[message] : undefined}
+      />
+    </>
+  );
+}
+
+// The card is static; only the form waits for the URL (?next, ?error).
+export default function LoginPage(props: PageProps<"/login">) {
   return (
     <AuthCard
       title="Log in"
@@ -29,28 +44,16 @@ async function LoginContent({ searchParams }: PageProps<"/login">) {
           New here?{" "}
           <Link
             href="/signup"
-            className="font-medium text-foreground underline-offset-4 hover:underline"
+            className="font-medium text-primary underline-offset-4 hover:underline"
           >
             Create an account
           </Link>
         </p>
       }
     >
-      <GoogleButton next={next} />
-      <OrDivider />
-      <LoginForm
-        next={next}
-        error={authErrorMessage(one(params.error))}
-        message={message ? MESSAGES[message] : undefined}
-      />
+      <Suspense fallback={<AuthFormSkeleton google />}>
+        <LoginFields {...props} />
+      </Suspense>
     </AuthCard>
-  );
-}
-
-export default function LoginPage(props: PageProps<"/login">) {
-  return (
-    <Suspense fallback={<AuthCardSkeleton />}>
-      <LoginContent {...props} />
-    </Suspense>
   );
 }

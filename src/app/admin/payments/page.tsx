@@ -86,6 +86,7 @@ async function PaymentsContent({ searchParams }: PageProps<"/admin/payments">) {
 
       {rows.length === 0 ? (
         <EmptyState
+          headingLevel={2}
           icon={ReceiptIcon}
           title={
             filter === "pending" ? "All caught up" : "No payments here yet"

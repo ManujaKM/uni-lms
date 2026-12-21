@@ -111,7 +111,7 @@ export default async function AdminCoursesPage({
                   variant="destructive"
                   size="icon-sm"
                   label={`Delete ${course.title}`}
-                  className="size-9"
+                  className="size-11 sm:size-9"
                 >
                   <Trash2Icon />
                 </ActionButton>

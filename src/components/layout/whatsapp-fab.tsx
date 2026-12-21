@@ -21,17 +21,19 @@ export function WhatsAppFab() {
   // Course pages have a sticky enroll bar at the bottom on phones.
   const raised = /^\/courses\/[^/]+$/.test(pathname);
   return (
-    <a
-      href={whatsappLink()}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Chat on WhatsApp"
-      className={cn(
-        "fixed right-4 z-30 flex size-14 items-center justify-center rounded-full bg-[#1DA851] text-white shadow-lift transition-transform duration-150 hover:scale-105 focus-visible:ring-4 focus-visible:ring-[#1DA851]/40 focus-visible:outline-none sm:right-6 sm:bottom-6",
-        raised ? "bottom-24 lg:bottom-6" : "bottom-4",
-      )}
-    >
-      <MessageCircle aria-hidden className="size-7" />
-    </a>
+    <aside aria-label="Chat with us">
+      <a
+        href={whatsappLink()}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        className={cn(
+          "fixed right-4 z-30 flex size-14 items-center justify-center rounded-full bg-[#1DA851] text-white shadow-lift transition-transform duration-150 hover:scale-105 focus-visible:ring-4 focus-visible:ring-[#1DA851]/40 focus-visible:outline-none sm:right-6 sm:bottom-6",
+          raised ? "bottom-24 lg:bottom-6" : "bottom-4",
+        )}
+      >
+        <MessageCircle aria-hidden className="size-7" />
+      </a>
+    </aside>
   );
 }

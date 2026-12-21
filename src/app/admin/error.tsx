@@ -3,20 +3,20 @@
 import { Button } from "@/components/ui/button";
 
 export default function AdminError({
-  reset,
+  retry,
 }: {
-  error: Error;
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 }) {
   return (
     <div className="grid max-w-md gap-4 pt-6">
-      <h1 className="font-heading text-xl font-semibold">
+      <h1 className="font-heading text-xl font-semibold text-ink">
         Something went wrong
       </h1>
       <p className="text-sm text-muted-foreground">
         The admin page could not load. Check your connection and try again.
       </p>
-      <Button onClick={reset} className="h-11 w-fit px-4">
+      <Button onClick={() => retry()} className="w-fit px-4">
         Try again
       </Button>
     </div>

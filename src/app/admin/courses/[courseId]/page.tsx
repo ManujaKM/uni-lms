@@ -154,7 +154,7 @@ export default async function EditCoursePage({
                       variant="ghost"
                       size="icon-sm"
                       label={`Delete section ${section.title}`}
-                      className="size-9 text-destructive"
+                      className="size-11 text-danger sm:size-9"
                     >
                       <Trash2Icon />
                     </ActionButton>
@@ -213,7 +213,7 @@ export default async function EditCoursePage({
                             variant="ghost"
                             size="icon-sm"
                             label={`Delete lesson ${lesson.title}`}
-                            className="size-9 text-destructive"
+                            className="size-11 text-danger sm:size-9"
                           >
                             <Trash2Icon />
                           </ActionButton>
@@ -266,7 +266,7 @@ function MoveButtons({
           variant="ghost"
           size="icon-sm"
           label={`Move ${noun} up`}
-          className="size-9"
+          className="size-11 sm:size-9"
         >
           <ArrowUpIcon />
         </ActionButton>
@@ -278,7 +278,7 @@ function MoveButtons({
           variant="ghost"
           size="icon-sm"
           label={`Move ${noun} down`}
-          className="size-9"
+          className="size-11 sm:size-9"
         >
           <ArrowDownIcon />
         </ActionButton>

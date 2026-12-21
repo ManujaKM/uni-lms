@@ -78,6 +78,7 @@ async function CourseResults({ searchParams }: PageProps<"/courses">) {
         <CourseGrid courses={courses} stats={stats} headingLevel="h2" />
       ) : (
         <EmptyState
+          headingLevel={2}
           icon={SearchX}
           title="No courses match these filters yet"
           description="Try another year or semester, or tell us which module you need. We are adding more courses."

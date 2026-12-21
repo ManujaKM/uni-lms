@@ -22,7 +22,7 @@ import {
 } from "@/components/learn/lesson-list";
 import { VideoPlayer } from "@/components/learn/video-player";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PlayerSkeleton } from "@/components/feedback/page-skeletons";
 import { getCourseAnnouncementsForStudent } from "@/lib/announcements/queries";
 import { displayPhone } from "@/lib/auth/constants";
 import { requireUser } from "@/lib/auth/session";
@@ -441,21 +441,6 @@ function LiveClass({ url, at }: { url: string | null; at: string | null }) {
           The join link is shown to enrolled students.
         </p>
       )}
-    </div>
-  );
-}
-
-function PlayerSkeleton() {
-  return (
-    <div className="mx-auto grid w-full max-w-6xl gap-5 px-4 py-6 sm:px-6">
-      <Skeleton className="h-16 rounded-card" />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid content-start gap-4">
-          <Skeleton className="aspect-video rounded-card" />
-          <Skeleton className="h-8 w-2/3" />
-        </div>
-        <Skeleton className="hidden h-96 rounded-card lg:block" />
-      </div>
     </div>
   );
 }

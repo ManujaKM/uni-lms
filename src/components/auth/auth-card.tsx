@@ -71,7 +71,7 @@ export function AuthCard({
           </header>
           <div className="grid gap-4">{children}</div>
           {footer && (
-            <div className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">
+            <div className="mt-6 border-t pt-3 text-center text-sm text-muted-foreground [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
               {footer}
             </div>
           )}
@@ -79,6 +79,23 @@ export function AuthCard({
       </div>
       <BrandPanel />
     </section>
+  );
+}
+
+/** Placeholder for a form while its request-time data loads (no layout shift). */
+export function AuthFormSkeleton({ google = false }: { google?: boolean }) {
+  return (
+    <div aria-hidden className="grid gap-4">
+      {google && (
+        <>
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-4 w-full" />
+        </>
+      )}
+      <Skeleton className="h-[72px] w-full" />
+      <Skeleton className="h-[108px] w-full" />
+      <Skeleton className="h-11 w-full" />
+    </div>
   );
 }
 

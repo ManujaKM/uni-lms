@@ -267,6 +267,15 @@ other users' payments, enrollments, progress, sessions or profiles.
 - Icons and the Open Graph image are generated from the mark (`app/icon.tsx`,
   `app/apple-icon.tsx`, `app/opengraph-image.tsx`, font in `assets/fonts/`).
 - Never show fake social proof (testimonials, ratings, student counts).
+- Status pages: `app/not-found.tsx`, `app/error.tsx`, `app/global-error.tsx` (error files get
+  `{ error, retry }` in this Next version, not `reset`), shared `components/feedback/status-page.tsx`.
+  Loading shells live in `components/feedback/page-skeletons.tsx` and are used by `loading.tsx`
+  files and page `<Suspense>` fallbacks. Keep static parts (titles, cards) outside `<Suspense>`
+  so only request-time pieces swap in (no layout shift).
+- Accessibility bar: axe WCAG 2.1 AA clean, text contrast ≥ 4.5:1 (check new token pairs),
+  tap targets ≥ 44px on phones (`icon-sm` buttons are 44px below `sm`), no horizontal scroll at 390px.
+- `cn()` (tailwind-merge) drops `text-display`/`text-title`/`text-lead` when combined with a
+  text colour; use plain template strings for those.
 
 ## Coding rules
 

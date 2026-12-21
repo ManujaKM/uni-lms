@@ -19,8 +19,8 @@ import { ProgressSummary } from "@/components/learn/lesson-list";
 import { StatusSteps } from "@/components/payments/status-steps";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
 import { StatusPill } from "@/components/ui/status-pill";
+import { DashboardSkeleton } from "@/components/feedback/page-skeletons";
 import { getMyAnnouncements } from "@/lib/announcements/queries";
 import { getProfile } from "@/lib/auth/session";
 import {
@@ -448,24 +448,6 @@ function PaymentCard({ payment }: { payment: DashboardPayment }) {
         />
       )}
     </article>
-  );
-}
-
-function DashboardSkeleton() {
-  return (
-    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-10">
-      <Skeleton className="h-12 w-64" />
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Skeleton className="h-24 rounded-card" />
-        <Skeleton className="h-24 rounded-card" />
-        <Skeleton className="h-24 rounded-card" />
-      </div>
-      <Skeleton className="h-36 rounded-band" />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Skeleton className="h-48 rounded-card" />
-        <Skeleton className="h-48 rounded-card" />
-      </div>
-    </div>
   );
 }
 
