@@ -18,21 +18,24 @@
 -- =============================================================================
 
 insert into public.courses
-  (id, title, slug, description, university, year, semester, price_lkr, is_published)
+  (id, title, slug, short_code, description, university, year, semester, price_lkr, is_published)
 values
   ('c0000000-0000-4000-8000-000000000001',
    'Data Structures and Algorithms',
    'ucsc-data-structures-and-algorithms',
+   'DSA',
    E'Master the data structures and algorithms you need for your first-year exams.\n\nWe start from arrays and linked lists, then move through stacks, queues, trees, heaps and hashing, and finish with sorting, searching and Big-O analysis. Every topic has a short video, clear PDF notes and worked past-paper questions.\n\nIdeal for UCSC first-year students who want to understand the concepts, not just memorise them.',
    'UCSC', 1, 2, 4500, true),
   ('c0000000-0000-4000-8000-000000000002',
    'Programming Fundamentals with C',
    'ucsc-programming-fundamentals-c',
+   'CPROG',
    E'Learn to program in C from scratch.\n\nVariables, control flow, functions, arrays, pointers, strings, structs and file handling, explained step by step with live coding. Includes practice problems after every lesson and a full revision class before the exam.\n\nNo previous programming experience needed.',
    'UCSC', 1, 1, 4000, true),
   ('c0000000-0000-4000-8000-000000000003',
    'Database Management Systems',
    'sliit-database-management-systems',
+   'DBMS',
    E'Design and query relational databases with confidence.\n\nCovers ER modelling, mapping ER to tables, normalisation (1NF to BCNF), SQL (joins, sub-queries, views, aggregates), transactions and indexing, with exam-style questions throughout.\n\nMatches the second-year IT module at SLIIT.',
    'SLIIT', 2, 1, 5000, true)
 on conflict (id) do nothing;
