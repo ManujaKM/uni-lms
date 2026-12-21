@@ -17,7 +17,7 @@ import { siteConfig, whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: { absolute: `${siteConfig.name} | ${siteConfig.tagline}` },
+  title: { absolute: `${siteConfig.name} — ${siteConfig.tagline}` },
   description: siteConfig.description,
   alternates: { canonical: "/" },
 };

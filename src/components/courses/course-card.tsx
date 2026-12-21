@@ -1,56 +1,180 @@
+import { ArrowRight, BookOpen, PlayCircle, Radio } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
-import { CourseThumbnail } from "@/components/courses/course-thumbnail";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { enrollPath } from "@/lib/courses/paths";
 import {
-  excerpt,
   formatLkr,
   semesterLabel,
   yearLabel,
 } from "@/lib/courses/format";
+import { courseKind, subjectOf } from "@/lib/courses/subject";
+import { cn } from "@/lib/utils";
 import type { Course } from "@/types";
 
-export function CourseCard({
+/** Public lesson counts for a course (from its outline). */
+export type CourseStats = {
+  lessons: number;
+  live: number;
+  freePreviews: number;
+};
+
+/** Subject tint with a big symbol, or the course thumbnail when it has one. */
+export function CourseArt({
   course,
   priority,
+  className,
 }: {
-  course: Course;
+  course: Pick<Course, "title" | "slug" | "short_code" | "thumbnail_url">;
   priority?: boolean;
+  className?: string;
 }) {
-  return (
-    <Link
-      href={`/courses/${course.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-    >
-      <CourseThumbnail course={course} priority={priority} />
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="text-xs font-medium text-muted-foreground">
-          {course.university} · {yearLabel(course.year)} ·{" "}
-          {semesterLabel(course.semester)}
-        </p>
-        <h3 className="font-heading leading-snug font-semibold group-hover:underline group-hover:underline-offset-4">
-          {course.title}
-        </h3>
-        {course.description && (
-          <p className="line-clamp-2 text-sm text-muted-foreground">
-            {excerpt(course.description, 140)}
-          </p>
+  if (course.thumbnail_url) {
+    return (
+      <div
+        className={cn(
+          "relative aspect-[16/8] overflow-hidden bg-muted",
+          className,
         )}
-        <p className="mt-auto pt-2 font-semibold">
-          {formatLkr(course.price_lkr)}
-        </p>
+      >
+        <Image
+          src={course.thumbnail_url}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+          className="object-cover"
+          priority={priority}
+        />
       </div>
-    </Link>
+    );
+  }
+  const subject = subjectOf(course);
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "relative flex aspect-[16/8] items-center justify-center overflow-hidden",
+        subject.tint,
+        className,
+      )}
+    >
+      {/* faint dot grid */}
+      <div className="absolute inset-0 [background-image:radial-gradient(rgb(14_21_48/0.07)_1px,transparent_1px)] [background-size:16px_16px]" />
+      <span
+        className={cn(
+          "relative font-heading text-5xl font-bold tracking-tight",
+          subject.ink,
+        )}
+      >
+        {subject.symbol}
+      </span>
+    </div>
   );
 }
 
-export function CourseGrid({ courses }: { courses: Course[] }) {
+export function CourseCard({
+  course,
+  stats,
+  priority,
+  headingLevel = "h3",
+}: {
+  course: Course;
+  stats?: CourseStats;
+  priority?: boolean;
+  headingLevel?: "h2" | "h3";
+}) {
+  const Heading = headingLevel;
+  const href = `/courses/${course.slug}`;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <article className="group relative flex w-full card-lift flex-col overflow-hidden rounded-card border bg-card shadow-card">
+      <CourseArt course={course} priority={priority} />
+      <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+        <Badge variant="outline" className="border-transparent shadow-card">
+          {courseKind(course)}
+        </Badge>
+        {!!stats?.freePreviews && (
+          <Badge variant="success" className="shadow-card">
+            <PlayCircle aria-hidden />
+            Free preview
+          </Badge>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <p className="text-[13px] font-medium text-muted-foreground">
+          {course.university} · {yearLabel(course.year)} ·{" "}
+          {semesterLabel(course.semester)}
+        </p>
+        <Heading className="text-lg leading-snug font-semibold">
+          {/* The title link covers the whole card. */}
+          <Link
+            href={href}
+            className="outline-none after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:after:ring-3 focus-visible:after:ring-primary/40"
+          >
+            {course.title}
+          </Link>
+        </Heading>
+        {course.description && (
+          <p className="line-clamp-1 text-[15px] text-muted-foreground">
+            {course.description.split("\n")[0]}
+          </p>
+        )}
+        {stats && (
+          <p className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[13px] font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <BookOpen aria-hidden className="size-4" />
+              {stats.lessons} {stats.lessons === 1 ? "lesson" : "lessons"}
+            </span>
+            {stats.live > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <Radio aria-hidden className="size-4" />
+                {stats.live} live {stats.live === 1 ? "class" : "classes"}
+              </span>
+            )}
+          </p>
+        )}
+        <div className="mt-auto flex items-center justify-between gap-3 border-t pt-4">
+          <p className="font-heading text-xl font-bold text-ink">
+            {formatLkr(course.price_lkr)}
+          </p>
+          <Link
+            href={enrollPath(course.slug)}
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "relative z-10 h-10 px-4",
+            )}
+            aria-label={`Enroll in ${course.title}`}
+          >
+            Enroll
+            <ArrowRight aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function CourseGrid({
+  courses,
+  stats,
+  headingLevel,
+}: {
+  courses: Course[];
+  stats?: Record<string, CourseStats>;
+  headingLevel?: "h2" | "h3";
+}) {
+  return (
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {courses.map((course, i) => (
         <li key={course.id} className="flex">
-          <div className="flex w-full">
-            <CourseCard course={course} priority={i < 2} />
-          </div>
+          <CourseCard
+            course={course}
+            stats={stats?.[course.id]}
+            priority={i < 2}
+            headingLevel={headingLevel}
+          />
         </li>
       ))}
     </ul>

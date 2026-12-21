@@ -10,7 +10,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { PaymentReviewActions } from "@/components/admin/payment-review-actions";
-import { PaymentStatusBadge } from "@/components/admin/payment-status-badge";
+import { StatusPill } from "@/components/ui/status-pill";
+import { PAYMENT_STATUS_LABEL } from "@/lib/payments/constants";
 import { buttonVariants } from "@/components/ui/button";
 import { idSchema } from "@/lib/admin/validation";
 import { formatDate, formatDateTime, formatLkr } from "@/lib/courses/format";
@@ -44,7 +45,10 @@ async function Review({ params }: PageProps<"/admin/payments/[paymentId]">) {
             {student?.full_name ?? "Unknown student"} · {course?.title}
           </p>
         </div>
-        <PaymentStatusBadge status={payment.status} />
+        <StatusPill
+          status={payment.status}
+          label={PAYMENT_STATUS_LABEL[payment.status]}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">

@@ -1,4 +1,4 @@
-# [BRAND_NAME] LMS
+# Modulo LMS
 
 Learning management system for university tuition in Sri Lanka.
 

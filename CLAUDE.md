@@ -1,4 +1,4 @@
-# [BRAND_NAME] LMS
+# Modulo LMS
 
 @AGENTS.md
 
@@ -12,7 +12,9 @@ create courses and lessons and post announcements.
 
 Most students use phones on mobile data. Design mobile-first and keep pages light.
 
-The brand name is a placeholder: change it in `src/lib/site.ts` (and this file).
+The brand is **Modulo** ("University modules, simplified."). Name, tagline, tutor name,
+WhatsApp number (`NEXT_PUBLIC_WHATSAPP_NUMBER`) and contact email live in
+`src/config/brand.ts`: never hard-code brand text elsewhere.
 
 ## Tech stack
 
@@ -52,7 +54,7 @@ src/
     ui/                   # shadcn/ui primitives (generated; edit sparingly)
     layout/               # header, footer, mobile nav, logo
   lib/
-    site.ts               # brand name, nav, site description
+    site.ts               # site URL + nav (brand text comes from src/config/brand.ts)
     env.ts                # typed access to public env vars
     utils.ts              # cn() helper
     supabase/
@@ -136,7 +138,7 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
 - SEO: per-page `metadata`/`generateMetadata` with canonical URLs, JSON-LD
   (`src/components/seo/json-ld.tsx`), `sitemap.ts`, `robots.ts`. Set
   `NEXT_PUBLIC_SITE_URL` to the real domain in production.
-- Contact details (WhatsApp number) live in `src/lib/site.ts`.
+- Contact details (WhatsApp number, email) live in `src/config/brand.ts`.
 - Sample data: `supabase/seed.sql` (3 courses). Safe to re-run; see the header for how
   to remove it.
 
@@ -249,6 +251,22 @@ other users' payments, enrollments, progress, sessions or profiles.
   (Turnstile/hCaptcha) on sign-up/sign-in, leaked-password protection, minimum password
   length 8. Direct calls to Supabase Auth with the public anon key skip our app limits.
   Bunny: enable token authentication and allowed referrers, and block direct file access.
+
+## Design system (Modulo)
+
+- Tokens in `src/app/globals.css`: `primary` #2B4BEE (`primary-hover`, `primary-soft`), `ink`,
+  `muted-foreground`, `border`, `background` #F6F7FB, `surface`, `success`/`warning`/`danger`
+  (+ `-soft`). Radius: `rounded-lg` 10px (inputs, buttons), `rounded-card` 16px,
+  `rounded-band` 24px. Shadows: `shadow-card`, `shadow-lift`; `card-lift` = hover lift.
+  Type: `text-display` (h1), `text-title` (h2), `text-lead`. Headings use Space Grotesk
+  (`font-heading`), body Inter. All motion is off under `prefers-reduced-motion`.
+- Shared UI: `components/ui/` (Button variants primary/secondary/ghost/white, min 44px;
+  Badge, Card, Skeleton, StatusPill, SectionHeading, EmptyState, NativeSelect),
+  `components/brand/logo.tsx` (full / mark / white), `components/courses/course-card.tsx`.
+- Course artwork: `src/lib/courses/subject.ts` maps slug/title to a symbol + tint (no subject column).
+- Icons and the Open Graph image are generated from the mark (`app/icon.tsx`,
+  `app/apple-icon.tsx`, `app/opengraph-image.tsx`, font in `assets/fonts/`).
+- Never show fake social proof (testimonials, ratings, student counts).
 
 ## Coding rules
 

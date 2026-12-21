@@ -1,0 +1,31 @@
+/**
+ * Brand: the single source of truth for the name, tagline and contact details.
+ * Change them here and they update everywhere (header, footer, metadata,
+ * icons, Open Graph image).
+ */
+export const brand = {
+  name: "Modulo",
+  shortName: "M",
+  tagline: "University modules, simplified.",
+  description:
+    "Video lessons, notes and live revision classes for 1st and 2nd year university students in Sri Lanka.",
+  tutorName: "Manuja",
+  /**
+   * WhatsApp number in international format without "+" (e.g. 94771234567),
+   * from NEXT_PUBLIC_WHATSAPP_NUMBER. The fallback is a placeholder.
+   */
+  whatsappNumber:
+    (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "") ||
+    "94770000000",
+  whatsappMessage: "Hi! I'd like to know more about Modulo classes.",
+  /** TODO: set the public contact email. The footer hides it while empty. */
+  email: "",
+  colors: {
+    primary: "#2B4BEE",
+    ink: "#0E1530",
+  },
+} as const;
+
+export function whatsappLink(message: string = brand.whatsappMessage) {
+  return `https://wa.me/${brand.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}

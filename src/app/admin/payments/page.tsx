@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { FormAlert } from "@/components/auth/form-parts";
-import { PaymentStatusBadge } from "@/components/admin/payment-status-badge";
+import { StatusPill } from "@/components/ui/status-pill";
+import { PAYMENT_STATUS_LABEL } from "@/lib/payments/constants";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDateTime, formatLkr } from "@/lib/courses/format";
 import {
@@ -104,7 +105,10 @@ async function PaymentsContent({ searchParams }: PageProps<"/admin/payments">) {
                       {p.course?.title}
                     </p>
                   </div>
-                  <PaymentStatusBadge status={p.status} />
+                  <StatusPill
+                    status={p.status}
+                    label={PAYMENT_STATUS_LABEL[p.status]}
+                  />
                 </div>
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="font-mono">{p.reference_code}</span>
@@ -152,7 +156,10 @@ async function PaymentsContent({ searchParams }: PageProps<"/admin/payments">) {
                       <Amount row={p} />
                     </td>
                     <td className="px-4 py-3">
-                      <PaymentStatusBadge status={p.status} />
+                      <StatusPill
+                        status={p.status}
+                        label={PAYMENT_STATUS_LABEL[p.status]}
+                      />
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                       {formatDateTime(p.submitted_at ?? p.created_at)}
