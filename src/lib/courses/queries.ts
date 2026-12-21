@@ -129,7 +129,7 @@ export async function getCourseBySlug(
   };
 }
 
-function groupOutline(rows: CourseOutlineRow[]): CurriculumSection[] {
+export function groupOutline(rows: CourseOutlineRow[]): CurriculumSection[] {
   const sections = new Map<string, CurriculumSection>();
   for (const row of rows) {
     let section = sections.get(row.section_id);

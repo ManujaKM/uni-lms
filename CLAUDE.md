@@ -187,6 +187,25 @@ details, slip file check, queries, server actions). Pages only call into it.
   review functions accept the service role. Nothing outside `src/lib/payments` changes.
 - Server actions accept bodies up to 6 MB (`experimental.serverActions.bodySizeLimit`).
 
+## Lesson player
+
+- `/learn/[courseSlug]` sends the student to the first unfinished lesson (not enrolled →
+  `/enroll/...`). `/learn/[courseSlug]/[lessonId]` is the player. Code: `src/lib/learn/`
+  (queries, `setLessonComplete` action) and `src/components/learn/`.
+- **Access (server, every request):** active, unexpired enrollment, admin, or a free-preview
+  lesson of a published course. Otherwise redirect to `/courses/[slug]`. The lesson row
+  (video id, file path, live link) is read with the viewer's client, so RLS enforces the same rule.
+- **Video:** Bunny embed URL signed on the server (`src/lib/bunny.ts`, `BUNNY_TOKEN_KEY`,
+  1 hour). A moving watermark (name + phone) sits over the iframe. The iframe is not allowed
+  to go fullscreen itself; our button fullscreens the wrapper so the watermark stays.
+  (iPhone native video fullscreen can't be fully prevented; the watermark is a deterrent.)
+- **PDF:** 10-minute signed URL from `lesson-files` (storage RLS checks access again).
+- **Live:** date/time + join link, only for enrolled students and admins.
+- **Progress:** `lesson_progress` (one row = completed; migration
+  `20261224000000_lesson_progress.sql`). Students insert only for courses they are actively
+  enrolled in, and read/delete only their own rows; `completed_at` is set by the database.
+  Progress % = completed / all lessons in the course (shown in the player and dashboard).
+
 ## Coding rules
 
 1. **TypeScript strict.** No `any`; use `unknown` and narrow it. Use the generated
@@ -225,7 +244,7 @@ details, slip file check, queries, server actions). Pages only call into it.
 4. **Public course pages**: home, course list with filters, course detail, free previews, SEO ✅
 5. **Admin course editor**: create/edit courses, sections and lessons, upload PDFs, attach Bunny videos ✅
 6. **Payments + enrollment**: bank deposit + slip upload, admin review, enrollment records ✅
-7. **Video/PDF lesson player**: Bunny signed playback, signed PDF URLs, enrollment-gated
+7. **Video/PDF lesson player**: Bunny signed playback, signed PDF URLs, enrollment-gated ✅
 8. **Student dashboard + announcements**: my courses, progress, course announcements
 9. **Security review**: RLS audit, server-side checks, secret handling, rate limiting
 10. **Polish + deploy**: SEO, performance, error states, Vercel deploy, domain

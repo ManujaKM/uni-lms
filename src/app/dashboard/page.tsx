@@ -4,11 +4,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { FormAlert } from "@/components/auth/form-parts";
+import { ProgressSummary } from "@/components/learn/lesson-list";
 import { StatusSteps } from "@/components/payments/status-steps";
 import { buttonVariants } from "@/components/ui/button";
 import { getProfile } from "@/lib/auth/session";
 import { formatDate, formatDateTime, formatLkr } from "@/lib/courses/format";
 import { coursePlayerPath, enrollPath } from "@/lib/courses/paths";
+import { getCourseProgress } from "@/lib/learn/queries";
 import {
   getMyCoursesAndPayments,
   type DashboardPayment,
@@ -29,6 +31,12 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
   const { courses, updates } = profile
     ? await getMyCoursesAndPayments(profile.id)
     : { courses: [], updates: [] };
+  const progress = profile
+    ? await getCourseProgress(
+        profile.id,
+        courses.map((c) => c.courseId),
+      )
+    : {};
 
   return (
     <section className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6">
@@ -83,11 +91,16 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
                     </p>
                   )}
                 </div>
+                <ProgressSummary
+                  progress={{ percent: progress[c.courseId] ?? 0 }}
+                />
                 <Link
                   href={coursePlayerPath(c.slug)}
                   className={cn(buttonVariants(), "h-11")}
                 >
-                  Open course
+                  {(progress[c.courseId] ?? 0) > 0
+                    ? "Continue"
+                    : "Start course"}
                 </Link>
               </li>
             ))}

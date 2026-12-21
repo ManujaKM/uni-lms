@@ -65,6 +65,7 @@ export async function getCheckoutState(
 }
 
 export type DashboardCourse = {
+  courseId: string;
   title: string;
   slug: string;
   expiresAt: string | null;
@@ -112,6 +113,7 @@ export async function getMyCoursesAndPayments(userId: string) {
     if (!active || !e.courses) continue;
     open.add(e.course_id);
     courses.push({
+      courseId: e.course_id,
       title: e.courses.title,
       slug: e.courses.slug,
       expiresAt: e.expires_at,
