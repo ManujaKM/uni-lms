@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { enrollPath } from "@/lib/courses/paths";
 import { formatLkr, semesterLabel, yearLabel } from "@/lib/courses/format";
@@ -169,5 +170,23 @@ export function CourseGrid({
         </li>
       ))}
     </ul>
+  );
+}
+
+export function CourseGridSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div aria-hidden className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="overflow-hidden rounded-card border bg-surface">
+          <Skeleton className="aspect-[16/8] rounded-none" />
+          <div className="flex flex-col gap-3 p-5">
+            <Skeleton className="h-4 w-2/5" />
+            <Skeleton className="h-5 w-4/5" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="mt-3 h-10 w-full" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

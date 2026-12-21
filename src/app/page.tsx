@@ -16,7 +16,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { CourseGrid } from "@/components/courses/course-card";
+import {
+  CourseGrid,
+  CourseGridSkeleton,
+} from "@/components/courses/course-card";
 import { FaqList, type Faq } from "@/components/home/faq-list";
 import { FindModule } from "@/components/home/find-module";
 import { HeroPreview } from "@/components/home/hero-preview";
@@ -26,7 +29,6 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Skeleton } from "@/components/ui/skeleton";
 import { brand, whatsappLink } from "@/config/brand";
 import { getCourseStats, getFeaturedCourses } from "@/lib/courses/queries";
 import { siteConfig } from "@/lib/site";
@@ -322,24 +324,6 @@ async function FeaturedGrid() {
   }
   const stats = await getCourseStats(courses.map((c) => c.id));
   return <CourseGrid courses={courses} stats={stats} />;
-}
-
-function CourseGridSkeleton() {
-  return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="overflow-hidden rounded-card border bg-surface">
-          <Skeleton className="aspect-[16/8] rounded-none" />
-          <div className="flex flex-col gap-3 p-5">
-            <Skeleton className="h-4 w-2/5" />
-            <Skeleton className="h-5 w-4/5" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="mt-3 h-10 w-full" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
 }
 
 function WhyModulo() {

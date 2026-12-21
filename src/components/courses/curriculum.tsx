@@ -1,8 +1,9 @@
 import {
-  CalendarIcon,
-  FileTextIcon,
-  LockIcon,
-  PlayCircleIcon,
+  CalendarClock,
+  ChevronDown,
+  FileText,
+  Lock,
+  PlayCircle,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -10,10 +11,10 @@ import { LESSON_TYPE_LABEL, formatLiveAt } from "@/lib/courses/format";
 import type { CurriculumSection } from "@/lib/courses/queries";
 import type { LessonType } from "@/types";
 
-const ICONS: Record<LessonType, typeof PlayCircleIcon> = {
-  video: PlayCircleIcon,
-  pdf: FileTextIcon,
-  live: CalendarIcon,
+const ICONS: Record<LessonType, typeof PlayCircle> = {
+  video: PlayCircle,
+  pdf: FileText,
+  live: CalendarClock,
 };
 
 export function Curriculum({
@@ -25,56 +26,78 @@ export function Curriculum({
 }) {
   if (sections.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-[15px] text-muted-foreground">
         The curriculum is being prepared.
       </p>
     );
   }
 
   return (
-    <ol className="grid gap-3">
+    <ol className="flex flex-col gap-3">
       {sections.map((section, i) => (
-        <li key={section.id} className="overflow-hidden rounded-xl border">
+        <li
+          key={section.id}
+          className="overflow-hidden rounded-card border bg-surface shadow-card"
+        >
           {/* <details> needs no JavaScript; first section open by default. */}
           <details open={i === 0} className="group">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 bg-muted/50 px-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
-              <span>{section.title}</span>
-              <span className="shrink-0 text-xs font-normal text-muted-foreground">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-4 outline-none focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-heading text-sm font-bold text-primary">
+                {i + 1}
+              </span>
+              <span className="flex-1 font-heading text-[17px] font-semibold text-ink">
+                {section.title}
+              </span>
+              <span className="shrink-0 text-[13px] font-medium text-muted-foreground">
                 {section.lessons.length}{" "}
                 {section.lessons.length === 1 ? "lesson" : "lessons"}
               </span>
+              <ChevronDown
+                aria-hidden
+                className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+              />
             </summary>
-            <ul className="divide-y">
+            <ul className="divide-y border-t">
               {section.lessons.map((lesson) => {
                 const Icon = ICONS[lesson.type];
                 const meta =
                   lesson.type === "live" && lesson.liveAt
-                    ? formatLiveAt(lesson.liveAt)
+                    ? `Live class · ${formatLiveAt(lesson.liveAt)}`
                     : LESSON_TYPE_LABEL[lesson.type];
+                const preview = lesson.isFreePreview && lesson.type !== "live";
                 return (
                   <li
                     key={lesson.id}
-                    className="flex min-h-12 items-center gap-3 px-4 py-2.5"
+                    className="flex min-h-14 items-center gap-3 px-5 py-3"
                   >
                     <Icon
-                      className="size-4 shrink-0 text-muted-foreground"
+                      className={
+                        preview
+                          ? "size-5 shrink-0 text-primary"
+                          : "size-5 shrink-0 text-muted-foreground"
+                      }
                       aria-hidden
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm">{lesson.title}</p>
-                      <p className="text-xs text-muted-foreground">{meta}</p>
+                      <p className="text-[15px] font-medium text-ink">
+                        {lesson.title}
+                      </p>
+                      <p className="text-[13px] text-muted-foreground">
+                        {meta}
+                      </p>
                     </div>
-                    {lesson.isFreePreview && lesson.type !== "live" ? (
+                    {preview ? (
                       <Link
                         href={`/courses/${courseSlug}/preview/${lesson.id}`}
-                        className="shrink-0 rounded-md px-2 py-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                        className="inline-flex h-9 shrink-0 items-center rounded-full bg-success-soft px-3 text-[13px] font-semibold text-success transition-colors hover:bg-success/15"
                       >
                         Free preview
                       </Link>
                     ) : (
-                      <LockIcon
-                        className="size-4 shrink-0 text-muted-foreground/60"
-                        aria-label="Available after enrolling"
+                      <Lock
+                        className="size-4 shrink-0 text-muted-foreground/70"
+                        role="img"
+                        aria-label="Unlocks after you enroll"
                       />
                     )}
                   </li>

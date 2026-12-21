@@ -1,23 +1,34 @@
-import { CheckIcon, PlayCircleIcon } from "lucide-react";
+import {
+  BookOpen,
+  CalendarClock,
+  Check,
+  ChevronRight,
+  GraduationCap,
+  PlayCircle,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
-import { CourseThumbnail } from "@/components/courses/course-thumbnail";
 import { Curriculum } from "@/components/courses/curriculum";
-import { EnrolledPanel } from "@/components/courses/enrolled-panel";
-import { JsonLd } from "@/components/seo/json-ld";
-import { buttonVariants } from "@/components/ui/button";
 import {
-  excerpt,
-  formatLkr,
-  semesterLabel,
-  yearLabel,
-} from "@/lib/courses/format";
+  EnrollCard,
+  MobileEnrollBar,
+  type LessonCounts,
+} from "@/components/courses/enroll-card";
+import { EnrolledPanel } from "@/components/courses/enrolled-panel";
+import { InlinePreview } from "@/components/courses/inline-preview";
+import { FaqList, type Faq } from "@/components/home/faq-list";
+import { initialsOf } from "@/components/layout/nav-types";
+import { JsonLd } from "@/components/seo/json-ld";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { brand } from "@/config/brand";
+import { excerpt, semesterLabel, yearLabel } from "@/lib/courses/format";
 import { getCourseBySlug, getPublishedSlugs } from "@/lib/courses/queries";
-import { enrollPath } from "@/lib/courses/paths";
-import { siteConfig, whatsappLink } from "@/lib/site";
+import { courseKind, subjectOf } from "@/lib/courses/subject";
+import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 // Prebuild every published course. New courses render on first visit and are
@@ -59,6 +70,25 @@ export async function generateMetadata({
   };
 }
 
+const COURSE_FAQS: Faq[] = [
+  {
+    q: "How long can I access this course?",
+    a: "6 months from the day your payment is approved, including every lesson added during that time.",
+  },
+  {
+    q: "How do I pay?",
+    a: "By bank deposit. Click Enroll, deposit the fee with your reference code, and upload a photo of the slip. We unlock the course once the deposit is confirmed.",
+  },
+  {
+    q: "Can I watch on more than one device?",
+    a: "Yes, you can be signed in on up to 2 devices at a time, such as your phone and a laptop.",
+  },
+  {
+    q: "What if I miss a live class?",
+    a: "Live revision classes are scheduled in the course, and the video lessons and notes are always there for you to revise.",
+  },
+];
+
 export default async function CoursePage({
   params,
 }: PageProps<"/courses/[slug]">) {
@@ -67,14 +97,18 @@ export default async function CoursePage({
   if (!detail) notFound();
 
   const { course, sections, lessonCount, previewCount } = detail;
-  const firstPreview = sections
-    .flatMap((s) => s.lessons)
-    .find((l) => l.isFreePreview && l.type !== "live");
-  const counts = { video: 0, pdf: 0, live: 0 };
-  sections.forEach((s) => s.lessons.forEach((l) => counts[l.type]++));
+  const lessons = sections.flatMap((s) => s.lessons);
+  const firstPreview =
+    lessons.find((l) => l.isFreePreview && l.type === "video") ??
+    lessons.find((l) => l.isFreePreview && l.type !== "live");
+  const counts: LessonCounts = { video: 0, pdf: 0, live: 0 };
+  lessons.forEach((l) => counts[l.type]++);
+  const subject = subjectOf(course);
+  const intro = course.description?.split(/\n\s*\n/)[0];
+  const learn = sections.map((s) => s.title).slice(0, 8);
 
   return (
-    <article className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <article className="pb-24 lg:pb-0">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -84,7 +118,7 @@ export default async function CoursePage({
           url: `${siteConfig.url}/courses/${course.slug}`,
           provider: {
             "@type": "Organization",
-            name: siteConfig.name,
+            name: brand.name,
             sameAs: siteConfig.url,
           },
           offers: {
@@ -100,67 +134,139 @@ export default async function CoursePage({
         }}
       />
 
-      <nav
-        aria-label="Breadcrumb"
-        className="mb-4 text-sm text-muted-foreground"
-      >
-        <Link href="/courses" className="underline-offset-4 hover:underline">
-          Courses
-        </Link>
-        <span aria-hidden> / </span>
-        <span>{course.university}</span>
-      </nav>
+      {/* Hero band in the subject tint */}
+      <header className={cn("relative overflow-hidden border-b", subject.tint)}>
+        <div
+          aria-hidden
+          className="absolute inset-0 [background-image:radial-gradient(rgb(14_21_48/0.07)_1px,transparent_1px)] [background-size:18px_18px]"
+        />
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute -right-6 -bottom-10 font-heading text-[180px] leading-none font-bold opacity-[0.12] select-none sm:text-[240px]",
+            subject.ink,
+          )}
+        >
+          {subject.symbol}
+        </span>
+        <div className="relative mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:pt-8 lg:pb-14">
+          <nav aria-label="Breadcrumb" className="mb-6">
+            <ol className="flex items-center gap-1 text-sm font-medium text-ink/70">
+              <li>
+                <Link
+                  href="/courses"
+                  className="rounded px-1 py-0.5 hover:text-ink hover:underline"
+                >
+                  Courses
+                </Link>
+              </li>
+              <li aria-hidden>
+                <ChevronRight className="size-4" />
+              </li>
+              <li>
+                <Link
+                  href={`/courses?university=${encodeURIComponent(course.university)}`}
+                  className="rounded px-1 py-0.5 hover:text-ink hover:underline"
+                >
+                  {course.university}
+                </Link>
+              </li>
+            </ol>
+          </nav>
+          <div className="flex max-w-3xl flex-col gap-4">
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="outline" className="border-transparent">
+                {courseKind(course)}
+              </Badge>
+              {previewCount > 0 && (
+                <Badge variant="success">
+                  <PlayCircle aria-hidden />
+                  Free preview
+                </Badge>
+              )}
+            </div>
+            <h1 className="text-display">{course.title}</h1>
+            {intro && (
+              <p className="max-w-2xl text-lead text-ink/80">
+                {excerpt(intro, 220)}
+              </p>
+            )}
+            <ul className="flex flex-wrap gap-2 pt-1">
+              <MetaChip icon={GraduationCap}>{course.university}</MetaChip>
+              <MetaChip>
+                {yearLabel(course.year)} · {semesterLabel(course.semester)}
+              </MetaChip>
+              <MetaChip icon={BookOpen}>
+                {lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}
+              </MetaChip>
+              {counts.live > 0 && (
+                <MetaChip icon={CalendarClock}>
+                  {counts.live} live {counts.live === 1 ? "class" : "classes"}
+                </MetaChip>
+              )}
+            </ul>
+          </div>
+        </div>
+      </header>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
-        <div className="grid gap-8">
-          <header className="grid gap-3">
-            <p className="text-sm font-medium text-muted-foreground">
-              {course.university} · {yearLabel(course.year)} ·{" "}
-              {semesterLabel(course.semester)}
-            </p>
-            <h1 className="font-heading text-2xl leading-tight font-semibold tracking-tight sm:text-4xl">
-              {course.title}
-            </h1>
-          </header>
-
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_360px] lg:items-start lg:py-14">
+        <div className="flex min-w-0 flex-col gap-12">
           {/* Enrolled students: continue link + course announcements. */}
           <Suspense fallback={null}>
             <EnrolledPanel courseId={course.id} courseSlug={course.slug} />
           </Suspense>
 
-          {/* Mobile: price + enroll near the top. */}
-          <div className="lg:hidden">
-            <EnrollBox
-              slug={course.slug}
-              price={course.price_lkr}
-              firstPreviewId={firstPreview?.id}
-              counts={counts}
-            />
-          </div>
-
-          {course.description && (
-            <section aria-labelledby="about">
-              <h2
-                id="about"
-                className="mb-3 font-heading text-xl font-semibold"
-              >
-                About this course
+          {learn.length > 0 && (
+            <section aria-labelledby="learn" className="flex flex-col gap-5">
+              <h2 id="learn" className="text-2xl font-bold">
+                What you&apos;ll learn
               </h2>
-              <div className="leading-relaxed whitespace-pre-line text-muted-foreground">
-                {course.description}
-              </div>
+              <ul className="grid gap-3 rounded-card border bg-surface p-6 shadow-card sm:grid-cols-2">
+                {learn.map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                      <Check aria-hidden className="size-3.5" strokeWidth={3} />
+                    </span>
+                    <span className="text-[16px] text-ink">{item}</span>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
-          <section aria-labelledby="curriculum">
-            <div className="mb-3 flex items-baseline justify-between gap-4">
-              <h2
-                id="curriculum"
-                className="font-heading text-xl font-semibold"
+          {firstPreview && (
+            <section
+              id="preview"
+              aria-labelledby="preview-title"
+              className="flex scroll-mt-24 flex-col gap-5"
+            >
+              <div>
+                <h2 id="preview-title" className="text-2xl font-bold">
+                  Try a free lesson
+                </h2>
+                <p className="mt-1 text-[16px] text-muted-foreground">
+                  No account needed. See how the course is taught before you
+                  enroll.
+                </p>
+              </div>
+              <Suspense
+                fallback={<Skeleton className="aspect-video rounded-card" />}
               >
+                <InlinePreview
+                  courseId={course.id}
+                  courseSlug={course.slug}
+                  lessonId={firstPreview.id}
+                />
+              </Suspense>
+            </section>
+          )}
+
+          <section aria-labelledby="curriculum" className="flex flex-col gap-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="curriculum" className="text-2xl font-bold">
                 Curriculum
               </h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-[15px] text-muted-foreground">
                 {sections.length}{" "}
                 {sections.length === 1 ? "section" : "sections"} · {lessonCount}{" "}
                 {lessonCount === 1 ? "lesson" : "lessons"}
@@ -169,96 +275,83 @@ export default async function CoursePage({
             </div>
             <Curriculum courseSlug={course.slug} sections={sections} />
           </section>
+
+          {course.description && (
+            <section aria-labelledby="about" className="flex flex-col gap-4">
+              <h2 id="about" className="text-2xl font-bold">
+                About this course
+              </h2>
+              <div className="text-[16px] leading-relaxed whitespace-pre-line text-ink/85">
+                {course.description}
+              </div>
+            </section>
+          )}
+
+          <TutorMini />
+
+          <section aria-labelledby="course-faq" className="flex flex-col gap-5">
+            <h2 id="course-faq" className="text-2xl font-bold">
+              Common questions
+            </h2>
+            <FaqList items={COURSE_FAQS} />
+          </section>
         </div>
 
-        {/* Desktop: sticky sidebar. */}
-        <aside className="hidden lg:sticky lg:top-20 lg:block">
-          <div className="overflow-hidden rounded-xl border">
-            <CourseThumbnail course={course} priority />
-            <div className="p-5">
-              <EnrollBox
-                slug={course.slug}
-                price={course.price_lkr}
-                firstPreviewId={firstPreview?.id}
-                counts={counts}
-                bare
-              />
-            </div>
-          </div>
+        {/* Desktop: sticky enroll card. */}
+        <aside className="hidden lg:sticky lg:top-24 lg:block">
+          <EnrollCard
+            slug={course.slug}
+            title={course.title}
+            price={course.price_lkr}
+            counts={counts}
+            hasPreview={Boolean(firstPreview)}
+          />
         </aside>
       </div>
+
+      <MobileEnrollBar slug={course.slug} price={course.price_lkr} />
     </article>
   );
 }
 
-function EnrollBox({
-  slug,
-  price,
-  firstPreviewId,
-  counts,
-  bare = false,
+function MetaChip({
+  icon: Icon,
+  children,
 }: {
-  slug: string;
-  price: number;
-  firstPreviewId?: string;
-  counts: { video: number; pdf: number; live: number };
-  bare?: boolean;
+  icon?: typeof BookOpen;
+  children: React.ReactNode;
 }) {
-  const includes = [
-    counts.video > 0 &&
-      `${counts.video} video ${counts.video === 1 ? "lesson" : "lessons"}`,
-    counts.pdf > 0 &&
-      `${counts.pdf} PDF ${counts.pdf === 1 ? "note" : "notes"}`,
-    counts.live > 0 &&
-      `${counts.live} live ${counts.live === 1 ? "class" : "classes"}`,
-    "Watch on your phone or laptop",
-  ].filter(Boolean) as string[];
-
   return (
-    <div className={cn("grid gap-4", !bare && "rounded-xl border p-5")}>
-      <p className="text-3xl font-semibold tracking-tight">
-        {formatLkr(price)}
-      </p>
-      {/* Server-side check happens on /enroll: signed-out users are sent to /login. */}
-      <Link
-        href={enrollPath(slug)}
-        className={cn(buttonVariants({ size: "lg" }), "h-12 w-full text-base")}
+    <li className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface/80 px-3.5 text-sm font-semibold text-ink shadow-card">
+      {Icon && <Icon aria-hidden className="size-4 text-ink/70" />}
+      {children}
+    </li>
+  );
+}
+
+function TutorMini() {
+  const { tutor } = brand;
+  return (
+    <section
+      aria-label="Your tutor"
+      className="flex items-center gap-4 rounded-card border bg-surface p-5 shadow-card"
+    >
+      {/* TODO: show tutor.photo here too once it is set in src/config/brand.ts. */}
+      <span
+        aria-hidden
+        className="flex size-14 shrink-0 items-center justify-center rounded-card bg-primary-soft font-heading text-xl font-bold text-primary"
       >
-        Enroll now
-      </Link>
-      {firstPreviewId && (
-        <Link
-          href={`/courses/${slug}/preview/${firstPreviewId}`}
-          className={cn(
-            buttonVariants({ variant: "outline", size: "lg" }),
-            "h-12 w-full text-base",
-          )}
-        >
-          <PlayCircleIcon />
-          Watch free preview
-        </Link>
-      )}
-      <ul className="grid gap-2 text-sm">
-        {includes.map((item) => (
-          <li key={item} className="flex items-center gap-2">
-            <CheckIcon className="size-4 text-emerald-600" aria-hidden />
-            {item}
-          </li>
-        ))}
-      </ul>
-      <p className="text-xs text-muted-foreground">
-        Questions?{" "}
-        <a
-          href={whatsappLink(
-            `Hi! I have a question about the course: /courses/${slug}`,
-          )}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline underline-offset-4"
-        >
-          Ask us on WhatsApp
-        </a>
-      </p>
-    </div>
+        {initialsOf(tutor.name)}
+      </span>
+      <div>
+        <p className="text-[13px] font-semibold tracking-wide text-primary uppercase">
+          Your tutor
+        </p>
+        <p className="font-heading text-lg font-semibold text-ink">
+          {tutor.name}
+        </p>
+        <p className="text-[15px] text-muted-foreground">{tutor.degree}</p>
+      </div>
+    </section>
   );
 }
