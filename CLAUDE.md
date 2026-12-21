@@ -220,6 +220,36 @@ details, slip file check, queries, server actions). Pages only call into it.
 - The public course page stays static; `EnrolledPanel` (inside `<Suspense>`) adds
   "Continue learning" and the course announcements for enrolled students at request time.
 
+## Security (step 9)
+
+Migration `20261225000000_security_hardening.sql`. Live checks: anon and signed-in but
+not enrolled users get no paid lesson rows, cannot sign/download paid PDFs, and see no
+other users' payments, enrollments, progress, sessions or profiles.
+
+- **Device limit (max 2 sessions per student, admins unlimited).** `user_sessions` tracks
+  each Supabase session (`session_id` claim). `src/lib/supabase/proxy.ts` calls
+  `register_session()` on every signed-in request: the first call after sign-in records
+  the session and revokes the oldest beyond 2 (deleted from `auth.sessions`, so its refresh
+  token dies). A revoked browser is signed out locally and sent to
+  `/login?error=session_ended`. `is_enrolled()` also requires an active, registered
+  session, so a revoked token can't read paid content through the API either.
+  If the RPC fails the proxy lets the request through (the database still protects content).
+- **Rate limits** (`src/lib/rate-limit.ts`, `check_rate_limit()` in Postgres, service role
+  only, fixed window; fails open): login 10 / 15 min per email and 30 / 15 min per IP
+  (every attempt counts), sign-up 10 / hour per IP, password reset 3 / hour per email and
+  10 / hour per IP, slip upload 5 / hour per student. Emails are stored hashed. The
+  `payment-slips` storage policy also caps uploads at 10 per student per 24 hours, so the
+  Storage API can't be used to bypass the app.
+- Live lessons can never be free previews (check constraint). Global announcements are
+  for signed-in users only. Profile name/phone have format checks, and students cannot
+  blank out the name or phone used by the video watermark.
+- Security headers in `next.config.ts`: no framing (`X-Frame-Options`, CSP
+  `frame-ancestors 'none'`), `nosniff`, referrer policy, permissions policy, HSTS.
+- **Configure outside the code** (Supabase dashboard): Auth rate limits, CAPTCHA
+  (Turnstile/hCaptcha) on sign-up/sign-in, leaked-password protection, minimum password
+  length 8. Direct calls to Supabase Auth with the public anon key skip our app limits.
+  Bunny: enable token authentication and allowed referrers, and block direct file access.
+
 ## Coding rules
 
 1. **TypeScript strict.** No `any`; use `unknown` and narrow it. Use the generated
@@ -260,5 +290,5 @@ details, slip file check, queries, server actions). Pages only call into it.
 6. **Payments + enrollment**: bank deposit + slip upload, admin review, enrollment records ✅
 7. **Video/PDF lesson player**: Bunny signed playback, signed PDF URLs, enrollment-gated ✅
 8. **Student dashboard + announcements**: my courses, progress, profile, course announcements ✅
-9. **Security review**: RLS audit, server-side checks, secret handling, rate limiting
+9. **Security review**: RLS audit, server-side checks, secret handling, device limit, rate limiting ✅
 10. **Polish + deploy**: SEO, performance, error states, Vercel deploy, domain

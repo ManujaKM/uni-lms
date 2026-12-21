@@ -13,6 +13,13 @@ import {
   resetPasswordSchema,
   signupSchema,
 } from "@/lib/auth/validation";
+import {
+  RATE_LIMITS,
+  TOO_MANY_ATTEMPTS,
+  clientIp,
+  hashKey,
+  isRateLimited,
+} from "@/lib/rate-limit";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
@@ -55,7 +62,7 @@ function friendlyAuthError(error: {
   code?: string;
 }) {
   if (error.status === 429 || error.code === "over_email_send_rate_limit") {
-    return "Too many attempts. Please wait a few minutes and try again.";
+    return TOO_MANY_ATTEMPTS;
   }
   if (error.code === "invalid_credentials") return "Wrong email or password.";
   if (error.code === "email_not_confirmed") {
@@ -89,6 +96,15 @@ export async function signUp(
   if (!parsed.success) return invalid(parsed.error, values);
 
   const { fullName, email, phone, university, password } = parsed.data;
+  const ip = await clientIp();
+  if (
+    await isRateLimited([
+      ip && { key: `signup:ip:${ip}`, ...RATE_LIMITS.signupPerIp },
+    ])
+  ) {
+    return { error: TOO_MANY_ATTEMPTS, values };
+  }
+
   const supabase = await createClient();
   const siteUrl = await getSiteUrl();
 
@@ -125,6 +141,17 @@ export async function signIn(
     password: formData.get("password"),
   });
   if (!parsed.success) return invalid(parsed.error, values);
+
+  // Every attempt counts (right or wrong password), per email and per IP.
+  const ip = await clientIp();
+  const limited = await isRateLimited([
+    {
+      key: `login:email:${hashKey(parsed.data.email)}`,
+      ...RATE_LIMITS.loginPerEmail,
+    },
+    ip && { key: `login:ip:${ip}`, ...RATE_LIMITS.loginPerIp },
+  ]);
+  if (limited) return { error: TOO_MANY_ATTEMPTS, values };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -164,6 +191,16 @@ export async function requestPasswordReset(
   const values = formValues(formData, ["email"]);
   const parsed = forgotPasswordSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
+
+  const ip = await clientIp();
+  const limited = await isRateLimited([
+    {
+      key: `reset:email:${hashKey(parsed.data.email)}`,
+      ...RATE_LIMITS.resetPerEmail,
+    },
+    ip && { key: `reset:ip:${ip}`, ...RATE_LIMITS.resetPerIp },
+  ]);
+  if (limited) return { error: TOO_MANY_ATTEMPTS, values };
 
   const supabase = await createClient();
   const siteUrl = await getSiteUrl();

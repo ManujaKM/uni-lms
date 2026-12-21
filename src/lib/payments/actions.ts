@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { AdminFormState } from "@/lib/admin/actions";
 import { getAuthUser, requireAdmin } from "@/lib/auth/session";
 import { coursePlayerPath, enrollPath } from "@/lib/courses/paths";
+import { RATE_LIMITS, isRateLimited } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { STORAGE_BUCKETS } from "@/types";
@@ -49,6 +50,9 @@ function fieldErrors(error: z.ZodError) {
   >;
 }
 
+const TOO_MANY_UPLOADS =
+  "You have uploaded too many slips. Please try again later, or contact us on WhatsApp.";
+
 function logError(context: string, error: unknown) {
   console.error(`[payments] ${context}:`, error);
 }
@@ -76,6 +80,14 @@ export async function submitSlip(
   const values = Object.fromEntries(
     SLIP_FIELDS.map((k) => [k, str(formData, k)]),
   );
+  if (
+    await isRateLimited([
+      { key: `slip:user:${user.id}`, ...RATE_LIMITS.slipPerUser },
+    ])
+  ) {
+    return { error: TOO_MANY_UPLOADS, values };
+  }
+
   const parsed = slipDetailsSchema.safeParse(values);
   const slip = await checkSlipFile(formData.get("slip"));
   if (!parsed.success || !slip.ok) {
@@ -127,6 +139,10 @@ export async function submitSlip(
       upsert: false,
     });
   if (upload.error) {
+    // The storage policy allows 10 slips per student per 24 hours.
+    if (/row-level security/i.test(upload.error.message)) {
+      return { error: TOO_MANY_UPLOADS, values };
+    }
     logError("upload slip", upload.error);
     return {
       error: "Could not upload your slip. Check your connection and try again.",

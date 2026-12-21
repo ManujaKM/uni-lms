@@ -52,7 +52,12 @@ export const AUTH_ERRORS = {
   link_invalid: "That link is invalid or has expired. Please try again.",
   oauth_failed: "Google sign-in failed. Please try again.",
   oauth_unavailable: "Google sign-in is not available right now.",
+  session_ended:
+    "You were signed out because your account was used on more than 2 devices. Sign in again to continue here.",
 } as const;
+
+/** ?error= code used when the device limit signed this browser out. */
+export const SESSION_ENDED = "session_ended";
 
 export type AuthErrorCode = keyof typeof AUTH_ERRORS;
 

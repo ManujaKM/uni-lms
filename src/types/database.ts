@@ -366,11 +366,44 @@ export type Database = {
           },
         ];
       };
+      /** Signed-in sessions (device limit). Written only by register_session(). */
+      user_sessions: {
+        Row: {
+          session_id: string;
+          user_id: string;
+          user_agent: string | null;
+          ip: string | null;
+          created_at: string;
+          last_seen_at: string;
+          revoked_at: string | null;
+          revoked_reason: "device_limit" | "ended" | null;
+        };
+        Insert: {
+          [_ in never]: never;
+        };
+        Update: {
+          [_ in never]: never;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      register_session: {
+        Args: { p_user_agent?: string; p_ip?: string };
+        Returns: boolean;
+      };
+      session_is_active: {
+        Args: never;
+        Returns: boolean;
+      };
+      /** Service role only. */
+      check_rate_limit: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number };
+        Returns: boolean;
+      };
       is_admin: {
         Args: never;
         Returns: boolean;

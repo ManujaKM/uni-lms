@@ -6,6 +6,7 @@ import {
   DEFAULT_AFTER_LOGIN,
   GUEST_ONLY_PATHS,
   PROTECTED_PREFIXES,
+  SESSION_ENDED,
   matchesPrefix,
 } from "@/lib/auth/constants";
 import type { Database } from "@/types/database";
@@ -14,12 +15,23 @@ import type { Database } from "@/types/database";
  * Runs on every request (from src/proxy.ts):
  *  1. Refreshes the Supabase session and writes updated cookies to both the
  *     request (for Server Components) and the response (for the browser).
- *  2. Redirects signed-out users away from protected routes, and non-admins
+ *  2. Enforces the device limit (max 2 sessions per student): a session
+ *     revoked by a newer sign-in is signed out here.
+ *  3. Redirects signed-out users away from protected routes, and non-admins
  *     away from /admin.
  *
  * This is the first line of defence only. Layouts, pages and server actions
  * must still check auth/enrollment themselves (see src/lib/auth/session.ts).
  */
+/** Client IP as set by the platform (Vercel overwrites these headers). */
+function clientIp(request: NextRequest) {
+  const ip =
+    request.headers.get("x-real-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0] ??
+    "";
+  return ip.trim().slice(0, 64) || undefined;
+}
+
 export async function updateSession(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -65,6 +77,21 @@ export async function updateSession(request: NextRequest) {
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
     return redirect;
   };
+
+  // Device limit: register this session (first request after sign-in) and
+  // check it was not signed out by a newer sign-in on a 3rd device. If the
+  // check itself fails (network, migration missing) we let the request through;
+  // the database still refuses paid content to a revoked session.
+  if (userId) {
+    const { data: active, error } = await supabase.rpc("register_session", {
+      p_user_agent: request.headers.get("user-agent")?.slice(0, 300),
+      p_ip: clientIp(request),
+    });
+    if (!error && active === false) {
+      await supabase.auth.signOut({ scope: "local" });
+      return redirectTo(`/login?error=${SESSION_ENDED}`);
+    }
+  }
 
   const isProtected = PROTECTED_PREFIXES.some((p) =>
     matchesPrefix(pathname, p),
