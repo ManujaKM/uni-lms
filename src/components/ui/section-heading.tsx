@@ -41,15 +41,16 @@ export function SectionHeading({
           {eyebrow}
         </p>
       )}
-      <h2 id={id} className={cn("text-title", tone === "dark" && "text-white")}>
+      <h2
+        id={id}
+        className={`text-title ${tone === "dark" ? "text-white" : "text-ink"}`}
+      >
         {title}
       </h2>
       {description && (
         <p
-          className={cn(
-            "text-lead",
-            tone === "dark" ? "text-white/75" : "text-muted-foreground",
-          )}
+          // Plain string: cn() would drop text-lead next to a text colour.
+          className={`text-lead ${tone === "dark" ? "text-white/75" : "text-muted-foreground"}`}
         >
           {description}
         </p>

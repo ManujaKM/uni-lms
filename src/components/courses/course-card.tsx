@@ -8,14 +8,9 @@ import { enrollPath } from "@/lib/courses/paths";
 import { formatLkr, semesterLabel, yearLabel } from "@/lib/courses/format";
 import { courseKind, subjectOf } from "@/lib/courses/subject";
 import { cn } from "@/lib/utils";
-import type { Course } from "@/types";
+import type { Course, CourseStats } from "@/types";
 
-/** Public lesson counts for a course (from its outline). */
-export type CourseStats = {
-  lessons: number;
-  live: number;
-  freePreviews: number;
-};
+export type { CourseStats };
 
 /** Subject tint with a big symbol, or the course thumbnail when it has one. */
 export function CourseArt({

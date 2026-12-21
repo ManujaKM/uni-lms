@@ -28,6 +28,13 @@ export type LessonProgress = Tables<"lesson_progress">;
 export type CourseOutlineRow =
   PublicSchema["Functions"]["get_course_outline"]["Returns"][number];
 
+/** Public lesson counts for a course (from its outline), for course cards. */
+export type CourseStats = {
+  lessons: number;
+  live: number;
+  freePreviews: number;
+};
+
 // Enums
 export type UserRole = Enums<"user_role">;
 export type LessonType = Enums<"lesson_type">;

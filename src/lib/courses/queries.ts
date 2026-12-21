@@ -3,7 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { createPublicClient } from "@/lib/supabase/public";
-import type { Course, CourseOutlineRow, Lesson } from "@/types";
+import type { Course, CourseOutlineRow, CourseStats, Lesson } from "@/types";
 
 /**
  * Public catalogue queries. Cached with "use cache" and tagged "courses", so
@@ -60,6 +60,32 @@ export async function getFeaturedCourses(limit = 3): Promise<Course[]> {
   if (error)
     throw new Error(`Failed to load featured courses: ${error.message}`);
   return data;
+}
+
+/** Lesson / live class / free preview counts per course, for course cards. */
+export async function getCourseStats(
+  courseIds: string[],
+): Promise<Record<string, CourseStats>> {
+  "use cache";
+  cacheTag(COURSES_TAG);
+  cacheLife("hours");
+
+  const supabase = createPublicClient();
+  const entries = await Promise.all(
+    courseIds.map(async (id) => {
+      const { data } = await supabase.rpc("get_course_outline", {
+        p_course_id: id,
+      });
+      const lessons = (data ?? []).filter((r) => r.lesson_id);
+      const stats: CourseStats = {
+        lessons: lessons.length,
+        live: lessons.filter((r) => r.lesson_type === "live").length,
+        freePreviews: lessons.filter((r) => r.is_free_preview).length,
+      };
+      return [id, stats] as const;
+    }),
+  );
+  return Object.fromEntries(entries);
 }
 
 export async function getPublishedSlugs(): Promise<string[]> {

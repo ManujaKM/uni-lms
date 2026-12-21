@@ -1,0 +1,106 @@
+import { Check, Lock, Play } from "lucide-react";
+
+/**
+ * Illustration of the lesson player, built in HTML/CSS (no image to download).
+ * Purely decorative: hidden from screen readers.
+ */
+export function HeroPreview() {
+  const lessons = [
+    {
+      title: "Arrays and linked lists",
+      state: "done" as const,
+      meta: "Video lesson · done",
+    },
+    {
+      title: "Stacks and queues",
+      state: "current" as const,
+      meta: "Video lesson · watching",
+    },
+    {
+      title: "Trees and traversal",
+      state: "locked" as const,
+      meta: "PDF notes · locked",
+    },
+  ];
+  return (
+    <div
+      aria-hidden
+      className="relative mx-auto w-full max-w-[460px] select-none"
+    >
+      <div className="rounded-band border bg-surface p-3 shadow-lift lg:motion-safe:animate-float">
+        {/* video */}
+        <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-card bg-ink">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(43_75_238/0.45),transparent_55%)]" />
+          <div className="absolute inset-0 [background-image:linear-gradient(rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.04)_1px,transparent_1px)] [background-size:24px_24px]" />
+          <span className="relative flex size-14 items-center justify-center rounded-full bg-white/95 shadow-lift">
+            <Play className="ml-0.5 size-6 fill-primary text-primary" />
+          </span>
+          <div className="absolute inset-x-3 bottom-3 flex items-center gap-2">
+            <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
+              <span className="block h-full w-2/5 rounded-full bg-white" />
+            </span>
+            <span className="font-mono text-[11px] text-white/80">08:42</span>
+          </div>
+        </div>
+        {/* course + progress */}
+        <div className="px-2 pt-4 pb-2">
+          <p className="text-xs font-semibold text-primary">
+            UCSC · Year 1 · Semester 2
+          </p>
+          <p className="mt-1 font-heading text-lg font-semibold text-ink">
+            Data Structures and Algorithms
+          </p>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+              <span className="block h-full w-[38%] rounded-full bg-primary" />
+            </span>
+            <span className="text-xs font-semibold text-muted-foreground">
+              38%
+            </span>
+          </div>
+        </div>
+        {/* lessons */}
+        <ul className="mt-2 flex flex-col gap-1.5 px-1 pb-1">
+          {lessons.map((l) => (
+            <li
+              key={l.title}
+              className={
+                l.state === "current"
+                  ? "flex items-center gap-3 rounded-lg bg-primary-soft px-3 py-2.5"
+                  : "flex items-center gap-3 rounded-lg px-3 py-2.5"
+              }
+            >
+              {l.state === "done" && (
+                <span className="flex size-7 items-center justify-center rounded-full bg-success-soft text-success">
+                  <Check className="size-4" strokeWidth={3} />
+                </span>
+              )}
+              {l.state === "current" && (
+                <span className="flex size-7 items-center justify-center rounded-full bg-primary text-white">
+                  <Play className="ml-0.5 size-3.5 fill-white" />
+                </span>
+              )}
+              {l.state === "locked" && (
+                <span className="flex size-7 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                  <Lock className="size-3.5" />
+                </span>
+              )}
+              <span className="flex min-w-0 flex-col">
+                <span
+                  className={
+                    l.state === "locked"
+                      ? "truncate text-sm font-medium text-muted-foreground"
+                      : "truncate text-sm font-semibold text-ink"
+                  }
+                >
+                  {l.title}
+                </span>
+                <span className="text-xs text-muted-foreground">{l.meta}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}

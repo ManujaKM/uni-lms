@@ -22,8 +22,10 @@ function parseFilters(
   const one = (v: string | string[] | undefined) =>
     Array.isArray(v) ? v[0] : v;
   const university = one(params.university);
-  const year = Number(one(params.year));
-  const semester = Number(one(params.semester));
+  // ?term=1-2 (year-semester) comes from the home page "Find your module" box.
+  const term = one(params.term)?.match(/^([1-4])-([12])$/);
+  const year = Number(term ? term[1] : one(params.year));
+  const semester = Number(term ? term[2] : one(params.semester));
   return {
     university: (UNIVERSITIES as readonly string[]).includes(university ?? "")
       ? university
