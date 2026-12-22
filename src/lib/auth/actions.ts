@@ -334,8 +334,7 @@ export async function completeProfile(
   if (!user) redirect("/login?next=/complete-profile");
   // First time here after a Google sign-up (no phone yet): count the sign-up.
   const before = await getProfile();
-  const firstGoogleSignup =
-    !before?.phone && user.provider === "google";
+  const firstGoogleSignup = !before?.phone && user.provider === "google";
 
   const supabase = await createClient();
   const { error } = await supabase

@@ -68,6 +68,10 @@ export type DashboardCourse = {
   courseId: string;
   title: string;
   slug: string;
+  shortCode: string;
+  code: string | null;
+  symbol: string | null;
+  tint: string | null;
   expiresAt: string | null;
 };
 
@@ -92,7 +96,9 @@ export async function getMyCoursesAndPayments(userId: string) {
   const [{ data: enrollments }, { data: payments }] = await Promise.all([
     supabase
       .from("enrollments")
-      .select("course_id, status, expires_at, courses(title, slug)")
+      .select(
+        "course_id, status, expires_at, courses(title, slug, short_code, code, symbol, tint)",
+      )
       .eq("user_id", userId),
     supabase
       .from("payments")
@@ -116,6 +122,10 @@ export async function getMyCoursesAndPayments(userId: string) {
         courseId: e.course_id,
         title: e.courses.title,
         slug: e.courses.slug,
+        shortCode: e.courses.short_code,
+        code: e.courses.code,
+        symbol: e.courses.symbol,
+        tint: e.courses.tint,
         expiresAt: e.expires_at,
       });
       continue;
@@ -126,6 +136,10 @@ export async function getMyCoursesAndPayments(userId: string) {
       courseId: e.course_id,
       title: e.courses.title,
       slug: e.courses.slug,
+      shortCode: e.courses.short_code,
+      code: e.courses.code,
+      symbol: e.courses.symbol,
+      tint: e.courses.tint,
       expiresAt: e.expires_at,
     });
   }

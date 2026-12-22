@@ -27,11 +27,15 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { brand } from "@/config/brand";
-import { excerpt, semesterLabel, yearLabel } from "@/lib/courses/format";
+import {
+  courseCodeLine,
+  excerpt,
+  semesterLabel,
+  yearLabel,
+} from "@/lib/courses/format";
 import { getCourseBySlug, getPublishedSlugs } from "@/lib/courses/queries";
-import { courseKind, subjectOf } from "@/lib/courses/subject";
+import { courseArt, courseKind } from "@/lib/courses/subject";
 import { siteConfig } from "@/lib/site";
-import { cn } from "@/lib/utils";
 
 // Prebuild every published course. New courses render on first visit and are
 // then cached. Cache Components needs at least one param, hence the fallback.
@@ -105,7 +109,8 @@ export default async function CoursePage({
     lessons.find((l) => l.isFreePreview && l.type !== "live");
   const counts: LessonCounts = { video: 0, pdf: 0, live: 0 };
   lessons.forEach((l) => counts[l.type]++);
-  const subject = subjectOf(course);
+  const art = courseArt(course);
+  const codeLine = courseCodeLine(course);
   const intro = course.description?.split(/\n\s*\n/)[0];
   const learn = sections.map((s) => s.title).slice(0, 8);
 
@@ -137,20 +142,20 @@ export default async function CoursePage({
         }}
       />
 
-      {/* Hero band in the subject tint */}
-      <header className={cn("relative overflow-hidden border-b", subject.tint)}>
+      {/* Hero band in the course tint */}
+      <header
+        className="relative overflow-hidden border-b"
+        style={{ backgroundColor: art.tint }}
+      >
         <div
           aria-hidden
           className="absolute inset-0 [background-image:radial-gradient(rgb(11_21_51/0.07)_1px,transparent_1px)] [background-size:18px_18px]"
         />
         <span
           aria-hidden
-          className={cn(
-            "pointer-events-none absolute -right-6 -bottom-10 font-heading text-[180px] leading-none font-bold opacity-[0.12] select-none sm:text-[240px]",
-            subject.ink,
-          )}
+          className="pointer-events-none absolute -right-6 -bottom-10 font-heading text-[180px] leading-none font-bold text-primary opacity-[0.12] select-none sm:text-[240px]"
         >
-          {subject.symbol}
+          {art.symbol}
         </span>
         <div className="relative mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:pt-8 lg:pb-14">
           <nav aria-label="Breadcrumb" className="mb-6">
@@ -193,6 +198,14 @@ export default async function CoursePage({
                 </Badge>
               )}
             </div>
+            {codeLine && (
+              <p
+                className="text-sm font-semibold tracking-wide text-primary"
+                data-testid="course-code"
+              >
+                {codeLine}
+              </p>
+            )}
             <h1 className="text-display">{course.title}</h1>
             {intro && (
               <p className="max-w-2xl text-lead text-ink/80">

@@ -67,6 +67,15 @@ export type Database = {
           thumbnail_url: string | null;
           is_published: boolean;
           created_at: string;
+          /** Official module code, e.g. "SCS1301" (unique per university). */
+          code: string | null;
+          credits: number | null;
+          /** Short label drawn on the course card, e.g. "C", "∧∨". */
+          symbol: string | null;
+          /** Card header colour, "#RRGGBB". */
+          tint: string | null;
+          /** Shown in "Featured courses" on the home page when published. */
+          is_featured: boolean;
         };
         Insert: {
           id?: string;
@@ -81,6 +90,11 @@ export type Database = {
           thumbnail_url?: string | null;
           is_published?: boolean;
           created_at?: string;
+          code?: string | null;
+          credits?: number | null;
+          symbol?: string | null;
+          tint?: string | null;
+          is_featured?: boolean;
         };
         Update: {
           id?: string;
@@ -95,6 +109,11 @@ export type Database = {
           thumbnail_url?: string | null;
           is_published?: boolean;
           created_at?: string;
+          code?: string | null;
+          credits?: number | null;
+          symbol?: string | null;
+          tint?: string | null;
+          is_featured?: boolean;
         };
         Relationships: [];
       };

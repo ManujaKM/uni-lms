@@ -10,6 +10,7 @@ import {
   courseSchema,
   idSchema,
   lessonSchema,
+  priceSchema,
   sectionTitleSchema,
   slugify,
   uploadRequestSchema,
@@ -80,6 +81,10 @@ export async function saveCourse(
       "title",
       "slug",
       "shortCode",
+      "code",
+      "credits",
+      "symbol",
+      "tint",
       "description",
       "university",
       "year",
@@ -91,6 +96,7 @@ export async function saveCourse(
     ...values,
     slug: values.slug || slugify(values.title),
     isPublished: str(formData, "isPublished"),
+    isFeatured: str(formData, "isFeatured"),
   });
   if (!parsed.success)
     return { fieldErrors: fieldErrors(parsed.error), values };
@@ -105,6 +111,11 @@ export async function saveCourse(
     title: c.title,
     slug: c.slug,
     short_code: c.shortCode,
+    code: c.code,
+    credits: c.credits,
+    symbol: c.symbol,
+    tint: c.tint,
+    is_featured: c.isFeatured,
     description: c.description,
     university: c.university,
     year: c.year,
@@ -125,6 +136,14 @@ export async function saveCourse(
 
   if (result.error) {
     if (result.error.code === "23505") {
+      if (result.error.message.includes("university_code")) {
+        return {
+          fieldErrors: {
+            code: [`${c.university} already has a course with this code.`],
+          },
+          values,
+        };
+      }
       return result.error.message.includes("short_code")
         ? {
             fieldErrors: {
@@ -168,6 +187,37 @@ export async function setCoursePublished(
   }
   refreshCatalogue();
   return { message: publish ? "Published." : "Unpublished." };
+}
+
+/** Inline price edit from the course list. */
+export async function setCoursePrice(
+  _prev: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  await requireAdmin();
+  const id = idSchema.safeParse(str(formData, "courseId"));
+  if (!id.success) return { error: "Invalid course." };
+  const price = priceSchema.safeParse(str(formData, "priceLkr"));
+  if (!price.success) {
+    return {
+      error: price.error.issues[0]?.message ?? "Enter a valid price.",
+      values: { priceLkr: str(formData, "priceLkr") },
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("courses")
+    .update({ price_lkr: price.data })
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) {
+    if (error) logError("set price", error);
+    return { error: GENERIC_ERROR, values: { priceLkr: String(price.data) } };
+  }
+  refreshCatalogue();
+  return { message: "Saved", values: { priceLkr: String(price.data) } };
 }
 
 export async function deleteCourse(

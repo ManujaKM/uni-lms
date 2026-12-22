@@ -52,6 +52,43 @@ export const shortCodeSchema = z
     error: "2–8 letters or numbers, starting with a letter (e.g. DSA).",
   });
 
+/** "SCS1301": optional official module code. */
+const moduleCode = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .transform((v) => v.replace(/\s+/g, ""))
+  .pipe(
+    z.union([
+      z.literal("").transform(() => null),
+      z.string().regex(/^[A-Z]{2,5}[0-9]{3,5}$/, {
+        error: "Use letters then numbers, e.g. SCS1301.",
+      }),
+    ]),
+  );
+
+/** Empty -> null, otherwise a whole number in range. */
+const optionalInt = (min: number, max: number, message: string) =>
+  z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+    z.coerce
+      .number({ error: message })
+      .int({ error: message })
+      .min(min, { error: message })
+      .max(max, { error: message })
+      .nullable(),
+  );
+
+/** Price in whole rupees. Empty input is an error, not 0 (Number("") === 0). */
+export const priceSchema = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+  z.coerce
+    .number({ error: "Enter a price in rupees." })
+    .int({ error: "Enter a whole number of rupees." })
+    .min(0, { error: "Price cannot be negative." })
+    .max(1_000_000, { error: "That price looks too high." }),
+);
+
 export const courseSchema = z.object({
   title: z
     .string()
@@ -68,6 +105,20 @@ export const courseSchema = z.object({
       error: "Use lowercase letters, numbers and single hyphens only.",
     }),
   shortCode: shortCodeSchema,
+  code: moduleCode,
+  credits: optionalInt(1, 12, "Credits must be a whole number from 1 to 12."),
+  symbol: optionalText(6),
+  tint: z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : v.toUpperCase()))
+    .pipe(
+      z
+        .string()
+        .regex(/^#[0-9A-F]{6}$/, { error: "Use a colour like #E8EDF8." })
+        .nullable(),
+    ),
+  isFeatured: checkbox,
   description: optionalText(5000),
   university: z.enum(UNIVERSITIES, { error: "Choose a university." }),
   year: z.coerce
@@ -80,15 +131,7 @@ export const courseSchema = z.object({
     .int()
     .min(1, { error: "Choose a semester." })
     .max(2, { error: "Semester must be 1 or 2." }),
-  // Empty input must be an error, not silently 0 (Number("") === 0).
-  priceLkr: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.coerce
-      .number({ error: "Enter a price in rupees." })
-      .int({ error: "Enter a whole number of rupees." })
-      .min(0, { error: "Price cannot be negative." })
-      .max(1_000_000, { error: "That price looks too high." }),
-  ),
+  priceLkr: priceSchema,
   isPublished: checkbox,
 });
 

@@ -63,3 +63,18 @@ export function formatDate(value: string) {
     timeZone: plainDate ? "UTC" : "Asia/Colombo",
   }).format(new Date(plainDate ? `${value}T00:00:00Z` : value));
 }
+
+/** "SCS1301 · 4 credits" (only the parts the course has), or "". */
+export function courseCodeLine(course: {
+  code?: string | null;
+  credits?: number | null;
+}) {
+  return [
+    course.code,
+    course.credits
+      ? `${course.credits} ${course.credits === 1 ? "credit" : "credits"}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}

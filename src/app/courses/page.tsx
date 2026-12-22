@@ -49,11 +49,19 @@ function parseFilters(
   };
 }
 
-/** Search within the (cached) results: title, short code, description. */
+/**
+ * Search within the (cached) results: title, module code ("SCS1302", also
+ * typed as "scs 1302"), short code, description.
+ */
 function matches(course: Course, q: string) {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = q
+    .toLowerCase()
+    // "SCS 1302" -> "scs1302", so a code typed with a space still matches.
+    .replace(/\b([a-z]{2,5})\s+(\d{3,5})\b/g, "$1$2")
+    .split(/\s+/)
+    .filter(Boolean);
   const text =
-    `${course.title} ${course.short_code ?? ""} ${course.description ?? ""}`.toLowerCase();
+    `${course.title} ${course.code ?? ""} ${course.short_code ?? ""} ${course.description ?? ""}`.toLowerCase();
   return words.every((w) => text.includes(w));
 }
 

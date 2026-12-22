@@ -6,20 +6,28 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { enrollPath } from "@/lib/courses/paths";
-import { formatLkr, semesterLabel, yearLabel } from "@/lib/courses/format";
-import { courseKind, subjectOf } from "@/lib/courses/subject";
+import {
+  courseCodeLine,
+  formatLkr,
+  semesterLabel,
+  yearLabel,
+} from "@/lib/courses/format";
+import { courseArt, courseKind } from "@/lib/courses/subject";
 import { cn } from "@/lib/utils";
 import type { Course, CourseStats } from "@/types";
 
 export type { CourseStats };
 
-/** Subject tint with a big symbol, or the course thumbnail when it has one. */
+/** The course's tint with its symbol, or the thumbnail when it has one. */
 export function CourseArt({
   course,
   priority,
   className,
 }: {
-  course: Pick<Course, "title" | "slug" | "short_code" | "thumbnail_url">;
+  course: Pick<
+    Course,
+    "title" | "short_code" | "symbol" | "tint" | "thumbnail_url"
+  >;
   priority?: boolean;
   className?: string;
 }) {
@@ -42,25 +50,20 @@ export function CourseArt({
       </div>
     );
   }
-  const subject = subjectOf(course);
+  const art = courseArt(course);
   return (
     <div
       aria-hidden
       className={cn(
         "relative flex aspect-[16/8] items-center justify-center overflow-hidden",
-        subject.tint,
         className,
       )}
+      style={{ backgroundColor: art.tint }}
     >
       {/* faint dot grid */}
       <div className="absolute inset-0 [background-image:radial-gradient(rgb(11_21_51/0.07)_1px,transparent_1px)] [background-size:16px_16px]" />
-      <span
-        className={cn(
-          "relative font-heading text-5xl font-bold tracking-tight",
-          subject.ink,
-        )}
-      >
-        {subject.symbol}
+      <span className="relative font-heading text-5xl font-bold tracking-tight text-primary">
+        {art.symbol}
       </span>
     </div>
   );
@@ -79,6 +82,7 @@ export function CourseCard({
 }) {
   const Heading = headingLevel;
   const href = `/courses/${course.slug}`;
+  const codeLine = courseCodeLine(course);
   return (
     <article className="group relative flex w-full card-lift flex-col overflow-hidden rounded-card border bg-card shadow-card">
       <CourseArt course={course} priority={priority} />
@@ -98,6 +102,14 @@ export function CourseCard({
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-5">
+        {codeLine && (
+          <p
+            className="text-[13px] font-semibold tracking-wide text-primary"
+            data-testid="course-code"
+          >
+            {codeLine}
+          </p>
+        )}
         <p className="text-[13px] font-medium text-muted-foreground">
           {course.university} · {yearLabel(course.year)} ·{" "}
           {semesterLabel(course.semester)}

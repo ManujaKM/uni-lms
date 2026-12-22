@@ -30,7 +30,7 @@ import {
   formatLkr,
   LESSON_TYPE_LABEL,
 } from "@/lib/courses/format";
-import { subjectOf } from "@/lib/courses/subject";
+import { courseArt } from "@/lib/courses/subject";
 import { coursePlayerPath, enrollPath } from "@/lib/courses/paths";
 import { getDashboardLearning } from "@/lib/learn/queries";
 import {
@@ -331,7 +331,12 @@ function CourseCard({
 }) {
   const left = course.expiresAt ? daysLeft(course.expiresAt) : null;
   const soon = left !== null && left <= EXPIRY_WARNING_DAYS;
-  const subject = subjectOf({ title: course.title, slug: course.slug });
+  const art = courseArt({
+    title: course.title,
+    short_code: course.shortCode,
+    symbol: course.symbol,
+    tint: course.tint,
+  });
   return (
     <li
       className="flex flex-col gap-4 rounded-card border bg-surface p-5 shadow-card"
@@ -340,13 +345,10 @@ function CourseCard({
       <div className="flex items-start gap-3">
         <span
           aria-hidden
-          className={cn(
-            "flex size-12 shrink-0 items-center justify-center rounded-lg font-heading text-sm font-bold",
-            subject.tint,
-            subject.ink,
-          )}
+          className="flex size-12 shrink-0 items-center justify-center rounded-lg font-heading text-sm font-bold text-primary"
+          style={{ backgroundColor: art.tint }}
         >
-          {subject.symbol}
+          {art.symbol}
         </span>
         <div className="grid min-w-0 gap-1">
           <p className="font-heading leading-snug font-semibold text-ink">

@@ -14,7 +14,7 @@ export const COURSES_TAG = "courses";
 
 /** Columns shown publicly for a course (everything on courses is public). */
 const COURSE_COLUMNS =
-  "id, title, slug, short_code, description, university, year, semester, price_lkr, thumbnail_url, is_published, created_at";
+  "id, title, slug, short_code, code, credits, symbol, tint, is_featured, description, university, year, semester, price_lkr, thumbnail_url, is_published, created_at";
 
 export type CourseFilters = {
   university?: string;
@@ -35,6 +35,7 @@ export async function getPublishedCourses(
     .eq("is_published", true)
     .order("year")
     .order("semester")
+    .order("code", { nullsFirst: false })
     .order("title");
 
   if (filters.university) query = query.eq("university", filters.university);
@@ -46,20 +47,42 @@ export async function getPublishedCourses(
   return data;
 }
 
-export async function getFeaturedCourses(limit = 3): Promise<Course[]> {
+/**
+ * Home page "Featured courses": published courses marked is_featured. Until any
+ * featured course is published, the newest published courses are shown so the
+ * section is never empty.
+ */
+export async function getFeaturedCourses(limit = 6): Promise<Course[]> {
   "use cache";
   cacheTag(COURSES_TAG);
   cacheLife("hours");
 
-  const { data, error } = await createPublicClient()
+  const supabase = createPublicClient();
+  const featured = await supabase
+    .from("courses")
+    .select(COURSE_COLUMNS)
+    .eq("is_published", true)
+    .eq("is_featured", true)
+    .order("year")
+    .order("semester")
+    .order("code", { nullsFirst: false })
+    .order("title")
+    .limit(limit);
+  if (featured.error)
+    throw new Error(
+      `Failed to load featured courses: ${featured.error.message}`,
+    );
+  if (featured.data.length > 0) return featured.data;
+
+  const latest = await supabase
     .from("courses")
     .select(COURSE_COLUMNS)
     .eq("is_published", true)
     .order("created_at", { ascending: false })
-    .limit(limit);
-  if (error)
-    throw new Error(`Failed to load featured courses: ${error.message}`);
-  return data;
+    .limit(3);
+  if (latest.error)
+    throw new Error(`Failed to load featured courses: ${latest.error.message}`);
+  return latest.data;
 }
 
 /** Lesson / live class / free preview counts per course, for course cards. */

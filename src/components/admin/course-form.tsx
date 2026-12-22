@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { saveCourse, type AdminFormState } from "@/lib/admin/actions";
 import { slugify, suggestShortCode } from "@/lib/admin/validation";
 import { UNIVERSITIES } from "@/lib/auth/constants";
+import { courseArt } from "@/lib/courses/subject";
 import type { Course } from "@/types";
 
 const YEARS = [1, 2, 3, 4].map((y) => ({
@@ -41,6 +42,9 @@ export function CourseForm({ course }: { course?: Course }) {
     v?.shortCode ?? course?.short_code ?? "",
   );
   const [codeTouched, setCodeTouched] = useState(Boolean(course));
+  const [symbol, setSymbol] = useState(v?.symbol ?? course?.symbol ?? "");
+  const [tint, setTint] = useState(v?.tint ?? course?.tint ?? "");
+  const art = courseArt({ title, short_code: shortCode, symbol, tint });
 
   return (
     <form action={action} className="grid gap-5" noValidate>
@@ -86,6 +90,75 @@ export function CourseForm({ course }: { course?: Course }) {
         hint={`Used in payment references, e.g. ${shortCode || "DSA"}-10023.${course ? " Changing it does not change references already given out." : ""}`}
         errors={fe?.shortCode}
       />
+
+      <fieldset className="grid gap-5 rounded-card border p-4 sm:p-5">
+        <legend className="px-1 text-sm font-semibold text-ink">
+          Module details and card
+        </legend>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field
+            label="Module code"
+            name="code"
+            maxLength={10}
+            autoCapitalize="characters"
+            placeholder="SCS1301"
+            defaultValue={v?.code ?? course?.code ?? ""}
+            hint="Official code. Shown on cards; students can search for it."
+            errors={fe?.code}
+          />
+          <Field
+            label="Credits"
+            name="credits"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={12}
+            step={1}
+            defaultValue={
+              v?.credits ?? (course?.credits ? String(course.credits) : "")
+            }
+            errors={fe?.credits}
+          />
+        </div>
+        <div className="grid gap-5 sm:grid-cols-[1fr_1fr_auto] sm:items-start">
+          <Field
+            label="Card symbol"
+            name="symbol"
+            maxLength={6}
+            placeholder={art.symbol}
+            value={symbol}
+            onChange={(e) => setSymbol(e.target.value)}
+            hint="Up to 6 characters, e.g. C, ∧∨, [A]."
+            errors={fe?.symbol}
+          />
+          <Field
+            label="Card colour"
+            name="tint"
+            maxLength={7}
+            placeholder="#E8EDF8"
+            value={tint}
+            onChange={(e) => setTint(e.target.value)}
+            hint="Hex colour. Light tints work best."
+            errors={fe?.tint}
+          />
+          <div className="grid gap-2">
+            <span className="text-sm font-medium">Preview</span>
+            <div
+              aria-hidden
+              className="flex h-11 w-28 items-center justify-center rounded-lg border font-heading text-lg font-bold text-primary"
+              style={{ backgroundColor: art.tint }}
+            >
+              {art.symbol}
+            </div>
+          </div>
+        </div>
+        <CheckboxField
+          label="Featured"
+          name="isFeatured"
+          defaultChecked={course?.is_featured ?? false}
+          hint="Shown in “Featured courses” on the home page once published."
+        />
+      </fieldset>
 
       <div className="grid gap-2">
         <Label htmlFor="description">Description</Label>
