@@ -12,6 +12,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { TrackEvent } from "@/components/analytics/track-event";
 import { Curriculum } from "@/components/courses/curriculum";
 import {
   EnrollCard,
@@ -110,6 +111,7 @@ export default async function CoursePage({
 
   return (
     <article className="pb-24 lg:pb-0">
+      <TrackEvent name="course_viewed" props={{ course: course.slug }} />
       <JsonLd
         data={{
           "@context": "https://schema.org",

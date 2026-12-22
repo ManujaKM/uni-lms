@@ -257,6 +257,29 @@ other users' payments, enrollments, progress, sessions or profiles.
   length 8. Direct calls to Supabase Auth with the public anon key skip our app limits.
   Bunny: enable token authentication and allowed referrers, and block direct file access.
 
+## Monitoring (analytics, speed, errors)
+
+- **Vercel Web Analytics + Speed Insights**: `<Analytics />` and `<SpeedInsights />` in the root
+  layout (inside `<Suspense>`: they read search params). Enable both in the Vercel dashboard.
+- **Custom events** (`src/lib/monitoring/events.ts` lists them and their properties). Never put
+  personal data in events (no names, emails, phones, user ids): course slug, lesson type and
+  university only. Server events: `trackServerEvent()` from `src/lib/monitoring/server.ts`
+  (server actions only; sent in `after()`, never blocks or throws). Page events:
+  `<TrackEvent name=… props=… />` (`components/analytics/track-event.tsx`).
+  signup_completed, slip_submitted, slip_approved, lesson_completed are server events;
+  course_viewed, enroll_started, lesson_started are page events.
+- **Sentry**: `sentry.server.config.ts`, `sentry.edge.config.ts`, `src/instrumentation.ts`
+  (`onRequestError` reports unhandled server errors). The browser SDK is **lazy-loaded** when the
+  page is idle (`src/instrumentation-client.ts` → `lib/monitoring/sentry-client.ts`, named imports
+  only) so it isn't in every page's first-load JS; errors before it loads are buffered. Error
+  boundaries use `captureClientError()`. Handled errors in server actions go through
+  `reportError(area, action, error)`. Everything passes `lib/monitoring/scrub.ts` (drops user,
+  cookies, headers, bodies; masks emails, phones, long digit runs; filters sensitive keys).
+  No Session Replay, no browser tracing (Speed Insights covers page speed); server traces 10%.
+- Env: `SENTRY_DSN` (also inlined for the browser at build time), `SENTRY_ORG`,
+  `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` (source maps). Baseline numbers:
+  `docs/optimisation/baseline.md`.
+
 ## Design system (Modulo)
 
 - Tokens in `src/app/globals.css` (navy + gold): `primary` #1E3A8A (`primary-hover`, `primary-soft`),

@@ -6,7 +6,12 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types";
 
-export type AuthUser = { id: string; email: string | null };
+export type AuthUser = {
+  id: string;
+  email: string | null;
+  /** How the account was created: "email", "google", ... */
+  provider: string | null;
+};
 
 /**
  * The signed-in user, verified from the JWT (getClaims), or null.
@@ -17,9 +22,11 @@ export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;
   const claimedEmail = data.claims.email;
+  const provider = data.claims.app_metadata?.provider;
   return {
     id: data.claims.sub,
     email: typeof claimedEmail === "string" ? claimedEmail : null,
+    provider: typeof provider === "string" ? provider : null,
   };
 });
 

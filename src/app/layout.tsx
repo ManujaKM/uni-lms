@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Inter, Space_Grotesk } from "next/font/google";
@@ -68,6 +70,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <Suspense fallback={null}>
           <WhatsAppFab />
+        </Suspense>
+        {/* Both read the URL's search params, so they render inside Suspense. */}
+        <Suspense fallback={null}>
+          <Analytics />
+          <SpeedInsights />
         </Suspense>
       </body>
     </html>

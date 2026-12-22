@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getAuthUser } from "@/lib/auth/session";
+import { reportError, trackServerEvent } from "@/lib/monitoring/server";
 import { createClient } from "@/lib/supabase/server";
 
 const schema = z.object({
@@ -52,13 +53,25 @@ export async function setLessonComplete(
 
   // 23505: already marked (double click, two tabs): that's fine.
   if (error && error.code !== "23505") {
-    console.error("[learn] set progress:", error);
+    if (error.code !== "42501") reportError("learn", "set-progress", error);
     return {
       error:
         error.code === "42501"
           ? "Your access to this course has ended."
           : "Could not save your progress. Please try again.",
     };
+  }
+
+  if (completed && !error) {
+    trackServerEvent("lesson_completed", async () => {
+      const { data } = await supabase
+        .from("lessons")
+        .select("type, section:sections(course:courses(slug))")
+        .eq("id", lessonId)
+        .maybeSingle();
+      const course = data?.section?.course?.slug;
+      return data && course ? { course, type: data.type } : null;
+    });
   }
 
   if (next) redirect(next);

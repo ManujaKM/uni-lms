@@ -1,7 +1,13 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  env: {
+    // One variable for Sentry: the browser SDK gets the same DSN (a DSN is
+    // public by design; it only allows sending events).
+    NEXT_PUBLIC_SENTRY_DSN: process.env.SENTRY_DSN ?? "",
+  },
   experimental: {
     serverActions: {
       // Deposit slips are up to 5 MB (plus the form fields).
@@ -64,4 +70,20 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  // Source map upload during `next build`: needs SENTRY_ORG, SENTRY_PROJECT and
+  // SENTRY_AUTH_TOKEN (Vercel env). Without them the build still works.
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  // Smaller browser bundle: no debug logging, no browser tracing (Speed
+  // Insights measures page speed), no Session Replay code.
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeTracing: { client: true, server: false },
+    excludeReplayIframe: true,
+    excludeReplayShadowDom: true,
+    excludeReplayWorker: true,
+  },
+});

@@ -1,3 +1,4 @@
+import { TrackEvent } from "@/components/analytics/track-event";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -113,6 +114,11 @@ async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <article className="grid min-w-0 content-start gap-5">
+          <TrackEvent
+            key={current.id}
+            name="lesson_started"
+            props={{ course: course.slug, type: current.type }}
+          />
           <LessonBody
             media={media}
             title={current.title}

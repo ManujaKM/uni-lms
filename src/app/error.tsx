@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 import { StatusPage } from "@/components/feedback/status-page";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { captureClientError } from "@/lib/monitoring/capture-client";
 
 export default function Error({
   error,
@@ -15,6 +16,7 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error(error);
+    captureClientError(error);
   }, [error]);
   const digest =
     error instanceof Error && "digest" in error

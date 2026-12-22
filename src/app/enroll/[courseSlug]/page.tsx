@@ -12,6 +12,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { TrackEvent } from "@/components/analytics/track-event";
 import { FormAlert } from "@/components/auth/form-parts";
 import { CopyButton } from "@/components/payments/copy-button";
 import { SlipForm } from "@/components/payments/slip-form";
@@ -132,6 +133,7 @@ async function Enroll({
         </Notice>
       ) : (
         <>
+          <TrackEvent name="enroll_started" props={{ course: course.slug }} />
           <Step number={1} title="Deposit the course fee">
             <DepositDetails
               bank={bank}

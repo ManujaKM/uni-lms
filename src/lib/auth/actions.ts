@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { DEFAULT_AFTER_LOGIN, safeNext } from "@/lib/auth/constants";
-import { getAuthUser } from "@/lib/auth/session";
+import { getAuthUser, getProfile } from "@/lib/auth/session";
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -20,6 +20,7 @@ import {
   hashKey,
   isRateLimited,
 } from "@/lib/rate-limit";
+import { reportError, trackServerEvent } from "@/lib/monitoring/server";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
@@ -54,6 +55,26 @@ function invalid(error: z.ZodError, values: Record<string, string>) {
     >,
     values,
   } satisfies FormState;
+}
+
+/** Auth errors caused by the user (wrong input, limits), not by our system. */
+const EXPECTED_AUTH_CODES = new Set([
+  "over_email_send_rate_limit",
+  "over_request_rate_limit",
+  "invalid_credentials",
+  "email_not_confirmed",
+  "weak_password",
+  "same_password",
+  "user_already_exists",
+  "email_exists",
+  "email_address_invalid",
+  "signup_disabled",
+]);
+
+function isUnexpectedAuthError(error: { status?: number; code?: string }) {
+  if (error.status === 429) return false;
+  if (error.code && EXPECTED_AUTH_CODES.has(error.code)) return false;
+  return true;
 }
 
 function friendlyAuthError(error: {
@@ -127,7 +148,14 @@ export async function signUp(
     },
   });
 
-  if (error) return { error: friendlyAuthError(error), values };
+  if (error) {
+    if (isUnexpectedAuthError(error)) {
+      reportError("auth", "signup", error, { code: error.code ?? null });
+    }
+    return { error: friendlyAuthError(error), values };
+  }
+
+  trackServerEvent("signup_completed", { method: "email", university });
 
   // Email confirmation off: we already have a session.
   if (data.session) return { redirectTo: DEFAULT_AFTER_LOGIN };
@@ -304,6 +332,10 @@ export async function completeProfile(
 
   const user = await getAuthUser();
   if (!user) redirect("/login?next=/complete-profile");
+  // First time here after a Google sign-up (no phone yet): count the sign-up.
+  const before = await getProfile();
+  const firstGoogleSignup =
+    !before?.phone && user.provider === "google";
 
   const supabase = await createClient();
   const { error } = await supabase
@@ -315,8 +347,16 @@ export async function completeProfile(
       degree_programme: parsed.data.degreeProgramme,
     })
     .eq("id", user.id);
-  if (error)
+  if (error) {
+    reportError("auth", "complete-profile", error);
     return { error: "Could not save your details. Please try again.", values };
+  }
 
+  if (firstGoogleSignup) {
+    trackServerEvent("signup_completed", {
+      method: "google",
+      university: parsed.data.university,
+    });
+  }
   redirect(safeNext(formData.get("next")?.toString()));
 }

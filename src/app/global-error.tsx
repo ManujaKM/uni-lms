@@ -5,6 +5,7 @@ import "./globals.css";
 import { useEffect } from "react";
 
 import { brand } from "@/config/brand";
+import { captureClientError } from "@/lib/monitoring/capture-client";
 
 /** Replaces the root layout when it fails, so it brings its own html/body. */
 export default function GlobalError({
@@ -16,6 +17,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error(error);
+    captureClientError(error);
   }, [error]);
 
   return (

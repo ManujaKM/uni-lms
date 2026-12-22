@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { AdminFormState } from "@/lib/admin/actions";
 import { getAuthUser, requireAdmin } from "@/lib/auth/session";
 import { coursePlayerPath, enrollPath } from "@/lib/courses/paths";
+import { reportError, trackServerEvent } from "@/lib/monitoring/server";
 import { RATE_LIMITS, isRateLimited } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -53,8 +54,9 @@ function fieldErrors(error: z.ZodError) {
 const TOO_MANY_UPLOADS =
   "You have uploaded too many slips. Please try again later, or contact us on WhatsApp.";
 
-function logError(context: string, error: unknown) {
-  console.error(`[payments] ${context}:`, error);
+/** Console + Sentry (personal data is scrubbed in the Sentry configs). */
+function logError(action: string, error: unknown) {
+  reportError("payments", action, error);
 }
 
 /** Removes a slip we uploaded when saving the payment then failed. */
@@ -191,6 +193,10 @@ export async function submitSlip(
     return { error: "Something went wrong. Please try again.", values };
   }
 
+  trackServerEvent("slip_submitted", {
+    course: course.slug,
+    resubmitted: Boolean(pending),
+  });
   redirect(`${enrollPath(course.slug)}?submitted=1`);
 }
 
@@ -220,6 +226,15 @@ export async function approvePayment(
     logError("approve", error);
     return { error: "Could not approve this payment. Please try again." };
   }
+  const paymentId = parsed.data.paymentId;
+  trackServerEvent("slip_approved", async () => {
+    const { data } = await supabase
+      .from("payments")
+      .select("course:courses(slug)")
+      .eq("id", paymentId)
+      .maybeSingle();
+    return data?.course ? { course: data.course.slug } : null;
+  });
   redirect("/admin/payments?reviewed=approved");
 }
 
