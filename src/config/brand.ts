@@ -25,8 +25,8 @@ export const brand = {
    * Without a photo the initials are shown.
    */
   tutor: {
-    name: "Manuja",
-    degree: "BSc (Hons) in Computer Science, UCSC",
+    name: "Manuja Munasinghe",
+    degree: "BSc in Computer Science, University of Colombo School of Computing",
     intro: [
       "I studied Computer Science at UCSC, so I know exactly how these modules are taught and examined.",
       "I explain every topic step by step, in Sinhala and English, with past-paper style questions so you know what to expect in the exam.",
