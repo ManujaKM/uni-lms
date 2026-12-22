@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useActionState, useEffect } from "react";
 
+import { Field, FormAlert, SubmitButton } from "@/components/auth/form-parts";
 import {
-  Field,
-  FormAlert,
-  SelectField,
-  SubmitButton,
-} from "@/components/auth/form-parts";
+  UniversityProgrammeFields,
+  type UniversityProgrammeValues,
+} from "@/components/auth/university-programme-fields";
 import {
   completeProfile,
   requestPasswordReset,
@@ -18,7 +17,6 @@ import {
   updateProfile,
   type FormState,
 } from "@/lib/auth/actions";
-import { UNIVERSITIES } from "@/lib/auth/constants";
 
 const initial: FormState = {};
 
@@ -122,13 +120,10 @@ export function SignupForm() {
         defaultValue={v?.phone}
         errors={fe?.phone}
       />
-      <SelectField
-        label="University"
-        name="university"
-        options={UNIVERSITIES}
-        placeholder="Select your university"
-        defaultValue={v?.university}
-        errors={fe?.university}
+      <UniversityProgrammeFields
+        key={JSON.stringify(v ?? null)}
+        defaults={v}
+        errors={fe}
       />
       <Field
         label="Password"
@@ -202,7 +197,7 @@ export function ResetPasswordForm() {
 export function ProfileForm({
   defaults,
 }: {
-  defaults: { fullName?: string; phone?: string; university?: string };
+  defaults: { fullName?: string; phone?: string } & UniversityProgrammeValues;
 }) {
   const [state, action] = useActionState(updateProfile, initial);
   const fe = state.fieldErrors;
@@ -230,13 +225,10 @@ export function ProfileForm({
         hint="We use it to contact you about payments and classes."
         errors={fe?.phone}
       />
-      <SelectField
-        label="University"
-        name="university"
-        options={UNIVERSITIES}
-        placeholder="Select your university"
-        defaultValue={v.university}
-        errors={fe?.university}
+      <UniversityProgrammeFields
+        key={JSON.stringify(v ?? null)}
+        defaults={v}
+        errors={fe}
       />
       <div className="sm:max-w-xs">
         <SubmitButton pendingText="Saving…">Save changes</SubmitButton>
@@ -249,7 +241,7 @@ export function CompleteProfileForm({
   defaults,
   next,
 }: {
-  defaults: { fullName?: string; phone?: string; university?: string };
+  defaults: { fullName?: string; phone?: string } & UniversityProgrammeValues;
   /** Where to go afterwards (already checked with safeNext). */
   next?: string;
 }) {
@@ -279,13 +271,10 @@ export function CompleteProfileForm({
         defaultValue={v.phone}
         errors={fe?.phone}
       />
-      <SelectField
-        label="University"
-        name="university"
-        options={UNIVERSITIES}
-        placeholder="Select your university"
-        defaultValue={v.university}
-        errors={fe?.university}
+      <UniversityProgrammeFields
+        key={JSON.stringify(v ?? null)}
+        defaults={v}
+        errors={fe}
       />
       <SubmitButton pendingText="Saving…">Continue</SubmitButton>
     </form>

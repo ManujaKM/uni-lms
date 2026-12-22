@@ -26,6 +26,7 @@ export type Database = {
           full_name: string | null;
           phone: string | null;
           university: string | null;
+          degree_programme: string | null;
           role: Database["public"]["Enums"]["user_role"];
           /** Assigned automatically, never changes. Part of payment references. */
           student_number: number;
@@ -36,6 +37,7 @@ export type Database = {
           full_name?: string | null;
           phone?: string | null;
           university?: string | null;
+          degree_programme?: string | null;
           role?: Database["public"]["Enums"]["user_role"];
           created_at?: string;
         };
@@ -44,6 +46,7 @@ export type Database = {
           full_name?: string | null;
           phone?: string | null;
           university?: string | null;
+          degree_programme?: string | null;
           role?: Database["public"]["Enums"]["user_role"];
           created_at?: string;
         };

@@ -76,6 +76,9 @@ export function Field({
   );
 }
 
+export const SELECT_CLASS =
+  "h-11 w-full rounded-lg border border-input bg-surface px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive md:text-sm";
+
 export function SelectField({
   label,
   name,
@@ -106,7 +109,7 @@ export function SelectField({
         required
         aria-invalid={errors?.length ? true : undefined}
         aria-describedby={errors?.length ? errorId : undefined}
-        className="h-11 w-full rounded-lg border border-input bg-surface px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm"
+        className={SELECT_CLASS}
       >
         <option value="" disabled>
           {placeholder}

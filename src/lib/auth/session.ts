@@ -37,7 +37,12 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 });
 
 export function isProfileComplete(profile: Profile) {
-  return Boolean(profile.full_name && profile.phone && profile.university);
+  return Boolean(
+    profile.full_name &&
+    profile.phone &&
+    profile.university &&
+    profile.degree_programme,
+  );
 }
 
 /** Redirects to /login unless signed in. Use in protected layouts/actions. */

@@ -115,6 +115,11 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
 - Redirect targets from `?next=` go through `safeNext()` (stops open redirects).
   Errors are passed as fixed codes (`?error=link_invalid`), never raw text.
 - Phone numbers are stored normalized as `+947XXXXXXXX`.
+- **Degree programme is required** (sign-up, `/complete-profile`, profile edit), stored as text in
+  `profiles.degree_programme` (migration `20261226000000_degree_programme.sql`). The list per
+  university is `DEGREE_PROGRAMMES` in `src/lib/auth/constants.ts` (edit freely); "Other" lets the
+  student type it. Form: `components/auth/university-programme-fields.tsx`; rules in
+  `validation.ts`. `isProfileComplete()` needs it, so older accounts are asked once.
 
 ## Public pages and caching
 

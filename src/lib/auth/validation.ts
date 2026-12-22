@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { UNIVERSITIES } from "@/lib/auth/constants";
+import {
+  OTHER_PROGRAMME,
+  programmesFor,
+  UNIVERSITIES,
+} from "@/lib/auth/constants";
 
 /**
  * Sri Lankan mobile numbers: 07XXXXXXXX, 7XXXXXXXX, +947XXXXXXXX or
@@ -45,18 +49,86 @@ const university = z.enum(UNIVERSITIES, {
   error: "Choose your university.",
 });
 
+const CHOOSE_PROGRAMME = "Choose your degree programme.";
+
+/** The select value; "Other" means the typed text in degreeProgrammeOther. */
+const programmeFields = {
+  degreeProgramme: z
+    .string({ error: CHOOSE_PROGRAMME })
+    .trim()
+    .min(1, { error: CHOOSE_PROGRAMME }),
+  degreeProgrammeOther: z.string().trim().optional(),
+};
+
+type ProgrammeInput = {
+  university?: unknown;
+  degreeProgramme?: unknown;
+  degreeProgrammeOther?: unknown;
+};
+
+/**
+ * The programme must be one listed for the chosen university, or "Other" with
+ * a typed name. Runs even when other fields are invalid (`when`), so every
+ * error shows at once.
+ */
+function checkProgramme(v: ProgrammeInput, ctx: z.RefinementCtx) {
+  const choice =
+    typeof v.degreeProgramme === "string" ? v.degreeProgramme.trim() : "";
+  if (!choice) return; // "Choose your degree programme." comes from the field itself
+  if (choice === OTHER_PROGRAMME) {
+    const typed =
+      typeof v.degreeProgrammeOther === "string"
+        ? v.degreeProgrammeOther.trim()
+        : "";
+    if (typed.length < 2 || typed.length > 100) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["degreeProgrammeOther"],
+        message:
+          typed.length > 100
+            ? "Programme name is too long."
+            : "Type the name of your degree programme.",
+      });
+    }
+    return;
+  }
+  const uni = typeof v.university === "string" ? v.university : "";
+  if (uni && !programmesFor(uni).includes(choice)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["degreeProgramme"],
+      message: CHOOSE_PROGRAMME,
+    });
+  }
+}
+
+/** The text we store: the listed programme, or the typed one for "Other". */
+function resolveProgramme<
+  T extends { degreeProgramme: string; degreeProgrammeOther?: string },
+>({ degreeProgrammeOther, ...rest }: T) {
+  return rest.degreeProgramme === OTHER_PROGRAMME
+    ? { ...rest, degreeProgramme: degreeProgrammeOther ?? "" }
+    : rest;
+}
+
+const always = { when: () => true };
+
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, { error: "Enter your password." }),
 });
 
-export const signupSchema = z.object({
-  fullName,
-  email,
-  phone,
-  university,
-  password,
-});
+export const signupSchema = z
+  .object({
+    fullName,
+    email,
+    phone,
+    university,
+    ...programmeFields,
+    password,
+  })
+  .superRefine(checkProgramme, always)
+  .transform(resolveProgramme);
 
 export const forgotPasswordSchema = z.object({ email });
 
@@ -67,4 +139,7 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
-export const profileSchema = z.object({ fullName, phone, university });
+export const profileSchema = z
+  .object({ fullName, phone, university, ...programmeFields })
+  .superRefine(checkProgramme, always)
+  .transform(resolveProgramme);

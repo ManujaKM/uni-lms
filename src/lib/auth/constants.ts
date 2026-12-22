@@ -10,6 +10,84 @@ export const UNIVERSITIES = [
 
 export type University = (typeof UNIVERSITIES)[number];
 
+/** Chosen when the student's programme is not in the list; they type it instead. */
+export const OTHER_PROGRAMME = "Other";
+
+/**
+ * Degree programmes offered for each university (shown after the student picks a
+ * university). Edit freely: stored as plain text, so changing this list never
+ * breaks existing profiles. "Other" is always added at the end.
+ */
+export const DEGREE_PROGRAMMES: Record<University, readonly string[]> = {
+  UCSC: [
+    "Computer Science",
+    "Software Engineering",
+    "Information Systems",
+    "Bachelor of Information Technology (BIT)",
+  ],
+  "University of Moratuwa": [
+    "Computer Science and Engineering",
+    "Information Technology",
+    "Information Technology and Management",
+    "Artificial Intelligence",
+  ],
+  "University of Kelaniya": [
+    "Computer Science",
+    "Software Engineering",
+    "Information Technology",
+    "Management and Information Technology",
+  ],
+  SLIIT: [
+    "Information Technology",
+    "Software Engineering",
+    "Computer Systems and Network Engineering",
+    "Information Systems Engineering",
+    "Data Science",
+    "Cyber Security",
+    "Interactive Media",
+  ],
+  NSBM: [
+    "Computer Science",
+    "Software Engineering",
+    "Computer Networks",
+    "Management Information Systems",
+    "Data Science",
+  ],
+  IIT: [
+    "Computer Science",
+    "Software Engineering",
+    "Artificial Intelligence and Data Science",
+    "Business Information Systems",
+  ],
+  Other: [
+    "Computer Science",
+    "Software Engineering",
+    "Information Technology",
+    "Information Systems",
+  ],
+};
+
+export function programmesFor(university: string | null | undefined) {
+  return university && university in DEGREE_PROGRAMMES
+    ? DEGREE_PROGRAMMES[university as University]
+    : [];
+}
+
+/**
+ * Split a stored programme into the two form fields: a listed one selects it,
+ * anything else becomes "Other" + the typed text.
+ */
+export function programmeFormValues(
+  university: string | null | undefined,
+  programme: string | null | undefined,
+) {
+  if (!programme)
+    return { degreeProgramme: undefined, degreeProgrammeOther: undefined };
+  return programmesFor(university).includes(programme)
+    ? { degreeProgramme: programme, degreeProgrammeOther: undefined }
+    : { degreeProgramme: OTHER_PROGRAMME, degreeProgrammeOther: programme };
+}
+
 /** Routes that need a signed-in user. */
 export const PROTECTED_PREFIXES = [
   "/dashboard",

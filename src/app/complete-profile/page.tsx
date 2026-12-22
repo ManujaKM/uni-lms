@@ -4,12 +4,17 @@ import { Suspense } from "react";
 
 import { AuthCard, AuthCardSkeleton } from "@/components/auth/auth-card";
 import { CompleteProfileForm } from "@/components/auth/auth-forms";
-import { safeNext, UNIVERSITIES } from "@/lib/auth/constants";
+import {
+  programmeFormValues,
+  safeNext,
+  UNIVERSITIES,
+} from "@/lib/auth/constants";
 import { getProfile, isProfileComplete, requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Complete your profile" };
 
-// Google sign-ups don't give us a phone number or university, so we ask here.
+// Google sign-ups don't give us a phone number, university or degree programme,
+// so we ask here. Older accounts without a programme are sent here too.
 async function CompleteProfileContent({
   searchParams,
 }: PageProps<"/complete-profile">) {
@@ -19,7 +24,11 @@ async function CompleteProfileContent({
   const profile = await getProfile();
   if (profile && isProfileComplete(profile)) redirect(next);
 
-  const university = profile?.university ?? undefined;
+  const university = (UNIVERSITIES as readonly string[]).includes(
+    profile?.university ?? "",
+  )
+    ? (profile?.university ?? undefined)
+    : undefined;
   return (
     <AuthCard
       title="Complete your profile"
@@ -30,11 +39,8 @@ async function CompleteProfileContent({
         defaults={{
           fullName: profile?.full_name ?? undefined,
           phone: profile?.phone ?? undefined,
-          university: (UNIVERSITIES as readonly string[]).includes(
-            university ?? "",
-          )
-            ? university
-            : undefined,
+          university,
+          ...programmeFormValues(university, profile?.degree_programme),
         }}
       />
     </AuthCard>

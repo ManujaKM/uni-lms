@@ -185,7 +185,10 @@ function Details({ review }: { review: PaymentReview }) {
       <Item label="Student">
         {payment.student?.full_name ?? "Unknown"}
         <span className="block text-xs text-muted-foreground">
-          #{payment.student?.student_number} · {payment.student?.university}
+          #{payment.student?.student_number} ·{" "}
+          {[payment.student?.university, payment.student?.degree_programme]
+            .filter(Boolean)
+            .join(" · ")}
         </span>
       </Item>
       {payment.student?.phone && (

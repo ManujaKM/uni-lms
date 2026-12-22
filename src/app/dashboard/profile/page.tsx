@@ -4,7 +4,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { ProfileForm } from "@/components/auth/auth-forms";
-import { displayPhone, UNIVERSITIES } from "@/lib/auth/constants";
+import {
+  displayPhone,
+  programmeFormValues,
+  UNIVERSITIES,
+} from "@/lib/auth/constants";
 import { getAuthUser, getProfile } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "My profile" };
@@ -12,7 +16,11 @@ export const metadata: Metadata = { title: "My profile" };
 // The dashboard layout already requires a signed-in user with a complete profile.
 async function Profile() {
   const [user, profile] = await Promise.all([getAuthUser(), getProfile()]);
-  const university = profile?.university ?? "";
+  const university = (UNIVERSITIES as readonly string[]).includes(
+    profile?.university ?? "",
+  )
+    ? (profile?.university ?? undefined)
+    : undefined;
   return (
     <>
       <dl className="grid gap-3 rounded-xl border bg-muted/40 p-4 text-sm sm:grid-cols-2">
@@ -29,9 +37,8 @@ async function Profile() {
         defaults={{
           fullName: profile?.full_name ?? undefined,
           phone: displayPhone(profile?.phone) || undefined,
-          university: (UNIVERSITIES as readonly string[]).includes(university)
-            ? university
-            : undefined,
+          university,
+          ...programmeFormValues(university, profile?.degree_programme),
         }}
       />
       <p className="text-sm text-muted-foreground">

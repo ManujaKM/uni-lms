@@ -209,7 +209,7 @@ export async function getPaymentForReview(paymentId: string) {
   const { data: payment } = await supabase
     .from("payments")
     .select(
-      "*, student:profiles!payments_user_id_fkey(full_name, phone, university, student_number), course:courses(title, slug, short_code, price_lkr), reviewer:profiles!payments_reviewed_by_fkey(full_name)",
+      "*, student:profiles!payments_user_id_fkey(full_name, phone, university, degree_programme, student_number), course:courses(title, slug, short_code, price_lkr), reviewer:profiles!payments_reviewed_by_fkey(full_name)",
     )
     .eq("id", paymentId)
     .maybeSingle();

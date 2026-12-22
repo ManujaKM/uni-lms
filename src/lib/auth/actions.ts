@@ -88,6 +88,8 @@ export async function signUp(
     "email",
     "phone",
     "university",
+    "degreeProgramme",
+    "degreeProgrammeOther",
   ]);
   const parsed = signupSchema.safeParse({
     ...values,
@@ -95,7 +97,8 @@ export async function signUp(
   });
   if (!parsed.success) return invalid(parsed.error, values);
 
-  const { fullName, email, phone, university, password } = parsed.data;
+  const { fullName, email, phone, university, degreeProgramme, password } =
+    parsed.data;
   const ip = await clientIp();
   if (
     await isRateLimited([
@@ -115,7 +118,12 @@ export async function signUp(
     password,
     options: {
       emailRedirectTo: `${siteUrl}/auth/callback?next=${DEFAULT_AFTER_LOGIN}`,
-      data: { full_name: fullName, phone, university },
+      data: {
+        full_name: fullName,
+        phone,
+        university,
+        degree_programme: degreeProgramme,
+      },
     },
   });
 
@@ -249,7 +257,15 @@ export async function updatePassword(
   redirect("/dashboard?message=password-updated");
 }
 
-/** Signed-in student edits their name, phone and university. */
+const PROFILE_KEYS = [
+  "fullName",
+  "phone",
+  "university",
+  "degreeProgramme",
+  "degreeProgrammeOther",
+];
+
+/** Signed-in student edits their name, phone, university and programme. */
 export async function updateProfile(
   _prev: FormState,
   formData: FormData,
@@ -257,7 +273,7 @@ export async function updateProfile(
   const user = await getAuthUser();
   if (!user) redirect("/login?next=/dashboard/profile");
 
-  const values = formValues(formData, ["fullName", "phone", "university"]);
+  const values = formValues(formData, PROFILE_KEYS);
   const parsed = profileSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
 
@@ -268,6 +284,7 @@ export async function updateProfile(
       full_name: parsed.data.fullName,
       phone: parsed.data.phone,
       university: parsed.data.university,
+      degree_programme: parsed.data.degreeProgramme,
     })
     .eq("id", user.id);
   if (error)
@@ -281,7 +298,7 @@ export async function completeProfile(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const values = formValues(formData, ["fullName", "phone", "university"]);
+  const values = formValues(formData, PROFILE_KEYS);
   const parsed = profileSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
 
@@ -295,6 +312,7 @@ export async function completeProfile(
       full_name: parsed.data.fullName,
       phone: parsed.data.phone,
       university: parsed.data.university,
+      degree_programme: parsed.data.degreeProgramme,
     })
     .eq("id", user.id);
   if (error)
