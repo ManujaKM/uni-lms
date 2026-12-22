@@ -34,8 +34,9 @@ export const brand = {
   /** TODO: set the public contact email. The footer hides it while empty. */
   email: "",
   colors: {
-    primary: "#2B4BEE",
-    ink: "#0E1530",
+    primary: "#1E3A8A",
+    gold: "#F5B524",
+    ink: "#0B1533",
   },
 } as const;
 

@@ -71,7 +71,7 @@ export function BrandMark({
           top: 4 * u,
           fontSize: 10.5 * u,
           lineHeight: 1,
-          color: inverted ? "#93A5F8" : "#B7C4FF",
+          color: brand.colors.gold,
         }}
       >
         %

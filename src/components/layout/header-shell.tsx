@@ -19,7 +19,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
       className={cn(
         "sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-200",
         scrolled
-          ? "border-border bg-surface/95 shadow-[0_1px_8px_rgb(14_21_48/0.05)] backdrop-blur supports-backdrop-filter:bg-surface/85"
+          ? "border-border bg-surface/95 shadow-[0_1px_8px_rgb(11_21_51/0.05)] backdrop-blur supports-backdrop-filter:bg-surface/85"
           : "border-transparent bg-background",
       )}
     >

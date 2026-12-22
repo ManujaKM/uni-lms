@@ -35,7 +35,7 @@ export function SectionHeading({
         <p
           className={cn(
             "text-sm font-semibold tracking-wide uppercase",
-            tone === "dark" ? "text-[#AFC0FF]" : "text-primary",
+            tone === "dark" ? "text-gold" : "text-primary",
           )}
         >
           {eyebrow}
@@ -50,7 +50,7 @@ export function SectionHeading({
       {description && (
         <p
           // Plain string: cn() would drop text-lead next to a text colour.
-          className={`text-lead ${tone === "dark" ? "text-white/75" : "text-muted-foreground"}`}
+          className={`text-lead ${tone === "dark" ? "text-on-dark" : "text-muted-foreground"}`}
         >
           {description}
         </p>

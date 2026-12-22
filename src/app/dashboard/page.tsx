@@ -146,7 +146,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
         >
           <div
             aria-hidden
-            className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full bg-primary/40 blur-3xl"
+            className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full bg-gold/20 blur-3xl"
           />
           <div className="relative flex flex-wrap items-center justify-between gap-5">
             <div className="grid min-w-0 gap-1">

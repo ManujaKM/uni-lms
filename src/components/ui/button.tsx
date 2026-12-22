@@ -8,17 +8,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(14_21_48/0.12)] hover:bg-primary-hover",
+          "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(11_21_51/0.12)] hover:bg-primary-hover",
         primary:
-          "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(14_21_48/0.12)] hover:bg-primary-hover",
+          "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(11_21_51/0.12)] hover:bg-primary-hover",
         secondary:
-          "border-border bg-surface text-ink shadow-[0_1px_2px_rgb(14_21_48/0.05)] hover:border-primary/40 hover:bg-primary-soft hover:text-primary-hover aria-expanded:bg-primary-soft",
+          "border-border bg-surface text-ink shadow-[0_1px_2px_rgb(11_21_51/0.05)] hover:border-primary/40 hover:bg-primary-soft hover:text-primary-hover aria-expanded:bg-primary-soft",
         outline:
           "border-border bg-surface text-ink hover:border-primary/40 hover:bg-primary-soft hover:text-primary-hover aria-expanded:bg-primary-soft",
         ghost:
           "text-ink hover:bg-primary-soft hover:text-primary-hover aria-expanded:bg-primary-soft",
         white:
-          "bg-white text-primary-hover shadow-[0_1px_2px_rgb(14_21_48/0.12)] hover:bg-primary-soft",
+          "bg-white text-primary-hover shadow-[0_1px_2px_rgb(11_21_51/0.12)] hover:bg-primary-soft",
         destructive:
           "bg-danger-soft text-danger hover:bg-danger/15 focus-visible:ring-danger/30",
         link: "h-auto px-0 text-primary underline-offset-4 hover:underline",

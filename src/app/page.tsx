@@ -159,14 +159,18 @@ export default function HomePage() {
 function Hero() {
   return (
     <section className="relative overflow-hidden">
-      {/* light decoration: soft primary glow + faint grid, fading out */}
+      {/* light decoration: soft navy/gold glow + faint grid, fading out */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(14_21_48/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(14_21_48/0.035)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)] [background-size:44px_44px]"
+        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(11_21_51/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(11_21_51/0.035)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)] [background-size:44px_44px]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 right-[-10%] size-[520px] rounded-full bg-primary/15 blur-[120px]"
+        className="pointer-events-none absolute -top-40 right-[-10%] size-[520px] rounded-full bg-primary/10 blur-[120px]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-24 right-[18%] size-[320px] rounded-full bg-gold/15 blur-[110px]"
       />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-16 lg:pb-24">
         <div className="flex flex-col items-start gap-6">
@@ -176,7 +180,13 @@ function Hero() {
           </Badge>
           <h1 className="max-w-xl text-display">
             Pass your university modules with{" "}
-            <span className="text-primary">confidence.</span>
+            <span className="relative isolate inline-block text-primary">
+              confidence.
+              <span
+                aria-hidden
+                className="absolute inset-x-[-0.12em] bottom-[0.04em] -z-10 h-[0.45em] -rotate-1 rounded-[0.3em] bg-gold-soft"
+              />
+            </span>
           </h1>
           <p className="max-w-lg text-lead text-muted-foreground">
             Video lessons, clear notes and live revision classes, made for the
@@ -343,11 +353,11 @@ function WhyModulo() {
             <li key={title}>
               <Reveal delay={i * 70} className="h-full">
                 <div className="flex h-full flex-col gap-3 rounded-card border border-white/10 bg-white/[0.04] p-6">
-                  <span className="flex size-11 items-center justify-center rounded-lg bg-primary text-white">
+                  <span className="flex size-11 items-center justify-center rounded-lg bg-gold/15 text-gold">
                     <Icon aria-hidden className="size-5" />
                   </span>
                   <h3 className="text-lg font-semibold text-white">{title}</h3>
-                  <p className="text-[15px] text-white/75">{text}</p>
+                  <p className="text-[15px] text-on-dark">{text}</p>
                 </div>
               </Reveal>
             </li>

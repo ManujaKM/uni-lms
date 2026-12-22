@@ -41,7 +41,7 @@ async function Preview({
         <ArrowLeft aria-hidden className="size-4" /> Back to course
       </Link>
       <div className="flex flex-col gap-2">
-        <Badge variant="success" className="self-start">
+        <Badge variant="gold" className="self-start">
           Free preview
         </Badge>
         <h1 className="text-title">{lesson.title}</h1>

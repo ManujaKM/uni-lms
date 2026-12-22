@@ -254,9 +254,11 @@ other users' payments, enrollments, progress, sessions or profiles.
 
 ## Design system (Modulo)
 
-- Tokens in `src/app/globals.css`: `primary` #2B4BEE (`primary-hover`, `primary-soft`), `ink`,
-  `muted-foreground`, `border`, `background` #F6F7FB, `surface`, `success`/`warning`/`danger`
-  (+ `-soft`). Radius: `rounded-lg` 10px (inputs, buttons), `rounded-card` 16px,
+- Tokens in `src/app/globals.css` (navy + gold): `primary` #1E3A8A (`primary-hover`, `primary-soft`),
+  `gold` #F5B524 (`gold-soft`, text on it `gold-foreground`), `ink` #0B1533, `on-dark` (light text on
+  ink), `muted-foreground`, `border`, `background` #F5F7FB, `surface`, `success`/`warning`/`danger`
+  (+ `-soft`). Gold is for highlights, badges (`Badge variant="gold"`) and small icons only: never
+  main buttons, never text on white. Success stays #157A39 (#16803C fails 4.5:1 on `success-soft`). Radius: `rounded-lg` 10px (inputs, buttons), `rounded-card` 16px,
   `rounded-band` 24px. Shadows: `shadow-card`, `shadow-lift`; `card-lift` = hover lift.
   Type: `text-display` (h1), `text-title` (h2), `text-lead`. Headings use Space Grotesk
   (`font-heading`), body Inter. All motion is off under `prefers-reduced-motion`.

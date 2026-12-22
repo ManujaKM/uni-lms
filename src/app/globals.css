@@ -21,6 +21,10 @@
   --color-surface: var(--surface);
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-on-dark: var(--on-dark);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
@@ -69,9 +73,9 @@
 
   /* Shadows */
   --shadow-card:
-    0 1px 2px rgb(14 21 48 / 0.04), 0 2px 8px -2px rgb(14 21 48 / 0.06);
+    0 1px 2px rgb(11 21 51 / 0.04), 0 2px 8px -2px rgb(11 21 51 / 0.06);
   --shadow-lift:
-    0 2px 4px rgb(14 21 48 / 0.04), 0 14px 32px -8px rgb(14 21 48 / 0.16);
+    0 2px 4px rgb(11 21 51 / 0.04), 0 14px 32px -8px rgb(11 21 51 / 0.16);
 
   /* Motion */
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -99,11 +103,18 @@
 }
 
 :root {
-  --primary: #2b4bee;
-  --primary-hover: #1f3ac2;
-  --primary-soft: #ebeffe;
+  /* Navy + gold. Gold is for highlights, badges and small icons only:
+     never main buttons, never text on white (use gold-foreground on gold-soft). */
+  --primary: #1e3a8a;
+  --primary-hover: #172e6e;
+  --primary-soft: #e8edf8;
   --primary-foreground: #ffffff;
-  --ink: #0e1530;
+  --gold: #f5b524;
+  --gold-soft: #fdebb8;
+  --gold-foreground: #7a4d00;
+  --ink: #0b1533;
+  /* Light text on ink sections */
+  --on-dark: #c7d0e8;
   --surface: #ffffff;
   --success: #157a39;
   --success-soft: #e7f5ec;
@@ -112,7 +123,7 @@
   --danger: #b42318;
   --danger-soft: #fdecea;
 
-  --background: #f6f7fb;
+  --background: #f5f7fb;
   --foreground: var(--ink);
   --card: var(--surface);
   --card-foreground: var(--ink);
@@ -121,11 +132,11 @@
   --secondary: var(--surface);
   --secondary-foreground: var(--ink);
   --muted: #eef0f6;
-  --muted-foreground: #5b6478;
+  --muted-foreground: #55607a;
   --accent: var(--primary-soft);
   --accent-foreground: var(--primary-hover);
   --destructive: var(--danger);
-  --border: #e3e6ef;
+  --border: #dfe4ee;
   --input: #d3d8e5;
   --ring: var(--primary);
   --radius: 10px;

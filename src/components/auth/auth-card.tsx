@@ -32,7 +32,7 @@ function BrandPanel() {
             <li key={point} className="flex items-start gap-3 text-white/90">
               <CheckCircle2Icon
                 aria-hidden
-                className="mt-0.5 size-5 shrink-0 text-white"
+                className="mt-0.5 size-5 shrink-0 text-gold"
               />
               {point}
             </li>

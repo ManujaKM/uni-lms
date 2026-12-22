@@ -139,7 +139,7 @@ export default async function CoursePage({
       <header className={cn("relative overflow-hidden border-b", subject.tint)}>
         <div
           aria-hidden
-          className="absolute inset-0 [background-image:radial-gradient(rgb(14_21_48/0.07)_1px,transparent_1px)] [background-size:18px_18px]"
+          className="absolute inset-0 [background-image:radial-gradient(rgb(11_21_51/0.07)_1px,transparent_1px)] [background-size:18px_18px]"
         />
         <span
           aria-hidden
@@ -176,11 +176,16 @@ export default async function CoursePage({
           </nav>
           <div className="flex max-w-3xl flex-col gap-4">
             <div className="flex flex-wrap gap-2">
-              <Badge variant="outline" className="border-transparent">
+              <Badge
+                variant={
+                  courseKind(course) === "Crash course" ? "gold" : "outline"
+                }
+                className="border-transparent"
+              >
                 {courseKind(course)}
               </Badge>
               {previewCount > 0 && (
-                <Badge variant="success">
+                <Badge variant="gold">
                   <PlayCircle aria-hidden />
                   Free preview
                 </Badge>

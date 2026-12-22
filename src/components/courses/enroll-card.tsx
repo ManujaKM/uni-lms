@@ -121,7 +121,7 @@ export function MobileEnrollBar({
   price: number;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-surface/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(14_21_48/0.08)] backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-surface/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(11_21_51/0.08)] backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
         <div>
           <p className="font-heading text-xl leading-tight font-bold text-ink">

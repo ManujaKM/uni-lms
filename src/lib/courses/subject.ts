@@ -14,7 +14,7 @@ export type Subject = {
 const SUBJECTS: { test: RegExp; subject: Subject }[] = [
   {
     test: /\bdsa\b|data[- ]structures?|algorithms?/i,
-    subject: { symbol: "DSA", tint: "bg-[#E8EDFF]", ink: "text-[#2B4BEE]" },
+    subject: { symbol: "DSA", tint: "bg-primary-soft", ink: "text-primary" },
   },
   {
     test: /\boop\b|object[- ]oriented|\bjava\b/i,

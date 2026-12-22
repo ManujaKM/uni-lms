@@ -53,7 +53,7 @@ export function CourseArt({
       )}
     >
       {/* faint dot grid */}
-      <div className="absolute inset-0 [background-image:radial-gradient(rgb(14_21_48/0.07)_1px,transparent_1px)] [background-size:16px_16px]" />
+      <div className="absolute inset-0 [background-image:radial-gradient(rgb(11_21_51/0.07)_1px,transparent_1px)] [background-size:16px_16px]" />
       <span
         className={cn(
           "relative font-heading text-5xl font-bold tracking-tight",
@@ -83,11 +83,14 @@ export function CourseCard({
     <article className="group relative flex w-full card-lift flex-col overflow-hidden rounded-card border bg-card shadow-card">
       <CourseArt course={course} priority={priority} />
       <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-        <Badge variant="outline" className="border-transparent shadow-card">
+        <Badge
+          variant={courseKind(course) === "Crash course" ? "gold" : "outline"}
+          className="border-transparent shadow-card"
+        >
           {courseKind(course)}
         </Badge>
         {!!stats?.freePreviews && (
-          <Badge variant="success" className="shadow-card">
+          <Badge variant="gold" className="shadow-card">
             <PlayCircle aria-hidden />
             Free preview
           </Badge>

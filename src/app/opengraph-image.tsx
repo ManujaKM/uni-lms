@@ -19,7 +19,7 @@ export default async function OpengraphImage() {
         padding: "0 96px",
         background: brand.colors.primary,
         backgroundImage:
-          "radial-gradient(circle at 85% 20%, rgba(255,255,255,0.16), transparent 45%)",
+          "radial-gradient(circle at 85% 20%, rgba(245,181,36,0.28), transparent 45%), radial-gradient(circle at 10% 100%, rgba(255,255,255,0.08), transparent 50%)",
         color: "#FFFFFF",
         fontFamily: "Space Grotesk",
       }}
@@ -45,7 +45,7 @@ export default async function OpengraphImage() {
           marginTop: 20,
           fontSize: 28,
           fontWeight: 600,
-          color: "rgba(255,255,255,0.72)",
+          color: "#C7D0E8",
         }}
       >
         For 1st & 2nd year university students in Sri Lanka

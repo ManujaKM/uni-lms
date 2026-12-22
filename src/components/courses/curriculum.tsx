@@ -89,7 +89,7 @@ export function Curriculum({
                     {preview ? (
                       <Link
                         href={`/courses/${courseSlug}/preview/${lesson.id}`}
-                        className="inline-flex h-9 shrink-0 items-center rounded-full bg-success-soft px-3 text-[13px] font-semibold text-success transition-colors hover:bg-success/15"
+                        className="inline-flex h-9 shrink-0 items-center rounded-full bg-gold-soft px-3 text-[13px] font-semibold text-gold-foreground transition-colors hover:bg-gold/35"
                       >
                         Free preview
                       </Link>

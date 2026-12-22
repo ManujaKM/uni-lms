@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 type LogoVariant = "full" | "mark" | "white";
 
 /**
- * The Modulo mark: a primary rounded square with a bold "M" and a small "%"
- * accent (the modulo operator). Shapes only use brand colours; the letters use
+ * The Modulo mark: a navy rounded square with a white "M" and a small gold
+ * "%" accent (the modulo operator). Shapes only use brand colours; the letters use
  * Space Grotesk, loaded by next/font in the root layout.
  */
 export function LogoMark({
@@ -48,7 +48,7 @@ export function LogoMark({
         textAnchor="middle"
         fontSize="10.5"
         fontWeight="700"
-        className={inverted ? "fill-primary/55" : "fill-[#B7C4FF]"}
+        className="fill-gold"
         style={{ fontFamily: "var(--font-space-grotesk)" }}
       >
         %

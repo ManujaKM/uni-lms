@@ -30,7 +30,7 @@ export function HeroPreview() {
       <div className="rounded-band border bg-surface p-3 shadow-lift lg:motion-safe:animate-float">
         {/* video */}
         <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-card bg-ink">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(43_75_238/0.45),transparent_55%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(30_58_138/0.7),transparent_60%),radial-gradient(circle_at_85%_90%,rgb(245_181_36/0.14),transparent_50%)]" />
           <div className="absolute inset-0 [background-image:linear-gradient(rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.04)_1px,transparent_1px)] [background-size:24px_24px]" />
           <span className="relative flex size-14 items-center justify-center rounded-full bg-white/95 shadow-lift">
             <Play className="ml-0.5 size-6 fill-primary text-primary" />
