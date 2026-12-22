@@ -19,10 +19,8 @@ export const brand = {
     "94770000000",
   whatsappMessage: "Hi! I'd like to know more about Modulo classes.",
   /**
-   * Tutor shown on the home and course pages.
-   * TODO: confirm the degree and intro text, and add a photo: put it in
-   * public/ (e.g. public/tutor.jpg) and set photo to "/tutor.jpg".
-   * Without a photo the initials are shown.
+   * Tutor shown on the home and course pages. The photo lives in public/
+   * (square crop); set photo to null to show the initials instead.
    */
   tutor: {
     name: "Manuja Munasinghe",
@@ -31,7 +29,7 @@ export const brand = {
       "I studied Computer Science at UCSC, so I know exactly how these modules are taught and examined.",
       "I explain every topic step by step, in Sinhala and English, with past-paper style questions so you know what to expect in the exam.",
     ],
-    photo: null as string | null,
+    photo: "/tutor.jpg" as string | null,
   },
   /** TODO: set the public contact email. The footer hides it while empty. */
   email: "",

@@ -367,7 +367,6 @@ function MeetTutor() {
     >
       <Reveal>
         <div className="grid items-center gap-8 rounded-band border bg-surface p-6 shadow-card sm:p-10 md:grid-cols-[auto_1fr] md:gap-12">
-          {/* TODO: add the tutor photo in src/config/brand.ts (tutor.photo). */}
           <div className="relative mx-auto size-40 shrink-0 overflow-hidden rounded-band bg-primary-soft sm:size-48 md:mx-0">
             {tutor.photo ? (
               <Image

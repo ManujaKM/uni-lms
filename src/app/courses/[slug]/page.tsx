@@ -7,6 +7,7 @@ import {
   PlayCircle,
 } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -336,13 +337,22 @@ function TutorMini() {
       aria-label="Your tutor"
       className="flex items-center gap-4 rounded-card border bg-surface p-5 shadow-card"
     >
-      {/* TODO: show tutor.photo here too once it is set in src/config/brand.ts. */}
-      <span
-        aria-hidden
-        className="flex size-14 shrink-0 items-center justify-center rounded-card bg-primary-soft font-heading text-xl font-bold text-primary"
-      >
-        {initialsOf(tutor.name)}
-      </span>
+      {tutor.photo ? (
+        <Image
+          src={tutor.photo}
+          alt=""
+          width={56}
+          height={56}
+          className="size-14 shrink-0 rounded-card object-cover"
+        />
+      ) : (
+        <span
+          aria-hidden
+          className="flex size-14 shrink-0 items-center justify-center rounded-card bg-primary-soft font-heading text-xl font-bold text-primary"
+        >
+          {initialsOf(tutor.name)}
+        </span>
+      )}
       <div>
         <p className="text-[13px] font-semibold tracking-wide text-primary uppercase">
           Your tutor
