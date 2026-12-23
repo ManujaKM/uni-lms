@@ -1,10 +1,10 @@
 import {
   BookOpenIcon,
-  CalendarIcon,
   CheckCircle2Icon,
-  ClockIcon,
+  EyeIcon,
   GraduationCapIcon,
   PlayIcon,
+  PlusIcon,
   RadioIcon,
   TriangleAlertIcon,
   UserIcon,
@@ -15,13 +15,17 @@ import { Suspense } from "react";
 
 import { AnnouncementList } from "@/components/announcements/announcement-list";
 import { FormAlert } from "@/components/auth/form-parts";
-import { ProgressSummary } from "@/components/learn/lesson-list";
+import { AnnouncementsPanel } from "@/components/dashboard/announcements-panel";
+import { DashboardCourses } from "@/components/dashboard/dashboard-courses";
+import { DashboardSkeleton } from "@/components/feedback/page-skeletons";
 import { StatusSteps } from "@/components/payments/status-steps";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusPill } from "@/components/ui/status-pill";
-import { DashboardSkeleton } from "@/components/feedback/page-skeletons";
-import { getMyAnnouncements } from "@/lib/announcements/queries";
+import {
+  getMyAnnouncements,
+  isNewAnnouncement,
+} from "@/lib/announcements/queries";
 import { getProfile } from "@/lib/auth/session";
 import {
   formatDate,
@@ -30,10 +34,15 @@ import {
   formatLkr,
   LESSON_TYPE_LABEL,
 } from "@/lib/courses/format";
+import { enrollPath } from "@/lib/courses/paths";
 import { courseArt } from "@/lib/courses/subject";
-import { coursePlayerPath, enrollPath } from "@/lib/courses/paths";
-import { getDashboardLearning } from "@/lib/learn/queries";
+import { groupKey, type DashboardItem } from "@/lib/dashboard/courses";
 import {
+  getDashboardLearning,
+  type DashboardLearning,
+} from "@/lib/learn/queries";
+import {
+  getActiveStudentCounts,
   getAllCoursesForAdmin,
   getMyCoursesAndPayments,
   type DashboardCourse,
@@ -47,11 +56,60 @@ const MESSAGES: Record<string, string> = {
   "password-updated": "Your password was updated.",
 };
 
-/** Warn when access ends within two weeks. */
-const EXPIRY_WARNING_DAYS = 14;
-
-function daysLeft(iso: string) {
+/** Whole days from now until `iso` (request time; the page is dynamic). */
+function daysUntil(iso: string) {
   return Math.ceil((Date.parse(iso) - Date.now()) / 86_400_000);
+}
+
+function toItem(
+  c: DashboardCourse,
+  learning: DashboardLearning,
+  students: Record<string, number> | null,
+): DashboardItem {
+  const art = courseArt({
+    title: c.title,
+    short_code: c.shortCode,
+    symbol: c.symbol,
+    tint: c.tint,
+  });
+  const progress = learning.courses[c.courseId];
+  return {
+    courseId: c.courseId,
+    title: c.title,
+    slug: c.slug,
+    code: c.code,
+    credits: c.credits,
+    symbol: art.symbol,
+    tint: art.tint,
+    university: c.university,
+    year: c.year,
+    semester: c.semester,
+    isPublished: c.isPublished,
+    expiresAt: c.expiresAt,
+    daysLeft: c.expiresAt ? daysUntil(c.expiresAt) : null,
+    lessons: progress?.total ?? 0,
+    done: progress?.done ?? 0,
+    percent: progress?.percent ?? 0,
+    students: students ? (students[c.courseId] ?? 0) : null,
+  };
+}
+
+/**
+ * The student's current semester: the one they are working in (continue
+ * learning), else the first with lessons left, else the latest.
+ */
+function currentGroupFor(
+  items: DashboardItem[],
+  continueCourseId: string | undefined,
+) {
+  const working = items.find((i) => i.courseId === continueCourseId);
+  if (working) return groupKey(working);
+  const unfinished = items.find((i) => i.lessons > 0 && i.percent < 100);
+  if (unfinished) return groupKey(unfinished);
+  const latest = items.toSorted(
+    (a, b) => b.year - a.year || b.semester - a.semester,
+  )[0];
+  return latest ? groupKey(latest) : null;
 }
 
 async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
@@ -60,62 +118,142 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
     typeof params.message === "string" ? MESSAGES[params.message] : undefined;
   const firstName = profile?.full_name?.split(" ")[0];
   const isAdmin = profile?.role === "admin";
-  const [mine, allCourses] = await Promise.all([
+  const [mine, allCourses, students] = await Promise.all([
     profile
       ? getMyCoursesAndPayments(profile.id)
       : { courses: [], ended: [], updates: [] },
     isAdmin ? getAllCoursesForAdmin() : null,
+    isAdmin ? getActiveStudentCounts() : null,
   ]);
   const { ended, updates } = mine;
   const courses = allCourses ?? mine.courses;
   const courseIds = courses.map((c) => c.courseId);
   const [learning, announcements] = await Promise.all([
-    profile
-      ? getDashboardLearning(profile.id, courseIds)
-      : getDashboardLearning("", []),
+    getDashboardLearning(profile?.id ?? "", profile ? courseIds : []),
     getMyAnnouncements(courseIds),
   ]);
-  const bySlug = new Map(courses.map((c) => [c.courseId, c]));
-  const cont = learning.continueWith;
-  const contCourse = cont ? bySlug.get(cont.courseId) : undefined;
+  const items = courses.map((c) => toItem(c, learning, students));
+  const byId = new Map(items.map((c) => [c.courseId, c]));
+  // Admins aren't taking courses, so they get no "continue learning".
+  const cont = isAdmin ? null : learning.continueWith;
+  const contCourse = cont ? byId.get(cont.courseId) : undefined;
   const live = learning.nextLive;
-  const liveCourse = live ? bySlug.get(live.courseId) : undefined;
+  const liveCourse = live ? byId.get(live.courseId) : undefined;
+  const published = items.filter((i) => i.isPublished).length;
+  const newCount = announcements.filter((a) =>
+    isNewAnnouncement(a.created_at),
+  ).length;
 
   return (
-    <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-10">
+    <section className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-5 sm:px-6">
       {message && <FormAlert message={message} />}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-primary">Your dashboard</p>
-          <h1 className="mt-1 font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
             Hi{firstName ? `, ${firstName}` : ""} 👋
           </h1>
-          {profile?.university && (
-            <p className="mt-2 inline-flex items-center gap-1.5 text-muted-foreground">
-              <GraduationCapIcon aria-hidden className="size-4" />
-              <span>{profile.university}</span>
-            </p>
-          )}
+          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+            {isAdmin ? (
+              <span>Admin · you can open every course</span>
+            ) : (
+              profile?.university && (
+                <>
+                  <GraduationCapIcon aria-hidden className="size-4" />
+                  <span>{profile.university}</span>
+                  {profile.degree_programme && (
+                    <span>· {profile.degree_programme}</span>
+                  )}
+                </>
+              )
+            )}
+          </p>
         </div>
-        <Link
-          href="/dashboard/profile"
-          className={buttonVariants({ variant: "secondary" })}
-        >
-          <UserIcon aria-hidden /> My profile
-        </Link>
+        <div className="flex gap-2">
+          {isAdmin && (
+            <Link
+              href="/admin/courses/new"
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              <PlusIcon aria-hidden /> New course
+            </Link>
+          )}
+          <Link
+            href="/dashboard/profile"
+            className={buttonVariants({ variant: "secondary" })}
+          >
+            <UserIcon aria-hidden /> My profile
+          </Link>
+        </div>
       </div>
 
-      <ul className="grid gap-3 sm:grid-cols-3" aria-label="Your progress">
-        <StatTile
-          icon={<BookOpenIcon aria-hidden className="size-5" />}
-          label={isAdmin ? "All courses" : "Active courses"}
-          value={String(courses.length)}
-        />
-        <StatTile
-          icon={<CheckCircle2Icon aria-hidden className="size-5" />}
-          label="Lessons completed"
-          value={String(learning.lessonsCompleted)}
-        />
+      {cont && contCourse && (
+        <section
+          aria-labelledby="continue"
+          className="relative overflow-hidden rounded-card bg-ink px-5 py-4 text-white"
+          data-testid="continue-learning"
+        >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-gold/20 blur-3xl"
+          />
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <div className="grid min-w-0 gap-0.5">
+              <h2
+                id="continue"
+                className="text-xs font-semibold tracking-wide text-on-dark uppercase"
+              >
+                Continue learning
+              </h2>
+              <p className="truncate font-heading text-lg font-semibold">
+                {cont.title}
+              </p>
+              <p className="truncate text-sm text-on-dark">
+                {contCourse.code ? `${contCourse.code} · ` : ""}
+                {contCourse.title} · {LESSON_TYPE_LABEL[cont.type]}
+              </p>
+            </div>
+            <Link
+              href={`/learn/${contCourse.slug}/${cont.lessonId}`}
+              className={buttonVariants({ variant: "white" })}
+            >
+              <PlayIcon aria-hidden /> Resume
+            </Link>
+          </div>
+        </section>
+      )}
+
+      <ul
+        className="grid gap-3 sm:grid-cols-3"
+        aria-label={isAdmin ? "Courses at a glance" : "Your progress"}
+      >
+        {isAdmin ? (
+          <>
+            <StatTile
+              icon={<BookOpenIcon aria-hidden className="size-5" />}
+              label="All courses"
+              value={String(items.length)}
+            />
+            <StatTile
+              icon={<EyeIcon aria-hidden className="size-5" />}
+              label="Published"
+              value={String(published)}
+              detail={`${items.length - published} drafts`}
+            />
+          </>
+        ) : (
+          <>
+            <StatTile
+              icon={<BookOpenIcon aria-hidden className="size-5" />}
+              label="Active courses"
+              value={String(items.length)}
+            />
+            <StatTile
+              icon={<CheckCircle2Icon aria-hidden className="size-5" />}
+              label="Lessons completed"
+              value={String(learning.lessonsCompleted)}
+            />
+          </>
+        )}
         <StatTile
           icon={<RadioIcon aria-hidden className="size-5" />}
           label="Next live class"
@@ -134,7 +272,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
         <section aria-labelledby="payments" className="grid gap-3">
           <h2
             id="payments"
-            className="font-heading text-xl font-semibold text-ink"
+            className="font-heading text-lg font-semibold text-ink"
           >
             Payments
           </h2>
@@ -146,60 +284,19 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
         </section>
       )}
 
-      {cont && contCourse && (
-        <section
-          aria-labelledby="continue"
-          className="relative overflow-hidden rounded-band bg-ink p-6 text-white sm:p-8"
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full bg-gold/20 blur-3xl"
-          />
-          <div className="relative flex flex-wrap items-center justify-between gap-5">
-            <div className="grid min-w-0 gap-1">
-              <h2
-                id="continue"
-                className="text-sm font-semibold tracking-wide text-white/70 uppercase"
-              >
-                Continue learning
-              </h2>
-              <p className="font-heading text-2xl font-semibold text-balance">
-                {cont.title}
-              </p>
-              <p className="text-sm text-white/70">
-                {contCourse.title} · {cont.sectionTitle} ·{" "}
-                {LESSON_TYPE_LABEL[cont.type]}
-              </p>
-            </div>
-            <Link
-              href={`/learn/${contCourse.slug}/${cont.lessonId}`}
-              className={buttonVariants({ variant: "white", size: "lg" })}
-            >
-              <PlayIcon aria-hidden /> Resume
-            </Link>
-          </div>
-        </section>
-      )}
-
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <section
           id="my-courses"
           aria-labelledby="my-courses-heading"
-          className="grid scroll-mt-24 gap-4"
+          className="grid min-w-0 scroll-mt-24 gap-3"
         >
           <h2
             id="my-courses-heading"
-            className="font-heading text-xl font-semibold text-ink"
+            className="font-heading text-lg font-semibold text-ink"
           >
             {isAdmin ? "All courses" : "My courses"}
           </h2>
-          {isAdmin && (
-            <p className="-mt-2 text-sm text-muted-foreground">
-              As an admin you can open every course, including drafts.
-              Students only see the courses they have paid for.
-            </p>
-          )}
-          {courses.length === 0 ? (
+          {items.length === 0 ? (
             <EmptyState
               icon={BookOpenIcon}
               title={
@@ -210,33 +307,30 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
               description={
                 updates.some((u) => u.status === "pending")
                   ? "Your course opens here as soon as we confirm your payment."
-                  : "You haven't enrolled in any courses yet."
+                  : isAdmin
+                    ? "Create your first course to see it here."
+                    : "You haven't enrolled in any courses yet."
               }
               action={
-                <Link href="/courses" className={buttonVariants()}>
-                  Browse courses
+                <Link
+                  href={isAdmin ? "/admin/courses/new" : "/courses"}
+                  className={buttonVariants()}
+                >
+                  {isAdmin ? "New course" : "Browse courses"}
                 </Link>
               }
             />
           ) : (
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {courses.map((c) => (
-                <CourseCard
-                  key={c.courseId}
-                  course={c}
-                  progress={
-                    learning.courses[c.courseId] ?? {
-                      done: 0,
-                      total: 0,
-                      percent: 0,
-                    }
-                  }
-                />
-              ))}
-            </ul>
+            <DashboardCourses
+              mode={isAdmin ? "admin" : "student"}
+              items={items}
+              currentGroup={
+                isAdmin ? null : currentGroupFor(items, cont?.courseId)
+              }
+            />
           )}
           {ended.length > 0 && (
-            <div className="grid gap-3 pt-2">
+            <div className="grid gap-2 pt-2">
               <h3 className="text-sm font-semibold text-muted-foreground">
                 Access ended
               </h3>
@@ -268,15 +362,9 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
           )}
         </section>
 
-        <section aria-labelledby="announcements" className="grid gap-4">
-          <h2
-            id="announcements"
-            className="font-heading text-xl font-semibold text-ink"
-          >
-            Announcements
-          </h2>
+        <AnnouncementsPanel count={announcements.length} newCount={newCount}>
           <AnnouncementList items={announcements} />
-        </section>
+        </AnnouncementsPanel>
       </div>
     </section>
   );
@@ -299,7 +387,7 @@ function StatTile({
 }) {
   const inner = (
     <>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
         {icon}
       </span>
       <span className="grid min-w-0 gap-0.5">
@@ -307,7 +395,7 @@ function StatTile({
         <span
           className={cn(
             "font-heading font-semibold text-ink",
-            small ? "text-lg leading-snug" : "text-3xl leading-none",
+            small ? "text-base leading-snug" : "text-2xl leading-none",
           )}
         >
           {value}
@@ -321,7 +409,7 @@ function StatTile({
     </>
   );
   const cls =
-    "flex h-full items-start gap-4 rounded-card border bg-surface p-5 shadow-card";
+    "flex h-full items-center gap-3 rounded-card border bg-surface px-4 py-2.5 shadow-card";
   return (
     <li>
       {href ? (
@@ -331,75 +419,6 @@ function StatTile({
       ) : (
         <div className={cls}>{inner}</div>
       )}
-    </li>
-  );
-}
-
-function CourseCard({
-  course,
-  progress,
-}: {
-  course: DashboardCourse;
-  progress: { done: number; total: number; percent: number };
-}) {
-  const left = course.expiresAt ? daysLeft(course.expiresAt) : null;
-  const soon = left !== null && left <= EXPIRY_WARNING_DAYS;
-  const art = courseArt({
-    title: course.title,
-    short_code: course.shortCode,
-    symbol: course.symbol,
-    tint: course.tint,
-  });
-  return (
-    <li
-      className="flex flex-col gap-4 rounded-card border bg-surface p-5 shadow-card"
-      data-testid="my-course"
-    >
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden
-          className="flex size-12 shrink-0 items-center justify-center rounded-lg font-heading text-sm font-bold text-primary"
-          style={{ backgroundColor: art.tint }}
-        >
-          {art.symbol}
-        </span>
-        <div className="grid min-w-0 gap-1">
-          <p className="font-heading leading-snug font-semibold text-ink">
-            {course.title}
-          </p>
-          {course.expiresAt && (
-            <p
-              className={cn(
-                "inline-flex items-center gap-1 text-xs",
-                soon ? "font-medium text-warning" : "text-muted-foreground",
-              )}
-              data-testid="expiry"
-            >
-              {soon ? (
-                <ClockIcon aria-hidden className="size-3.5" />
-              ) : (
-                <CalendarIcon aria-hidden className="size-3.5" />
-              )}
-              {soon
-                ? `Access ends in ${left} ${left === 1 ? "day" : "days"} (${formatDate(course.expiresAt)})`
-                : `Access until ${formatDate(course.expiresAt)}`}
-            </p>
-          )}
-        </div>
-      </div>
-      <ProgressSummary
-        progress={{
-          percent: progress.percent,
-          completed: progress.done,
-          total: progress.total,
-        }}
-      />
-      <Link
-        href={coursePlayerPath(course.slug)}
-        className={cn(buttonVariants(), "mt-auto")}
-      >
-        {progress.percent > 0 ? "Continue" : "Start course"}
-      </Link>
     </li>
   );
 }

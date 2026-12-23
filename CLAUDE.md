@@ -224,9 +224,14 @@ details, slip file check, queries, server actions). Pages only call into it.
 
 ## Student area and announcements
 
-- `/dashboard`: payments that need attention, my courses (progress bar, access end date,
-  warning in the last 14 days), courses whose access ended (Renew → `/enroll/...`), and the
-  latest announcements. `/dashboard/profile`: edit name, phone, university
+- `/dashboard`: continue learning, payments that need attention, my courses, courses whose
+  access ended (Renew → `/enroll/...`), and the latest announcements (sticky 20rem column on
+  desktop, collapsed below the courses on phones). Admins see **all** courses there (drafts too).
+  Courses are grouped university → year · semester (`lib/dashboard/courses.ts`: order by code, ENH
+  modules last under "Other subjects", "7 courses · 15 credits"), filtered in the browser
+  (`components/dashboard/dashboard-courses.tsx`: term pills, university (UCSC default), search by
+  code/title, admin status). Groups are accordions; open/closed is kept in localStorage
+  (`modulo:dashboard-groups`), and the student's current semester opens by default. `/dashboard/profile`: edit name, phone, university
   (`updateProfile` in `src/lib/auth/actions.ts`; email and student number are read-only).
 - Announcements: `src/lib/announcements/` (zod validation, queries, admin actions).
   Admins post/edit/delete at `/admin/announcements`, for everyone (`course_id` null) or one

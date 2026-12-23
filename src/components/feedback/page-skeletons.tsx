@@ -45,18 +45,25 @@ export function DashboardSkeleton() {
     <div
       role="status"
       aria-label="Loading your dashboard"
-      className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-10"
+      className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-6 sm:px-6"
     >
-      <Skeleton className="h-12 w-64" />
+      <Skeleton className="h-14 w-64" />
       <div className="grid gap-3 sm:grid-cols-3">
-        <Skeleton className="h-24 rounded-card" />
-        <Skeleton className="h-24 rounded-card" />
-        <Skeleton className="h-24 rounded-card" />
+        <Skeleton className="h-16 rounded-card" />
+        <Skeleton className="h-16 rounded-card" />
+        <Skeleton className="h-16 rounded-card" />
       </div>
-      <Skeleton className="h-36 rounded-band" />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Skeleton className="h-48 rounded-card" />
-        <Skeleton className="h-48 rounded-card" />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid content-start gap-3">
+          <Skeleton className="h-11 rounded-lg" />
+          <Skeleton className="h-12 rounded-card" />
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <Skeleton className="h-32 rounded-card" />
+            <Skeleton className="h-32 rounded-card" />
+            <Skeleton className="h-32 rounded-card" />
+          </div>
+        </div>
+        <Skeleton className="hidden h-64 rounded-card lg:block" />
       </div>
     </div>
   );

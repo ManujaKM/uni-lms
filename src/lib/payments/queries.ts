@@ -72,6 +72,11 @@ export type DashboardCourse = {
   code: string | null;
   symbol: string | null;
   tint: string | null;
+  credits: number | null;
+  university: string;
+  year: number;
+  semester: number;
+  isPublished: boolean;
   expiresAt: string | null;
 };
 
@@ -97,7 +102,7 @@ export async function getMyCoursesAndPayments(userId: string) {
     supabase
       .from("enrollments")
       .select(
-        "course_id, status, expires_at, courses(title, slug, short_code, code, symbol, tint)",
+        "course_id, status, expires_at, courses(title, slug, short_code, code, symbol, tint, credits, university, year, semester, is_published)",
       )
       .eq("user_id", userId),
     supabase
@@ -126,6 +131,11 @@ export async function getMyCoursesAndPayments(userId: string) {
         code: e.courses.code,
         symbol: e.courses.symbol,
         tint: e.courses.tint,
+        credits: e.courses.credits,
+        university: e.courses.university,
+        year: e.courses.year,
+        semester: e.courses.semester,
+        isPublished: e.courses.is_published,
         expiresAt: e.expires_at,
       });
       continue;
@@ -140,6 +150,11 @@ export async function getMyCoursesAndPayments(userId: string) {
       code: e.courses.code,
       symbol: e.courses.symbol,
       tint: e.courses.tint,
+      credits: e.courses.credits,
+      university: e.courses.university,
+      year: e.courses.year,
+      semester: e.courses.semester,
+      isPublished: e.courses.is_published,
       expiresAt: e.expires_at,
     });
   }
@@ -173,9 +188,9 @@ export async function getAllCoursesForAdmin(): Promise<DashboardCourse[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("courses")
-    .select("id, title, slug, short_code, code, symbol, tint")
-    .order("code", { ascending: true, nullsFirst: false })
-    .order("title");
+    .select(
+      "id, title, slug, short_code, code, symbol, tint, credits, university, year, semester, is_published",
+    );
   return (data ?? []).map((c) => ({
     courseId: c.id,
     title: c.title,
@@ -184,8 +199,32 @@ export async function getAllCoursesForAdmin(): Promise<DashboardCourse[]> {
     code: c.code,
     symbol: c.symbol,
     tint: c.tint,
+    credits: c.credits,
+    university: c.university,
+    year: c.year,
+    semester: c.semester,
+    isPublished: c.is_published,
     expiresAt: null,
   }));
+}
+
+/**
+ * Admin dashboard: students with access right now, per course id. Admins can
+ * read every enrollment (RLS); for anyone else this returns only their own.
+ */
+export async function getActiveStudentCounts(): Promise<
+  Record<string, number>
+> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("enrollments")
+    .select("course_id")
+    .eq("status", "active")
+    .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`);
+  const counts: Record<string, number> = {};
+  for (const e of data ?? [])
+    counts[e.course_id] = (counts[e.course_id] ?? 0) + 1;
+  return counts;
 }
 
 /* -------------------------------------------------------------------------- */
