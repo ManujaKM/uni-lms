@@ -1,4 +1,14 @@
-import { Check, Lock, Play } from "lucide-react";
+import { Check, Languages, Lock, Play, PlayCircle, Radio } from "lucide-react";
+
+/** Floating chips around the preview card (desktop). Edit the text freely. */
+const CHIPS = {
+  preview: "Free preview",
+  live: "Live class · Sat 8 pm",
+  language: "Sinhala + English",
+};
+
+const chipBase =
+  "absolute z-10 hidden items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap shadow-lift lg:flex motion-safe:animate-bob";
 
 /**
  * Illustration of the lesson player, built in HTML/CSS (no image to download).
@@ -27,6 +37,27 @@ export function HeroPreview() {
       aria-hidden
       className="relative mx-auto w-full max-w-[460px] select-none"
     >
+      <span
+        className={`${chipBase} -top-4 -left-6 bg-gold text-ink`}
+        data-testid="hero-chip"
+      >
+        <PlayCircle className="size-4" />
+        {CHIPS.preview}
+      </span>
+      <span
+        className={`${chipBase} top-[46%] -right-8 border bg-surface text-ink [animation-delay:-1.6s]`}
+        data-testid="hero-chip"
+      >
+        <Radio className="size-4 text-primary" />
+        {CHIPS.live}
+      </span>
+      <span
+        className={`${chipBase} -bottom-5 left-6 bg-primary text-white [animation-delay:-3.2s]`}
+        data-testid="hero-chip"
+      >
+        <Languages className="size-4 text-gold" />
+        {CHIPS.language}
+      </span>
       <div className="rounded-band border bg-surface p-3 shadow-lift lg:motion-safe:animate-float">
         {/* video */}
         <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-card bg-ink">

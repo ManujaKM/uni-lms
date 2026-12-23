@@ -19,6 +19,7 @@ const LINKS = [
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
   { href: "/refund-policy", label: "Refund policy" },
+  { href: "/photo-credits", label: "Photo credits" },
 ];
 
 const linkClass =

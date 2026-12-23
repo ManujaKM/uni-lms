@@ -80,6 +80,9 @@
   /* Motion */
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: float 6s ease-in-out infinite;
+  --animate-bob: bob 5s ease-in-out infinite;
+  --animate-drift: drift 28s ease-in-out infinite alternate;
+  --animate-marquee: marquee 40s linear infinite;
 
   @keyframes fade-up {
     from {
@@ -89,6 +92,31 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-26px, -34px, 0);
+    }
+  }
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
     }
   }
   @keyframes float {
@@ -230,4 +258,16 @@
 }
 [data-reveal="shown"] {
   animation: var(--animate-fade-up);
+}
+
+/* Faint maths/code symbols (Σ { } O(n) ∧∨ </> ∫ λ), used as a mask so the
+   colour comes from the element's background (bg-ink, bg-white) and the
+   strength from its opacity. Inline: no extra request. */
+@utility symbol-pattern {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' font-family='Menlo,Consolas,monospace' font-size='24' fill='black'%3E%3Ctext x='14' y='42'%3E%CE%A3%3C/text%3E%3Ctext x='118' y='34'%3E%7B %7D%3C/text%3E%3Ctext x='196' y='70'%3E%CE%BB%3C/text%3E%3Ctext x='56' y='104'%3EO(n)%3C/text%3E%3Ctext x='170' y='140'%3E%E2%88%AB%3C/text%3E%3Ctext x='12' y='176'%3E%E2%88%A7%E2%88%A8%3C/text%3E%3Ctext x='104' y='196'%3E%26lt%3B/%26gt%3B%3C/text%3E%3Ctext x='206' y='236'%3E%CE%A3%3C/text%3E%3Ctext x='30' y='246'%3E%CE%BB%3C/text%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' font-family='Menlo,Consolas,monospace' font-size='24' fill='black'%3E%3Ctext x='14' y='42'%3E%CE%A3%3C/text%3E%3Ctext x='118' y='34'%3E%7B %7D%3C/text%3E%3Ctext x='196' y='70'%3E%CE%BB%3C/text%3E%3Ctext x='56' y='104'%3EO(n)%3C/text%3E%3Ctext x='170' y='140'%3E%E2%88%AB%3C/text%3E%3Ctext x='12' y='176'%3E%E2%88%A7%E2%88%A8%3C/text%3E%3Ctext x='104' y='196'%3E%26lt%3B/%26gt%3B%3C/text%3E%3Ctext x='206' y='236'%3E%CE%A3%3C/text%3E%3Ctext x='30' y='246'%3E%CE%BB%3C/text%3E%3C/svg%3E");
+  -webkit-mask-size: 260px 260px;
+  mask-size: 260px 260px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
 }

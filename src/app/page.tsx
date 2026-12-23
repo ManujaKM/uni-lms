@@ -20,9 +20,12 @@ import {
   CourseGrid,
   CourseGridSkeleton,
 } from "@/components/courses/course-card";
+import { CampusStrip } from "@/components/home/campus-strip";
+import { CourseMarquee } from "@/components/home/course-marquee";
 import { FaqList, type Faq } from "@/components/home/faq-list";
 import { FindModule } from "@/components/home/find-module";
 import { HeroPreview } from "@/components/home/hero-preview";
+import { WaveDivider } from "@/components/home/wave-divider";
 import { initialsOf } from "@/components/layout/nav-types";
 import { Reveal } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -30,6 +33,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { brand, whatsappLink } from "@/config/brand";
+import { HERO_IMAGE } from "@/data/campuses";
 import { getCourseStats, getFeaturedCourses } from "@/lib/courses/queries";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -41,16 +45,6 @@ export const metadata: Metadata = {
 };
 
 const FREE_SESSION_MESSAGE = "Hi! I'd like to join a free revision session.";
-
-/** Short names for the chips; values match the /courses filter. */
-const UNIVERSITY_CHIPS = [
-  { label: "UCSC", value: "UCSC" },
-  { label: "Moratuwa", value: "University of Moratuwa" },
-  { label: "Kelaniya", value: "University of Kelaniya" },
-  { label: "SLIIT", value: "SLIIT" },
-  { label: "NSBM", value: "NSBM" },
-  { label: "IIT", value: "IIT" },
-];
 
 const TRUST = [
   { icon: GraduationCap, text: "Taught by a UCSC CS graduate" },
@@ -145,9 +139,13 @@ export default function HomePage() {
         }}
       />
       <Hero />
+      <CampusStrip />
       <TrustStrip />
       <HowItWorks />
       <FeaturedCourses />
+      <Suspense fallback={<div className="h-[52px] bg-surface" />}>
+        <CourseMarquee />
+      </Suspense>
       <WhyModulo />
       <MeetTutor />
       <FaqSection />
@@ -159,11 +157,26 @@ export default function HomePage() {
 function Hero() {
   return (
     <section className="relative overflow-hidden">
-      {/* light decoration: soft navy/gold glow + faint grid, fading out */}
+      {HERO_IMAGE && (
+        // Optional campus photo, kept very faint so text contrast is unchanged.
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <Image
+            src={HERO_IMAGE.path}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-background/[0.92]" />
+        </div>
+      )}
+      {/* faint maths/code symbols, slowly drifting, fading out at the edges */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(11_21_51/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(11_21_51/0.035)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)] [background-size:44px_44px]"
-      />
+        className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_35%,transparent_80%)]"
+      >
+        <div className="absolute -inset-12 bg-ink symbol-pattern opacity-[0.05] will-change-transform motion-safe:animate-drift" />
+      </div>
       <div
         aria-hidden
         className="pointer-events-none absolute -top-40 right-[-10%] size-[520px] rounded-full bg-primary/10 blur-[120px]"
@@ -172,7 +185,7 @@ function Hero() {
         aria-hidden
         className="pointer-events-none absolute top-24 right-[18%] size-[320px] rounded-full bg-gold/15 blur-[110px]"
       />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-16 lg:pb-24">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-10 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-16 lg:pb-16">
         <div className="flex flex-col items-start gap-6">
           <Badge className="px-3 py-1.5 text-[13px]">
             <GraduationCap aria-hidden />
@@ -207,29 +220,13 @@ function Hero() {
               Join a free session
             </a>
           </div>
-          <div className="flex flex-col gap-2.5">
-            <p className="text-sm font-medium text-muted-foreground">
-              Modules for
-            </p>
-            <ul className="flex flex-wrap gap-2">
-              {UNIVERSITY_CHIPS.map((u) => (
-                <li key={u.value}>
-                  <Link
-                    href={`/courses?university=${encodeURIComponent(u.value)}`}
-                    className="inline-flex h-9 items-center rounded-full border bg-surface px-3.5 text-sm font-semibold text-ink transition-colors duration-150 hover:border-primary/40 hover:bg-primary-soft hover:text-primary-hover"
-                  >
-                    {u.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
           <div className="w-full max-w-xl">
             <FindModule />
           </div>
         </div>
         <HeroPreview />
       </div>
+      <WaveDivider className="relative text-surface" />
     </section>
   );
 }
@@ -280,7 +277,9 @@ function HowItWorks() {
                   <span className="flex size-11 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-white">
                     {i + 1}
                   </span>
-                  <Icon aria-hidden className="size-6 text-primary" />
+                  <span className="flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+                    <Icon aria-hidden className="size-6" />
+                  </span>
                 </div>
                 <h3 className="text-xl font-semibold">{title}</h3>
                 <p className="text-[16px] text-muted-foreground">{text}</p>
@@ -339,7 +338,8 @@ async function FeaturedGrid() {
 function WhyModulo() {
   return (
     <section aria-labelledby="why-title" className="bg-ink text-white">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+      <WaveDivider className="rotate-180 text-surface" />
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
         <Reveal>
           <SectionHeading
             id="why-title"
@@ -353,7 +353,7 @@ function WhyModulo() {
             <li key={title}>
               <Reveal delay={i * 70} className="h-full">
                 <div className="flex h-full flex-col gap-3 rounded-card border border-white/10 bg-white/[0.04] p-6">
-                  <span className="flex size-11 items-center justify-center rounded-lg bg-gold/15 text-gold">
+                  <span className="flex size-12 items-center justify-center rounded-full bg-gold/15 text-gold ring-1 ring-gold/25">
                     <Icon aria-hidden className="size-5" />
                   </span>
                   <h3 className="text-lg font-semibold text-white">{title}</h3>
@@ -364,6 +364,7 @@ function WhyModulo() {
           ))}
         </ul>
       </div>
+      <WaveDivider flip className="text-background" />
     </section>
   );
 }
@@ -454,7 +455,11 @@ function FinalCta() {
         <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-6 overflow-hidden rounded-band bg-primary px-6 py-10 text-white sm:px-12 sm:py-14 md:flex-row md:items-center md:justify-between">
           <div
             aria-hidden
-            className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-white/10 blur-3xl"
+            className="pointer-events-none absolute inset-0 bg-white symbol-pattern opacity-[0.06]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-gold/20 blur-3xl"
           />
           <div className="relative flex max-w-xl flex-col gap-2">
             <h2 id="cta-title" className="text-title text-white">

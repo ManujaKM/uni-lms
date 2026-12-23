@@ -308,6 +308,12 @@ other users' payments, enrollments, progress, sessions or profiles.
   Badge, Card, Skeleton, StatusPill, SectionHeading, EmptyState, NativeSelect),
   `components/brand/logo.tsx` (full / mark / white), `components/courses/course-card.tsx`.
 - Course artwork: `src/lib/courses/subject.ts` maps slug/title to a symbol + tint (no subject column).
+- Home decoration: campus strip (`components/home/campus-strip.tsx`, data + photo credits in
+  `src/data/campuses.ts`, photos `public/images/campuses/<slug>.webp`, 4:5, < 150 KB; no university
+  logos; `imagePath: null` shows a navy line-drawing card; credits page `/photo-credits`), course
+  marquee (`course-marquee.tsx`, published courses, CSS-only pause button), `WaveDivider`, hero chips
+  (`hero-preview.tsx`), `symbol-pattern` utility (a mask: colour from `bg-*`, strength from opacity).
+  Animations use `motion-safe:` and stop under reduced motion. Optional `HERO_IMAGE` in campuses.ts.
 - Icons and the Open Graph image are generated from the mark (`app/icon.tsx`,
   `app/apple-icon.tsx`, `app/opengraph-image.tsx`, font in `assets/fonts/`).
 - Never show fake social proof (testimonials, ratings, student counts).
