@@ -85,6 +85,7 @@ function toItem(
     year: c.year,
     semester: c.semester,
     isPublished: c.isPublished,
+    priceLkr: c.priceLkr,
     expiresAt: c.expiresAt,
     daysLeft: c.expiresAt ? daysUntil(c.expiresAt) : null,
     lessons: progress?.total ?? 0,
@@ -144,8 +145,48 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
     isNewAnnouncement(a.created_at),
   ).length;
 
+  const announcementsPanel = (
+    <AnnouncementsPanel count={announcements.length} newCount={newCount}>
+      <AnnouncementList items={announcements} />
+    </AnnouncementsPanel>
+  );
+  const endedList =
+    ended.length > 0 ? (
+      <div className="grid gap-2 pt-2">
+        <h3 className="text-sm font-semibold text-muted-foreground">
+          Access ended
+        </h3>
+        <ul className="grid gap-2">
+          {ended.map((c) => (
+            <li
+              key={c.courseId}
+              data-testid="ended-course"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-card border bg-surface p-4"
+            >
+              <div>
+                <p className="font-medium text-ink">{c.title}</p>
+                {c.expiresAt && (
+                  <p className="text-xs text-muted-foreground">
+                    Ended on {formatDate(c.expiresAt)}
+                  </p>
+                )}
+              </div>
+              <Link
+                href={enrollPath(c.slug)}
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Renew
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null;
+
   return (
-    <section className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-5 sm:px-6">
+    // Wider than other pages (7xl): the admin course table needs room beside
+    // the announcements column.
+    <section className="mx-auto grid w-full max-w-7xl gap-4 px-4 pt-6 pb-10 sm:px-6">
       {message && <FormAlert message={message} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
@@ -284,88 +325,59 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
         </section>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <section
-          id="my-courses"
-          aria-labelledby="my-courses-heading"
-          className="grid min-w-0 scroll-mt-24 gap-3"
+      <section
+        id="my-courses"
+        aria-labelledby="my-courses-heading"
+        className="grid min-w-0 scroll-mt-24 gap-4"
+      >
+        <h2
+          id="my-courses-heading"
+          className="font-heading text-lg font-semibold text-ink"
         >
-          <h2
-            id="my-courses-heading"
-            className="font-heading text-lg font-semibold text-ink"
-          >
-            {isAdmin ? "All courses" : "My courses"}
-          </h2>
-          {items.length === 0 ? (
-            <EmptyState
-              icon={BookOpenIcon}
-              title={
-                updates.some((u) => u.status === "pending")
-                  ? "Almost there"
-                  : "No courses yet"
-              }
-              description={
-                updates.some((u) => u.status === "pending")
-                  ? "Your course opens here as soon as we confirm your payment."
-                  : isAdmin
-                    ? "Create your first course to see it here."
-                    : "You haven't enrolled in any courses yet."
-              }
-              action={
-                <Link
-                  href={isAdmin ? "/admin/courses/new" : "/courses"}
-                  className={buttonVariants()}
-                >
-                  {isAdmin ? "New course" : "Browse courses"}
-                </Link>
-              }
-            />
-          ) : (
-            <DashboardCourses
-              mode={isAdmin ? "admin" : "student"}
-              items={items}
-              currentGroup={
-                isAdmin ? null : currentGroupFor(items, cont?.courseId)
-              }
-            />
-          )}
-          {ended.length > 0 && (
-            <div className="grid gap-2 pt-2">
-              <h3 className="text-sm font-semibold text-muted-foreground">
-                Access ended
-              </h3>
-              <ul className="grid gap-2">
-                {ended.map((c) => (
-                  <li
-                    key={c.courseId}
-                    data-testid="ended-course"
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-card border bg-surface p-4"
+          {isAdmin ? "All courses" : "My courses"}
+        </h2>
+        {items.length === 0 ? (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+            <div className="grid content-start gap-6">
+              <EmptyState
+                icon={BookOpenIcon}
+                title={
+                  updates.some((u) => u.status === "pending")
+                    ? "Almost there"
+                    : "No courses yet"
+                }
+                description={
+                  updates.some((u) => u.status === "pending")
+                    ? "Your course opens here as soon as we confirm your payment."
+                    : isAdmin
+                      ? "Create your first course to see it here."
+                      : "You haven't enrolled in any courses yet."
+                }
+                action={
+                  <Link
+                    href={isAdmin ? "/admin/courses/new" : "/courses"}
+                    className={buttonVariants()}
                   >
-                    <div>
-                      <p className="font-medium text-ink">{c.title}</p>
-                      {c.expiresAt && (
-                        <p className="text-xs text-muted-foreground">
-                          Ended on {formatDate(c.expiresAt)}
-                        </p>
-                      )}
-                    </div>
-                    <Link
-                      href={enrollPath(c.slug)}
-                      className={buttonVariants({ variant: "secondary" })}
-                    >
-                      Renew
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                    {isAdmin ? "New course" : "Browse courses"}
+                  </Link>
+                }
+              />
+              {endedList}
             </div>
-          )}
-        </section>
-
-        <AnnouncementsPanel count={announcements.length} newCount={newCount}>
-          <AnnouncementList items={announcements} />
-        </AnnouncementsPanel>
-      </div>
+            {announcementsPanel}
+          </div>
+        ) : (
+          <DashboardCourses
+            mode={isAdmin ? "admin" : "student"}
+            items={items}
+            currentGroup={
+              isAdmin ? null : currentGroupFor(items, cont?.courseId)
+            }
+            aside={announcementsPanel}
+            after={endedList}
+          />
+        )}
+      </section>
     </section>
   );
 }

@@ -1,27 +1,21 @@
 "use client";
 
-import {
-  CalendarIcon,
-  ChevronDownIcon,
-  ClockIcon,
-  PencilIcon,
-  PlusIcon,
-  SearchIcon,
-  XIcon,
-} from "lucide-react";
-import Link from "next/link";
+import { ChevronDownIcon, SearchIcon, XIcon } from "lucide-react";
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 
-import { Badge } from "@/components/ui/badge";
+import { AdminCourseRows } from "@/components/dashboard/admin-course-rows";
+import { PublishReadyButton } from "@/components/dashboard/publish-ready-button";
+import { StudentCourseCards } from "@/components/dashboard/student-course-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { courseCodeLine, formatDate } from "@/lib/courses/format";
-import { coursePlayerPath } from "@/lib/courses/paths";
 import {
   compareUniversities,
   groupCourses,
   groupSummary,
+  isLegacy,
+  isReadyToPublish,
+  LEGACY_KEY,
   matchesSearch,
   termKey,
   termLabel,
@@ -34,8 +28,6 @@ import { cn } from "@/lib/utils";
 type Mode = "admin" | "student";
 type StatusFilter = "all" | "published" | "draft";
 
-/** Warn when access ends within two weeks. */
-const EXPIRY_WARNING_DAYS = 14;
 const ALL = "all";
 
 /* -------------------------------------------------------------------------- */
@@ -89,18 +81,24 @@ function parseGroups(raw: string): Record<string, boolean> {
 }
 
 /* -------------------------------------------------------------------------- */
-/* List                                                                       */
+/* Layout: filter bar row, then groups + announcements                        */
 /* -------------------------------------------------------------------------- */
 
 export function DashboardCourses({
   mode,
   items,
   currentGroup,
+  aside,
+  after,
 }: {
   mode: Mode;
   items: DashboardItem[];
   /** Group opened by default (the student's current semester). */
   currentGroup: string | null;
+  /** Right column (announcements); its top lines up with the first group. */
+  aside: React.ReactNode;
+  /** Shown under the groups (e.g. courses whose access ended). */
+  after?: React.ReactNode;
 }) {
   const admin = mode === "admin";
   const universities = useMemo(
@@ -124,17 +122,20 @@ export function DashboardCourses({
         : items.filter((i) => i.university === university),
     [items, university],
   );
+  // Pills only for real semesters (admins see legacy courses in their own group).
   const terms = useMemo(
     () =>
       [
         ...new Map(
-          inUniversity.map((i) => [
-            termKey(i.year, i.semester),
-            { year: i.year, semester: i.semester },
-          ]),
+          inUniversity
+            .filter((i) => !(admin && isLegacy(i)))
+            .map((i) => [
+              termKey(i.year, i.semester),
+              { year: i.year, semester: i.semester },
+            ]),
         ).values(),
       ].toSorted((a, b) => a.year - b.year || a.semester - b.semester),
-    [inUniversity],
+    [inUniversity, admin],
   );
   // A term picked for another university may not exist here.
   const activeTerm = terms.some((t) => termKey(t.year, t.semester) === term)
@@ -144,13 +145,21 @@ export function DashboardCourses({
 
   const visible = inUniversity.filter(
     (i) =>
-      (activeTerm === ALL || termKey(i.year, i.semester) === activeTerm) &&
+      (activeTerm === ALL ||
+        (termKey(i.year, i.semester) === activeTerm &&
+          !(admin && isLegacy(i)))) &&
       (!admin ||
         status === "all" ||
         (status === "published") === i.isPublished) &&
       (!q || matchesSearch(i, q)),
   );
-  const groups = groupCourses(visible);
+  const { universities: groups, legacy } = groupCourses(visible, {
+    separateLegacy: admin,
+  });
+  const allGroups = [
+    ...groups.flatMap((u) => u.terms),
+    ...(legacy ? [legacy] : []),
+  ];
   const narrowed = activeTerm !== ALL || q !== "";
 
   // Saved open/closed state. While a term or search narrows the list, every
@@ -165,12 +174,9 @@ export function DashboardCourses({
   }>({ signature: filterSignature, open: {} });
   const tempOpen = temp.signature === filterSignature ? temp.open : {};
 
-  const firstVisible = groups[0]?.terms[0]?.key;
-  const defaultOpenKey = groups.some((u) =>
-    u.terms.some((t) => t.key === currentGroup),
-  )
+  const defaultOpenKey = allGroups.some((t) => t.key === currentGroup)
     ? currentGroup
-    : firstVisible;
+    : allGroups[0]?.key;
 
   const storageKey = (key: string) => `${mode}:${key}`;
   function isOpen(key: string) {
@@ -196,16 +202,19 @@ export function DashboardCourses({
   }
 
   const ids = useId();
+  const showUniversityLabels = groups.length > 1;
+
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
+      {/* Filter bar: its own row across the full content width. */}
       <div
-        className="flex flex-col gap-3 xl:flex-row xl:items-center"
+        className="flex flex-wrap items-center justify-between gap-3"
         role="search"
         aria-label="Filter courses"
       >
-        {terms.length > 1 && (
+        {terms.length > 1 ? (
           <div
-            className="flex shrink-0 flex-wrap gap-2"
+            className="flex flex-wrap gap-2"
             role="group"
             aria-label="Year and semester"
           >
@@ -229,14 +238,11 @@ export function DashboardCourses({
               );
             })}
           </div>
+        ) : (
+          <span aria-hidden />
         )}
-        <div
-          className={cn(
-            "grid min-w-0 flex-1 gap-2 sm:grid-cols-[minmax(0,1fr)_10rem]",
-            admin && "sm:grid-cols-[minmax(0,1fr)_10rem_9rem]",
-          )}
-        >
-          <div className="relative">
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-nowrap">
+          <div className="relative w-full sm:w-60">
             <label htmlFor={`${ids}-q`} className="sr-only">
               Search by module code or name
             </label>
@@ -254,93 +260,108 @@ export function DashboardCourses({
               className="pl-10"
             />
           </div>
-          <div className={cn(admin && "grid grid-cols-2 gap-2 sm:contents")}>
-            <div>
-              <label htmlFor={`${ids}-uni`} className="sr-only">
-                University
+          <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
+            <label htmlFor={`${ids}-uni`} className="sr-only">
+              University
+            </label>
+            <NativeSelect
+              id={`${ids}-uni`}
+              value={university}
+              onChange={(e) => setUniversity(e.target.value)}
+            >
+              <option value={ALL}>All universities</option>
+              {universities.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+          {admin && (
+            <div className="min-w-0 flex-1 sm:w-36 sm:flex-none">
+              <label htmlFor={`${ids}-status`} className="sr-only">
+                Status
               </label>
               <NativeSelect
-                id={`${ids}-uni`}
-                value={university}
-                onChange={(e) => setUniversity(e.target.value)}
+                id={`${ids}-status`}
+                value={status}
+                onChange={(e) => setStatus(e.target.value as StatusFilter)}
               >
-                <option value={ALL}>All universities</option>
-                {universities.map((u) => (
-                  <option key={u} value={u}>
-                    {u}
-                  </option>
-                ))}
+                <option value="all">All statuses</option>
+                <option value="published">Published</option>
+                <option value="draft">Drafts</option>
               </NativeSelect>
             </div>
-            {admin && (
-              <div>
-                <label htmlFor={`${ids}-status`} className="sr-only">
-                  Status
-                </label>
-                <NativeSelect
-                  id={`${ids}-status`}
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value as StatusFilter)}
-                >
-                  <option value="all">All statuses</option>
-                  <option value="published">Published</option>
-                  <option value="draft">Drafts</option>
-                </NativeSelect>
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
-      <p className="sr-only" role="status">
-        {visible.length} {visible.length === 1 ? "course" : "courses"} shown
-      </p>
-
-      {groups.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-card border border-dashed bg-surface p-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            No courses match these filters.
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="grid min-w-0 content-start gap-6">
+          <p className="sr-only" role="status">
+            {visible.length} {visible.length === 1 ? "course" : "courses"} shown
           </p>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-          >
-            <XIcon aria-hidden /> Clear filters
-          </button>
-        </div>
-      ) : (
-        <div className="grid gap-5">
-          {groups.map((u) => (
-            <section
-              key={u.university}
-              aria-labelledby={`${ids}-${u.university}`}
-              className="grid gap-2"
-            >
-              <h3
-                id={`${ids}-${u.university}`}
-                className={cn(
-                  "text-xs font-semibold tracking-wide text-muted-foreground uppercase",
-                  // One university: the dropdown already names it.
-                  groups.length === 1 && "sr-only",
-                )}
+          {allGroups.length === 0 ? (
+            <div className="grid justify-items-center gap-3 rounded-card border border-dashed bg-surface p-6 text-center">
+              <p className="text-sm text-muted-foreground">
+                No courses match these filters.
+              </p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
               >
-                {u.university}
-              </h3>
-              {u.terms.map((t) => (
-                <TermSection
-                  key={t.key}
-                  group={t}
-                  mode={mode}
-                  open={isOpen(t.key)}
-                  onToggle={() => toggle(t.key)}
-                  idBase={`${ids}-${t.key.replace(/[^a-z0-9]/gi, "")}`}
-                />
+                <XIcon aria-hidden /> Clear filters
+              </button>
+            </div>
+          ) : (
+            <>
+              {groups.map((u) => (
+                <section
+                  key={u.university}
+                  aria-labelledby={`${ids}-${u.university}`}
+                  className="grid gap-3"
+                >
+                  <h3
+                    id={`${ids}-${u.university}`}
+                    className={cn(
+                      "text-xs font-semibold tracking-wide text-muted-foreground uppercase",
+                      // One university: the dropdown already names it.
+                      !showUniversityLabels && "sr-only",
+                    )}
+                  >
+                    {u.university}
+                  </h3>
+                  <div className="grid gap-6">
+                    {u.terms.map((t) => (
+                      <TermSection
+                        key={t.key}
+                        group={t}
+                        mode={mode}
+                        open={isOpen(t.key)}
+                        onToggle={() => toggle(t.key)}
+                        idBase={`${ids}-${t.key.replace(/[^a-z0-9]/gi, "")}`}
+                      />
+                    ))}
+                  </div>
+                </section>
               ))}
-            </section>
-          ))}
+              {legacy && (
+                <TermSection
+                  group={legacy}
+                  mode={mode}
+                  open={isOpen(LEGACY_KEY)}
+                  onToggle={() => toggle(LEGACY_KEY)}
+                  idBase={`${ids}-legacy`}
+                  note="Older courses without a module code. Students already enrolled keep access even when a course is unpublished."
+                />
+              )}
+            </>
+          )}
+          {after}
         </div>
-      )}
+        {aside}
+      </div>
     </div>
   );
 }
@@ -375,262 +396,94 @@ function TermPill({
   );
 }
 
-/** One collapsible "Year 1 · Semester 1" group (WAI-ARIA accordion pattern). */
+/** One collapsible group card (WAI-ARIA accordion pattern). */
 function TermSection({
   group,
   mode,
   open,
   onToggle,
   idBase,
+  note,
 }: {
   group: TermGroup;
   mode: Mode;
   open: boolean;
   onToggle: () => void;
   idBase: string;
+  note?: string;
 }) {
+  const legacy = group.key === LEGACY_KEY;
+  const all = [...group.core, ...group.other];
+  const showPublish =
+    mode === "admin" && !legacy && all.some((c) => !c.isPublished);
   return (
-    <div className="rounded-card border bg-surface/60" data-testid="term-group">
-      <h4>
-        <button
-          type="button"
-          id={`${idBase}-btn`}
-          aria-expanded={open}
-          aria-controls={`${idBase}-panel`}
-          onClick={onToggle}
-          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-card px-4 py-2.5 text-left hover:bg-primary-soft/50 focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
-        >
-          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            <span className="font-heading font-semibold text-ink">
-              {termLabel(group.year, group.semester)}
+    <div
+      className="rounded-card border bg-surface shadow-card"
+      data-testid="term-group"
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-1.5 pr-3 pl-1.5 sm:pr-4">
+        <h4 className="min-w-[14rem] flex-1">
+          <button
+            type="button"
+            id={`${idBase}-btn`}
+            aria-expanded={open}
+            aria-controls={`${idBase}-panel`}
+            onClick={onToggle}
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left hover:bg-primary-soft/60 focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
+          >
+            <ChevronDownIcon
+              aria-hidden
+              className={cn(
+                "size-5 shrink-0 text-muted-foreground transition-transform duration-150",
+                !open && "-rotate-90",
+              )}
+            />
+            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+              <span className="font-heading font-semibold text-ink">
+                {group.label}
+              </span>
+              <span
+                className="text-sm text-muted-foreground"
+                data-testid="group-summary"
+              >
+                {groupSummary(group, legacy ? "student" : mode)}
+              </span>
             </span>
-            <span
-              className="text-sm text-muted-foreground"
-              data-testid="group-summary"
-            >
-              {groupSummary(group.count, group.credits)}
-            </span>
-          </span>
-          <ChevronDownIcon
-            aria-hidden
-            className={cn(
-              "size-5 shrink-0 text-muted-foreground transition-transform duration-150",
-              open && "rotate-180",
-            )}
+          </button>
+        </h4>
+        {showPublish && (
+          <PublishReadyButton
+            courseIds={all.filter(isReadyToPublish).map((c) => c.courseId)}
+            groupLabel={group.label}
           />
-        </button>
-      </h4>
+        )}
+      </div>
       <div
         id={`${idBase}-panel`}
         role="region"
         aria-labelledby={`${idBase}-btn`}
         hidden={!open}
-        className="grid gap-3 px-3 pb-3 sm:px-4 sm:pb-4"
+        className="border-t"
       >
-        {group.core.length > 0 && <CardGrid items={group.core} mode={mode} />}
-        {group.other.length > 0 && (
-          <div className="grid gap-2">
-            <h5 className="pt-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Other subjects
-            </h5>
-            <CardGrid items={group.other} mode={mode} />
+        {note && (
+          <p className="px-4 pt-3 text-xs text-muted-foreground">{note}</p>
+        )}
+        {mode === "admin" ? (
+          <AdminCourseRows core={group.core} other={group.other} />
+        ) : (
+          <div className="grid gap-4 p-4">
+            <StudentCourseCards items={group.core} />
+            {group.other.length > 0 && (
+              <div className="grid gap-3">
+                <h5 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Other subjects
+                </h5>
+                <StudentCourseCards items={group.other} />
+              </div>
+            )}
           </div>
         )}
       </div>
     </div>
-  );
-}
-
-function CardGrid({ items, mode }: { items: DashboardItem[]; mode: Mode }) {
-  return (
-    <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-      {items.map((c) => (
-        <CourseCard key={c.courseId} course={c} mode={mode} />
-      ))}
-    </ul>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Card                                                                       */
-/* -------------------------------------------------------------------------- */
-
-const smallButton = "h-11 sm:h-9";
-
-function CourseCard({ course, mode }: { course: DashboardItem; mode: Mode }) {
-  const admin = mode === "admin";
-  const codeLine = courseCodeLine(course);
-  return (
-    <li
-      className="flex flex-col gap-2.5 rounded-card border bg-surface p-3.5 shadow-card"
-      data-testid="my-course"
-    >
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg font-heading text-sm font-bold text-primary"
-          style={{ backgroundColor: course.tint }}
-        >
-          {course.symbol}
-        </span>
-        <div className="grid min-w-0 flex-1 gap-0.5">
-          <p
-            className="line-clamp-2 font-heading leading-snug font-semibold text-ink"
-            title={course.title}
-          >
-            {course.title}
-          </p>
-          {(codeLine || admin) && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              {codeLine && (
-                <p
-                  className="text-xs whitespace-nowrap text-muted-foreground"
-                  data-testid="course-code"
-                >
-                  {codeLine}
-                </p>
-              )}
-              {admin && (
-                <Badge
-                  variant={course.isPublished ? "default" : "neutral"}
-                  className={cn(
-                    "h-5 px-2 text-[11px]",
-                    course.isPublished && "bg-primary text-white",
-                  )}
-                  data-testid="course-status"
-                >
-                  {course.isPublished ? "Published" : "Draft"}
-                </Badge>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-      {admin ? (
-        <AdminDetails course={course} />
-      ) : (
-        <StudentDetails course={course} />
-      )}
-    </li>
-  );
-}
-
-function AdminDetails({ course }: { course: DashboardItem }) {
-  const edit = `/admin/courses/${course.courseId}`;
-  const students = course.students ?? 0;
-  return (
-    <div className="mt-auto flex flex-wrap items-end justify-between gap-2">
-      {course.lessons === 0 ? (
-        <div className="grid gap-0.5 text-sm">
-          <span className="text-muted-foreground">No lessons yet</span>
-          <Link
-            href={edit}
-            className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline-offset-4 hover:underline sm:min-h-0"
-          >
-            <PlusIcon aria-hidden className="size-4" /> Add lessons
-            <span className="sr-only"> to {course.title}</span>
-          </Link>
-        </div>
-      ) : (
-        <p
-          className="text-sm text-muted-foreground"
-          data-testid="course-counts"
-        >
-          {course.lessons} {course.lessons === 1 ? "lesson" : "lessons"} ·{" "}
-          {students} {students === 1 ? "student" : "students"}
-        </p>
-      )}
-      <div className="ml-auto flex gap-2">
-        <Link
-          href={edit}
-          className={cn(
-            buttonVariants({ variant: "secondary", size: "sm" }),
-            smallButton,
-          )}
-        >
-          <PencilIcon aria-hidden /> Edit
-          <span className="sr-only"> {course.title}</span>
-        </Link>
-        {course.lessons > 0 && (
-          <Link
-            href={coursePlayerPath(course.slug)}
-            className={cn(buttonVariants({ size: "sm" }), smallButton)}
-          >
-            Open<span className="sr-only"> {course.title}</span>
-          </Link>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function StudentDetails({ course }: { course: DashboardItem }) {
-  const left = course.daysLeft;
-  const soon = left !== null && left <= EXPIRY_WARNING_DAYS;
-  const action =
-    course.percent >= 100 ? "Review" : course.done > 0 ? "Continue" : "Start";
-  return (
-    <>
-      <div className="grid gap-1.5">
-        <div className="flex items-baseline justify-between gap-2 text-xs">
-          <span className="text-muted-foreground">
-            {course.done} of {course.lessons}{" "}
-            {course.lessons === 1 ? "lesson" : "lessons"}
-          </span>
-          <span className="font-medium text-ink">
-            <span data-testid="progress-percent">{course.percent}%</span>
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label={`${course.title} progress`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={course.percent}
-          className="h-1.5 overflow-hidden rounded-full bg-primary-soft"
-        >
-          <div
-            className="h-full rounded-full bg-primary"
-            style={{ width: `${course.percent}%` }}
-          />
-        </div>
-      </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-        {course.expiresAt ? (
-          <p
-            className={cn(
-              "inline-flex items-center gap-1 text-xs",
-              soon ? "font-medium text-warning" : "text-muted-foreground",
-            )}
-            data-testid="expiry"
-          >
-            {soon ? (
-              <ClockIcon aria-hidden className="size-3.5" />
-            ) : (
-              <CalendarIcon aria-hidden className="size-3.5" />
-            )}
-            {soon
-              ? `Access ends in ${left} ${left === 1 ? "day" : "days"}`
-              : `Access until ${formatDate(course.expiresAt)}`}
-          </p>
-        ) : (
-          <span />
-        )}
-        <Link
-          href={coursePlayerPath(course.slug)}
-          className={cn(
-            buttonVariants({
-              variant: action === "Review" ? "secondary" : "default",
-              size: "sm",
-            }),
-            smallButton,
-            "ml-auto",
-          )}
-        >
-          {action}
-          <span className="sr-only"> {course.title}</span>
-        </Link>
-      </div>
-    </>
   );
 }

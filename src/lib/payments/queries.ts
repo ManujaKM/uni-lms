@@ -77,6 +77,7 @@ export type DashboardCourse = {
   year: number;
   semester: number;
   isPublished: boolean;
+  priceLkr: number;
   expiresAt: string | null;
 };
 
@@ -102,7 +103,7 @@ export async function getMyCoursesAndPayments(userId: string) {
     supabase
       .from("enrollments")
       .select(
-        "course_id, status, expires_at, courses(title, slug, short_code, code, symbol, tint, credits, university, year, semester, is_published)",
+        "course_id, status, expires_at, courses(title, slug, short_code, code, symbol, tint, credits, university, year, semester, is_published, price_lkr)",
       )
       .eq("user_id", userId),
     supabase
@@ -136,6 +137,7 @@ export async function getMyCoursesAndPayments(userId: string) {
         year: e.courses.year,
         semester: e.courses.semester,
         isPublished: e.courses.is_published,
+        priceLkr: e.courses.price_lkr,
         expiresAt: e.expires_at,
       });
       continue;
@@ -155,6 +157,7 @@ export async function getMyCoursesAndPayments(userId: string) {
       year: e.courses.year,
       semester: e.courses.semester,
       isPublished: e.courses.is_published,
+      priceLkr: e.courses.price_lkr,
       expiresAt: e.expires_at,
     });
   }
@@ -189,7 +192,7 @@ export async function getAllCoursesForAdmin(): Promise<DashboardCourse[]> {
   const { data } = await supabase
     .from("courses")
     .select(
-      "id, title, slug, short_code, code, symbol, tint, credits, university, year, semester, is_published",
+      "id, title, slug, short_code, code, symbol, tint, credits, university, year, semester, is_published, price_lkr",
     );
   return (data ?? []).map((c) => ({
     courseId: c.id,
@@ -204,6 +207,7 @@ export async function getAllCoursesForAdmin(): Promise<DashboardCourse[]> {
     year: c.year,
     semester: c.semester,
     isPublished: c.is_published,
+    priceLkr: c.price_lkr,
     expiresAt: null,
   }));
 }

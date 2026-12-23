@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -187,6 +187,73 @@ export async function setCoursePublished(
   }
   refreshCatalogue();
   return { message: publish ? "Published." : "Unpublished." };
+}
+
+/** Most courses one "Publish all ready" click may touch. */
+const MAX_BULK_PUBLISH = 50;
+
+/**
+ * Dashboard "Publish all ready": publishes the given draft courses that are
+ * ready, checked here on the server: a module code, a price above 0 and at
+ * least one lesson. Anything else is left as a draft.
+ */
+export async function publishReadyCourses(
+  _prev: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  await requireAdmin();
+  const ids = formData
+    .getAll("courseId")
+    .slice(0, MAX_BULK_PUBLISH)
+    .map((v) => idSchema.safeParse(v));
+  if (ids.length === 0 || ids.some((r) => !r.success)) {
+    return { error: "Invalid course list." };
+  }
+  const courseIds = ids.flatMap((r) => (r.success ? [r.data] : []));
+
+  const supabase = await createClient();
+  const [{ data: drafts, error: e1 }, { data: lessons, error: e2 }] =
+    await Promise.all([
+      supabase
+        .from("courses")
+        .select("id")
+        .in("id", courseIds)
+        .eq("is_published", false)
+        .gt("price_lkr", 0)
+        .not("code", "is", null),
+      supabase
+        .from("lessons")
+        .select("id, sections!inner(course_id)")
+        .in("sections.course_id", courseIds),
+    ]);
+  if (e1 || e2) {
+    logError("publish ready: read", e1 ?? e2);
+    return { error: GENERIC_ERROR };
+  }
+  const withLessons = new Set((lessons ?? []).map((l) => l.sections.course_id));
+  const ready = (drafts ?? [])
+    .map((c) => c.id)
+    .filter((id) => withLessons.has(id));
+  if (ready.length === 0) {
+    return {
+      error:
+        "Nothing is ready yet. A course needs a price and at least one lesson.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("courses")
+    .update({ is_published: true })
+    .in("id", ready);
+  if (error) {
+    logError("publish ready", error);
+    return { error: GENERIC_ERROR };
+  }
+  refreshCatalogue();
+  refresh();
+  return {
+    message: `Published ${ready.length} ${ready.length === 1 ? "course" : "courses"}.`,
+  };
 }
 
 /** Inline price edit from the course list. */

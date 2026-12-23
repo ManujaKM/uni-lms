@@ -231,7 +231,12 @@ details, slip file check, queries, server actions). Pages only call into it.
   modules last under "Other subjects", "7 courses · 15 credits"), filtered in the browser
   (`components/dashboard/dashboard-courses.tsx`: term pills, university (UCSC default), search by
   code/title, admin status). Groups are accordions; open/closed is kept in localStorage
-  (`modulo:dashboard-groups`), and the student's current semester opens by default. `/dashboard/profile`: edit name, phone, university
+  (`modulo:dashboard-groups`), and the student's current semester opens by default.
+  Admins get aligned table rows (`admin-course-rows.tsx`, stacked below `xl`), courses without a
+  module code in an "Other / legacy" group, and "Publish all ready" per group (`publishReadyCourses`:
+  re-checks code, price > 0 and ≥ 1 lesson on the server). Students get equal-height cards
+  (`student-course-card.tsx`). The dashboard is `max-w-7xl` so the table fits beside the 20rem
+  announcements column. `/dashboard/profile`: edit name, phone, university
   (`updateProfile` in `src/lib/auth/actions.ts`; email and student number are read-only).
 - Announcements: `src/lib/announcements/` (zod validation, queries, admin actions).
   Admins post/edit/delete at `/admin/announcements`, for everyone (`course_id` null) or one

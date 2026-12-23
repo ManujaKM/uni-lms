@@ -45,7 +45,7 @@ export function DashboardSkeleton() {
     <div
       role="status"
       aria-label="Loading your dashboard"
-      className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-6 sm:px-6"
+      className="mx-auto grid w-full max-w-7xl gap-4 px-4 pt-6 pb-10 sm:px-6"
     >
       <Skeleton className="h-14 w-64" />
       <div className="grid gap-3 sm:grid-cols-3">
