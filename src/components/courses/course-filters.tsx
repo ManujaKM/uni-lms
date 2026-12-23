@@ -154,7 +154,7 @@ export function CourseFilters({ university, year, semester, q }: Props) {
                   : "bg-surface text-ink hover:border-primary/40 hover:bg-primary-soft hover:text-primary-hover",
               )}
             >
-              Y{t.year} · S{t.semester}
+              Year {t.year} · Sem {t.semester}
             </Link>
           );
         })}

@@ -152,7 +152,7 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
   courses"; falls back to the newest published until a featured course is published). `/courses`
   search matches title, code ("SCS1302" or "scs 1302"), short code and description. Admin list:
   inline price edit (`setCoursePrice`) and publish toggle.
-- Module seeds: `supabase/seed/ucsc_y1s1.sql` (UCSC Y1S1 drafts, upsert on `(university, code)`;
+- Module seeds: `supabase/seed/ucsc_y1s1.sql` and `ucsc_y1s2.sql` (UCSC Y1S1 / Y1S2 drafts, upsert on `(university, code)`;
   re-running never overwrites price, publish status, description or slug). New courses use the
   module code as `short_code` too.
 
