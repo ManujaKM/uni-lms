@@ -34,6 +34,7 @@ import { courseArt } from "@/lib/courses/subject";
 import { coursePlayerPath, enrollPath } from "@/lib/courses/paths";
 import { getDashboardLearning } from "@/lib/learn/queries";
 import {
+  getAllCoursesForAdmin,
   getMyCoursesAndPayments,
   type DashboardCourse,
   type DashboardPayment,
@@ -58,9 +59,15 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
   const message =
     typeof params.message === "string" ? MESSAGES[params.message] : undefined;
   const firstName = profile?.full_name?.split(" ")[0];
-  const { courses, ended, updates } = profile
-    ? await getMyCoursesAndPayments(profile.id)
-    : { courses: [], ended: [], updates: [] };
+  const isAdmin = profile?.role === "admin";
+  const [mine, allCourses] = await Promise.all([
+    profile
+      ? getMyCoursesAndPayments(profile.id)
+      : { courses: [], ended: [], updates: [] },
+    isAdmin ? getAllCoursesForAdmin() : null,
+  ]);
+  const { ended, updates } = mine;
+  const courses = allCourses ?? mine.courses;
   const courseIds = courses.map((c) => c.courseId);
   const [learning, announcements] = await Promise.all([
     profile
@@ -101,7 +108,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
       <ul className="grid gap-3 sm:grid-cols-3" aria-label="Your progress">
         <StatTile
           icon={<BookOpenIcon aria-hidden className="size-5" />}
-          label="Active courses"
+          label={isAdmin ? "All courses" : "Active courses"}
           value={String(courses.length)}
         />
         <StatTile
@@ -184,8 +191,14 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
             id="my-courses-heading"
             className="font-heading text-xl font-semibold text-ink"
           >
-            My courses
+            {isAdmin ? "All courses" : "My courses"}
           </h2>
+          {isAdmin && (
+            <p className="-mt-2 text-sm text-muted-foreground">
+              As an admin you can open every course, including drafts.
+              Students only see the courses they have paid for.
+            </p>
+          )}
           {courses.length === 0 ? (
             <EmptyState
               icon={BookOpenIcon}

@@ -165,6 +165,29 @@ export async function getMyCoursesAndPayments(userId: string) {
   return { courses, ended, updates };
 }
 
+/**
+ * Admins can open every course (published or draft) without enrolling, so
+ * their dashboard lists all of them. RLS returns drafts to admins only.
+ */
+export async function getAllCoursesForAdmin(): Promise<DashboardCourse[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("courses")
+    .select("id, title, slug, short_code, code, symbol, tint")
+    .order("code", { ascending: true, nullsFirst: false })
+    .order("title");
+  return (data ?? []).map((c) => ({
+    courseId: c.id,
+    title: c.title,
+    slug: c.slug,
+    shortCode: c.short_code,
+    code: c.code,
+    symbol: c.symbol,
+    tint: c.tint,
+    expiresAt: null,
+  }));
+}
+
 /* -------------------------------------------------------------------------- */
 /* Admin                                                                      */
 /* -------------------------------------------------------------------------- */
