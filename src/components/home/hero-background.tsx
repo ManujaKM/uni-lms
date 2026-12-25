@@ -55,7 +55,8 @@ function HeroPicture({ photo }: { photo: Photo }) {
   return (
     <picture>
       {mobileSrcSet && (
-        <source media={MOBILE_MEDIA} srcSet={mobileSrcSet} sizes="100vw" />
+        // Under an 80% wash on phones: a slightly smaller file looks the same and loads faster.
+        <source media={MOBILE_MEDIA} srcSet={mobileSrcSet} sizes="75vw" />
       )}
       <img
         {...desktop}
