@@ -26,7 +26,7 @@ export function UserMenu({ user }: { user: NavUser }) {
     <Menu.Root>
       <Menu.Trigger
         aria-label="Account menu"
-        className="group flex h-11 items-center gap-1.5 rounded-full pr-2 pl-1 transition-colors outline-none hover:bg-primary-soft focus-visible:ring-3 focus-visible:ring-primary/40 data-popup-open:bg-primary-soft"
+        className="group flex h-11 items-center gap-1.5 rounded-full pr-2 pl-1 transition-colors outline-none hover:bg-primary-soft focus-visible:ring-3 focus-visible:ring-primary/40 data-popup-open:bg-primary-soft on-hero:hover:bg-white/10 on-hero:data-popup-open:bg-white/10"
       >
         <span
           aria-hidden
@@ -39,7 +39,7 @@ export function UserMenu({ user }: { user: NavUser }) {
         </span>
         <ChevronDown
           aria-hidden
-          className="size-4 text-muted-foreground transition-transform group-data-popup-open:rotate-180"
+          className="size-4 text-muted-foreground transition-transform group-data-popup-open:rotate-180 on-hero:text-white"
         />
       </Menu.Trigger>
       <Menu.Portal>

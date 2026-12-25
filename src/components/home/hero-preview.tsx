@@ -58,7 +58,7 @@ export function HeroPreview() {
         <Languages className="size-4 text-gold" />
         {CHIPS.language}
       </span>
-      <div className="rounded-band border bg-surface p-3 shadow-lift lg:motion-safe:animate-float">
+      <div className="rounded-band border border-white/20 bg-surface p-3 shadow-[0_32px_80px_-24px_rgb(0_0_0/0.6),0_8px_24px_-8px_rgb(0_0_0/0.3)] lg:motion-safe:animate-float">
         {/* video */}
         <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-card bg-ink">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(30_58_138/0.7),transparent_60%),radial-gradient(circle_at_85%_90%,rgb(245_181_36/0.14),transparent_50%)]" />

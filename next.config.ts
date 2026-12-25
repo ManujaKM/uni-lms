@@ -58,6 +58,8 @@ const nextConfig: NextConfig = {
         destination: "/enroll/:slug",
         permanent: true,
       },
+      // Photo credits moved to /credits.
+      { source: "/photo-credits", destination: "/credits", permanent: true },
     ];
   },
   turbopack: {

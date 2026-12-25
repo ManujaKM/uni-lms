@@ -313,12 +313,21 @@ other users' payments, enrollments, progress, sessions or profiles.
   Badge, Card, Skeleton, StatusPill, SectionHeading, EmptyState, NativeSelect),
   `components/brand/logo.tsx` (full / mark / white), `components/courses/course-card.tsx`.
 - Course artwork: `src/lib/courses/subject.ts` maps slug/title to a symbol + tint (no subject column).
-- Home decoration: campus strip (`components/home/campus-strip.tsx`, data + photo credits in
-  `src/data/campuses.ts`, photos `public/images/campuses/<slug>.webp`, 4:5, < 150 KB; no university
-  logos; `imagePath: null` shows a navy line-drawing card; credits page `/photo-credits`), course
-  marquee (`course-marquee.tsx`, published courses, CSS-only pause button), `WaveDivider`, hero chips
-  (`hero-preview.tsx`), `symbol-pattern` utility (a mask: colour from `bg-*`, strength from opacity).
-  Animations use `motion-safe:` and stop under reduced motion. Optional `HERO_IMAGE` in campuses.ts.
+- Home page (`app/page.tsx`, top to bottom): photo hero (`data-header-overlay`: the sticky header is
+  transparent with white text until scrolled 40px, via the CSS-only `on-hero:` variant in globals.css;
+  Ken Burns zoom; navy overlay), trust strip, campus strip (`components/home/campus-strip.tsx`, data in
+  `src/data/campuses.ts`), course marquee, study path (`study-path.tsx`, published courses per term),
+  featured, how it works, inside a lesson (`lesson-mock.tsx`), Why Modulo (photo + `glass` cards),
+  exam countdown (`EXAM_DATE` in brand.ts; null hides it), tutor, FAQ, CTA band. Content width
+  `max-w-page` (1200px), sections `py-16 lg:py-24`. Button variants `gold` and `outline-white` are for
+  dark backgrounds only.
+- **Photos**: `src/data/photoCredits.ts` holds every photo (path, size, blur placeholder, author, licence,
+  source) and drives `/credits` (old `/photo-credits` redirects). Wikimedia Commons only (CC0/PD/CC BY/
+  CC BY-SA), never logos, Google Images, university sites or social media. Files: `public/images/bg/`
+  (hero 2400w, others 1600w) and `public/images/campuses/<slug>.webp` (960×1200). A slot or campus with no
+  photo shows a navy gradient + line drawing (`PhotoBackground`, `BuildingArt`). Only the hero uses
+  `preload` (Next 16 replaced `priority`); everything else lazy-loads.
+  Animations use `motion-safe:` and stop under reduced motion.
 - Icons and the Open Graph image are generated from the mark (`app/icon.tsx`,
   `app/apple-icon.tsx`, `app/opengraph-image.tsx`, font in `assets/fonts/`).
 - Never show fake social proof (testimonials, ratings, student counts).

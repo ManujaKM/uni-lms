@@ -15,14 +15,14 @@ import { UserMenu } from "./user-menu";
 export function SiteHeader() {
   return (
     <HeaderShell>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Logo href="/" />
+      <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-4 px-4 sm:px-6">
+        <Logo href="/" overlayAware className="min-h-11" />
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {siteConfig.nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-lg px-3.5 py-2.5 text-[15px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-primary-soft hover:text-primary-hover"
+              className="rounded-lg px-3.5 py-2.5 text-[15px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-primary-soft hover:text-primary-hover on-hero:text-white/90 on-hero:hover:bg-white/10 on-hero:hover:text-white"
             >
               {item.label}
             </Link>
@@ -54,11 +54,20 @@ async function HeaderAuth() {
           <>
             <Link
               href="/login"
-              className={buttonVariants({ variant: "ghost" })}
+              className={cn(
+                buttonVariants({ variant: "ghost" }),
+                "on-hero:text-white on-hero:hover:bg-white/10 on-hero:hover:text-white",
+              )}
             >
               Log in
             </Link>
-            <Link href="/signup" className={cn(buttonVariants(), "px-5")}>
+            <Link
+              href="/signup"
+              className={cn(
+                buttonVariants(),
+                "px-5 on-hero:bg-white on-hero:text-primary-hover on-hero:hover:bg-primary-soft",
+              )}
+            >
               Get started
             </Link>
           </>

@@ -4,6 +4,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Header over a dark photo hero: a page marks its hero with data-header-overlay;
+   until the page is scrolled (header[data-scrolled]) the header is transparent
+   and its children use on-hero: styles (white text). CSS only, so there is no
+   flash before JavaScript runs. */
+@custom-variant on-hero (body:has([data-header-overlay]) header:not([data-scrolled]) &);
+
 /*
  * Modulo design tokens. Brand colours are plain CSS variables (:root below),
  * exposed to Tailwind here, so `bg-primary`, `text-ink`, `bg-primary-soft`,
@@ -77,8 +83,12 @@
   --shadow-lift:
     0 2px 4px rgb(11 21 51 / 0.04), 0 14px 32px -8px rgb(11 21 51 / 0.16);
 
+  /* Page content width (home sections, header, footer): 1200px */
+  --container-page: 75rem;
+
   /* Motion */
-  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-up: fade-up 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-ken-burns: ken-burns 20s ease-in-out infinite alternate;
   --animate-float: float 6s ease-in-out infinite;
   --animate-bob: bob 5s ease-in-out infinite;
   --animate-drift: drift 28s ease-in-out infinite alternate;
@@ -117,6 +127,14 @@
     }
     to {
       transform: translate3d(-50%, 0, 0);
+    }
+  }
+  @keyframes ken-burns {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.08);
     }
   }
   @keyframes float {
@@ -249,6 +267,20 @@
       box-shadow: var(--shadow-lift);
     }
   }
+}
+
+body:has([data-header-overlay]) header[data-site-header]:not([data-scrolled]) {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Frosted card on a dark photo: white 8%, blur, thin white border. */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 /* Scroll reveal (components/motion/reveal.tsx) */

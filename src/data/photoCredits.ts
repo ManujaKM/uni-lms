@@ -1,0 +1,137 @@
+/**
+ * Background and campus photos, with the credits shown on /credits.
+ *
+ * Every photo is from Wikimedia Commons under a licence that allows reuse
+ * (CC0, public domain, CC BY or CC BY-SA). Never use university logos or
+ * crests, and never use photos from Google Images, university websites or
+ * social media. Files: public/images/bg/ (hero 2400px wide, others 1600px)
+ * and public/images/campuses/ (960x1200, 4:5).
+ *
+ * To change a photo: replace the file, update its entry exactly as the source
+ * credits it, and regenerate blurDataURL (a 16px-wide WebP as a data URL).
+ * A slot set to null falls back to a navy gradient with a line drawing.
+ */
+
+export type Photo = {
+  src: string;
+  width: number;
+  height: number;
+  /** Tiny blurred preview shown while the photo loads. */
+  blurDataURL: string;
+  /** What the photo is used for, on the credits page. */
+  usedFor: string;
+  /** File title on the source. */
+  title: string;
+  author: string;
+  licence: string;
+  licenceUrl: string | null;
+  sourceUrl: string;
+  /** What we changed (CC BY-SA asks us to say so). */
+  changes: string | null;
+};
+
+const CHANGED = "Cropped and resized.";
+const BY_SA_3 = "https://creativecommons.org/licenses/by-sa/3.0/";
+const BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0/";
+
+export const PHOTOS = {
+  hero: {
+    src: "/images/bg/hero.webp",
+    width: 2400,
+    height: 1400,
+    blurDataURL:
+      "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoQAAkAA4BaJQBdgCB5LwPEvqQAAP73/Ae5Kf+YqyjtiRi3pcE111AzjHXNyc8XWeZeo2bB9HM2Ki93ssmSeBCXfZzu7uAA",
+    usedFor: "Home page hero background",
+    title: "University of Peradeniya.JPG",
+    author: "Hasindu",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: BY_SA_3,
+    sourceUrl:
+      "https://commons.wikimedia.org/wiki/File:University_of_Peradeniya.JPG",
+    changes: CHANGED,
+  },
+  why: {
+    src: "/images/bg/why.webp",
+    width: 1600,
+    height: 900,
+    blurDataURL:
+      "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoQAAkAA4BaJYwCsAEQ4ILf0AAA/rIY/5ibxMZkLazGzzWewL+ZWOf/paje0LhFuTCKkjlt5TMk5gAA",
+    usedFor: "“Why Modulo” background",
+    title: "A Lecture Hall in SLIIT Campus Malabe.jpg",
+    author: "MediaJet",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: BY_SA_4,
+    sourceUrl:
+      "https://commons.wikimedia.org/wiki/File:A_Lecture_Hall_in_SLIIT_Campus_Malabe.jpg",
+    changes: CHANGED,
+  },
+  cta: {
+    src: "/images/bg/cta.webp",
+    width: 1600,
+    height: 900,
+    blurDataURL:
+      "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACQAQCdASoQAAkAA4BaJYgCdAB/TAAAzezLRydohJZjU+GgTDFOh4gFMQHEsbNJSOlaeO5RTAAAAA==",
+    usedFor: "Free session band background",
+    title: "Peradeniya campus.jpg",
+    author: "Ruwan 14",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: BY_SA_4,
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Peradeniya_campus.jpg",
+    changes: CHANGED,
+  },
+  kelaniya: {
+    src: "/images/campuses/kelaniya.webp",
+    width: 960,
+    height: 1200,
+    blurDataURL:
+      "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAAAwBACdASoQABQAPu1iqU2ppaOiMAgBMB2JYwAAXBqa/6aFlpOn/uJRHKgA/u/41YQRz5RoySlmANxAuwFQuvve2RMv6x1AExS2yrdmaamJtb7gBey62GuB+RjRpQ5XHYyMNwC/UeRgUADG6Xf6zV72NI3k3iAyRgtEAAAA",
+    usedFor: "University of Kelaniya campus card",
+    title: "Faculty of Science, University of Kelaniya.jpg",
+    author: "Sandunruki at English Wikipedia",
+    licence: "Public domain",
+    licenceUrl: null,
+    sourceUrl:
+      "https://commons.wikimedia.org/wiki/File:Faculty_of_Science,_University_of_Kelaniya.jpg",
+    changes: CHANGED,
+  },
+  sliit: {
+    src: "/images/campuses/sliit.webp",
+    width: 960,
+    height: 1200,
+    blurDataURL:
+      "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABwAwCdASoQABQAPu1iqU2ppaOiMAgBMB2JYwCdABt7BZkXpwAA/uFd69PWmt1bfigeZqX5GBowp0kTRGR46E4BxqBD0R1VZ/Ue8tnMMvUBl1/xvcTos5zyI5wnq8W/hKtPPwImY3jLLgAA",
+    usedFor: "SLIIT campus card",
+    title: "SLIIT Engineering Department Building.jpg",
+    author: "MediaJet",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: BY_SA_4,
+    sourceUrl:
+      "https://commons.wikimedia.org/wiki/File:SLIIT_Engineering_Department_Building.jpg",
+    changes: CHANGED,
+  },
+  nsbm: {
+    src: "/images/campuses/nsbm.webp",
+    width: 960,
+    height: 1200,
+    blurDataURL:
+      "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQBACdASoQABQAPu1iqU2ppaOiMAgBMB2JYwC/OCHQWtrjYpF4mGpggAD+7UNRVh4VOlCOhAC9w3YVfuJcPPMqifn6NALnpxYVNbRIdoyR+ZYYofwyjwS8x+D712rTSnHHTOIgoEwbBYQYI1SlbL523VMqy4AA",
+    usedFor: "NSBM campus card",
+    title: "NSBM Green University - FOC.jpg",
+    author: "Osanda97",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: BY_SA_4,
+    sourceUrl:
+      "https://commons.wikimedia.org/wiki/File:NSBM_Green_University_-_FOC.jpg",
+    changes: CHANGED,
+  },
+} satisfies Record<string, Photo>;
+
+/** Section backgrounds. Set one to null to use the navy fallback. */
+export const BACKGROUNDS: Record<"hero" | "why" | "cta", Photo | null> = {
+  hero: PHOTOS.hero,
+  why: PHOTOS.why,
+  cta: PHOTOS.cta,
+};
+
+/** Every photo in use, for the credits page. */
+export const PHOTO_CREDITS: Photo[] = Object.values(PHOTOS);

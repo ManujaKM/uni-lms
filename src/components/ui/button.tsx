@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent bg-clip-padding text-[15px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-150 outline-none select-none focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent bg-clip-padding text-[15px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-150 outline-none select-none focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 motion-safe:active:not-aria-[haspopup]:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -19,6 +19,11 @@ const buttonVariants = cva(
           "text-ink hover:bg-primary-soft hover:text-primary-hover aria-expanded:bg-primary-soft",
         white:
           "bg-white text-primary-hover shadow-[0_1px_2px_rgb(11_21_51/0.12)] hover:bg-primary-soft",
+        /* Gold with ink text: only on dark (navy/photo) backgrounds. */
+        gold: "bg-gold text-ink shadow-[0_1px_2px_rgb(11_21_51/0.2)] hover:bg-[#F7C24A]",
+        /* White outline: only on dark backgrounds. */
+        "outline-white":
+          "border-white/70 bg-white/5 text-white hover:border-white hover:bg-white/15",
         destructive:
           "bg-danger-soft text-danger hover:bg-danger/15 focus-visible:ring-danger/30",
         link: "h-auto px-0 text-primary underline-offset-4 hover:underline",

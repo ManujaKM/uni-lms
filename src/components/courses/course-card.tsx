@@ -150,7 +150,7 @@ export function CourseCard({
             href={enrollPath(course.slug)}
             className={cn(
               buttonVariants({ size: "sm" }),
-              "relative z-10 h-10 px-4",
+              "relative z-10 h-11 px-4",
             )}
             aria-label={`Enroll in ${course.title}`}
           >

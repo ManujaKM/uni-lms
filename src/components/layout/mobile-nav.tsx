@@ -33,7 +33,7 @@ export function MobileNav({ user }: { user: NavUser | null }) {
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="md:hidden on-hero:text-white on-hero:hover:bg-white/10 on-hero:hover:text-white"
             aria-label="Open menu"
           />
         }

@@ -19,7 +19,7 @@ const LINKS = [
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
   { href: "/refund-policy", label: "Refund policy" },
-  { href: "/photo-credits", label: "Photo credits" },
+  { href: "/credits", label: "Photo credits" },
 ];
 
 const linkClass =
@@ -30,9 +30,9 @@ export async function SiteFooter() {
 
   return (
     <footer className="border-t bg-surface">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-page grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
-          <Logo href="/" />
+          <Logo href="/" className="min-h-11 self-start" />
           <p className="max-w-xs text-[15px] text-muted-foreground">
             {brand.tagline} Video lessons, notes and live revision classes for
             university students in Sri Lanka.
@@ -70,7 +70,7 @@ export async function SiteFooter() {
         </div>
       </div>
       <div className="border-t">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted-foreground sm:px-6">
+        <p className="mx-auto max-w-page px-4 py-5 text-sm text-muted-foreground sm:px-6">
           © {year} {brand.name}. All rights reserved.
         </p>
       </div>

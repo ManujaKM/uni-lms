@@ -24,7 +24,8 @@ export const brand = {
    */
   tutor: {
     name: "Manuja Munasinghe",
-    degree: "BSc in Computer Science, University of Colombo School of Computing",
+    degree:
+      "BSc in Computer Science, University of Colombo School of Computing",
     intro: [
       "I studied Computer Science at UCSC, so I know exactly how these modules are taught and examined.",
       "I explain every topic step by step, in Sinhala and English, with past-paper style questions so you know what to expect in the exam.",
@@ -39,6 +40,13 @@ export const brand = {
     ink: "#0B1533",
   },
 } as const;
+
+/**
+ * Date of the next university exams, as "YYYY-MM-DD" (Sri Lanka time), for the
+ * "Next exams in X days" countdown on the home page. TODO: set it before each
+ * exam season. null (or a date that has passed) hides the section.
+ */
+export const EXAM_DATE: string | null = null;
 
 export function whatsappLink(message: string = brand.whatsappMessage) {
   return `https://wa.me/${brand.whatsappNumber}?text=${encodeURIComponent(message)}`;

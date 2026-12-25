@@ -27,7 +27,7 @@ export async function CourseMarquee() {
   return (
     <section
       aria-label="Courses on Modulo"
-      className="group/marquee relative bg-surface"
+      className="group/marquee relative border-y bg-surface"
     >
       <input
         type="checkbox"

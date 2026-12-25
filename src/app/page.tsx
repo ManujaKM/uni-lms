@@ -3,10 +3,12 @@ import {
   BookOpenCheck,
   Clapperboard,
   FileQuestion,
+  FileText,
   GraduationCap,
   Languages,
   MessageCircle,
   PlayCircle,
+  Radio,
   Search,
   Upload,
   Zap,
@@ -22,18 +24,21 @@ import {
 } from "@/components/courses/course-card";
 import { CampusStrip } from "@/components/home/campus-strip";
 import { CourseMarquee } from "@/components/home/course-marquee";
+import { ExamCountdown } from "@/components/home/exam-countdown";
 import { FaqList, type Faq } from "@/components/home/faq-list";
 import { FindModule } from "@/components/home/find-module";
 import { HeroPreview } from "@/components/home/hero-preview";
+import { LessonMock } from "@/components/home/lesson-mock";
+import { PhotoBackground } from "@/components/home/photo-background";
+import { StudyPath } from "@/components/home/study-path";
 import { WaveDivider } from "@/components/home/wave-divider";
 import { initialsOf } from "@/components/layout/nav-types";
 import { Reveal } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { brand, whatsappLink } from "@/config/brand";
-import { HERO_IMAGE } from "@/data/campuses";
+import { BACKGROUNDS } from "@/data/photoCredits";
 import { getCourseStats, getFeaturedCourses } from "@/lib/courses/queries";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -46,10 +51,13 @@ export const metadata: Metadata = {
 
 const FREE_SESSION_MESSAGE = "Hi! I'd like to join a free revision session.";
 
+/** Section shell: 1200px content, 64px vertical padding on phones, 96px on desktop. */
+const SECTION = "mx-auto max-w-page px-4 py-16 sm:px-6 lg:py-24";
+
 const TRUST = [
   { icon: GraduationCap, text: "Taught by a UCSC CS graduate" },
   { icon: PlayCircle, text: "Free preview lessons" },
-  { icon: Languages, text: "Sinhala + English explanations" },
+  { icon: Languages, text: "Sinhala + English" },
   { icon: Clapperboard, text: "Recordings for revision" },
 ];
 
@@ -68,6 +76,29 @@ const STEPS = [
     icon: BookOpenCheck,
     title: "Learn live and revise",
     text: "Join live classes, watch the video lessons and read the notes on your phone, any time.",
+  },
+];
+
+const LESSON_POINTS = [
+  {
+    icon: PlayCircle,
+    title: "Video lessons",
+    text: "Short, focused videos for every topic. Pause, rewind and watch on mobile data.",
+  },
+  {
+    icon: FileText,
+    title: "PDF notes",
+    text: "Clear notes for each lesson, ready to read on your phone before the exam.",
+  },
+  {
+    icon: FileQuestion,
+    title: "Past-paper style practice",
+    text: "Questions written the way your exams ask them, worked through step by step.",
+  },
+  {
+    icon: Radio,
+    title: "Live revision recordings",
+    text: "Missed a live class? The recording is added to the course for revision.",
   },
 ];
 
@@ -101,7 +132,7 @@ const FAQS: Faq[] = [
   },
   {
     q: "Are the classes live or recorded?",
-    a: "Both. Each course has recorded video lessons and PDF notes you can study any time, plus live revision classes. The date and time of every live class is shown in the course.",
+    a: "Both. Each course has recorded video lessons and PDF notes you can study any time, plus live revision classes. The date and time of every live class is shown in the course, and the recordings are added afterwards.",
   },
   {
     q: "How do I pay?",
@@ -110,6 +141,10 @@ const FAQS: Faq[] = [
   {
     q: "My university isn't listed. What can I do?",
     a: "Message us on WhatsApp with your university and module. We are adding more universities and can tell you what is coming next.",
+  },
+  {
+    q: "Can I get a refund?",
+    a: "Please watch the free preview lessons before you pay, so you know the course is right for you. If something goes wrong, message us on WhatsApp with your reference code and we will review your request. Our refund policy has the details.",
   },
 ];
 
@@ -139,14 +174,21 @@ export default function HomePage() {
         }}
       />
       <Hero />
-      <CampusStrip />
       <TrustStrip />
-      <HowItWorks />
-      <FeaturedCourses />
-      <Suspense fallback={<div className="h-[52px] bg-surface" />}>
+      <CampusStrip />
+      <Suspense fallback={<div className="h-[54px] border-y bg-surface" />}>
         <CourseMarquee />
       </Suspense>
+      <Suspense fallback={<div className="h-[420px]" />}>
+        <StudyPath />
+      </Suspense>
+      <FeaturedCourses />
+      <HowItWorks />
+      <InsideLesson />
       <WhyModulo />
+      <Suspense>
+        <ExamCountdown />
+      </Suspense>
       <MeetTutor />
       <FaqSection />
       <FinalCta />
@@ -156,57 +198,46 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden">
-      {HERO_IMAGE && (
-        // Optional campus photo, kept very faint so text contrast is unchanged.
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <Image
-            src={HERO_IMAGE.path}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-background/[0.92]" />
-        </div>
-      )}
-      {/* faint maths/code symbols, slowly drifting, fading out at the edges */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_35%,transparent_80%)]"
-      >
-        <div className="absolute -inset-12 bg-ink symbol-pattern opacity-[0.05] will-change-transform motion-safe:animate-drift" />
-      </div>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 right-[-10%] size-[520px] rounded-full bg-primary/10 blur-[120px]"
+    // Pulled up under the transparent sticky header (h-16).
+    <section
+      data-header-overlay
+      className="relative -mt-16 flex flex-col overflow-hidden bg-ink pt-16 lg:min-h-[90vh]"
+    >
+      <PhotoBackground
+        photo={BACKGROUNDS.hero}
+        preload
+        imageClassName="motion-safe:animate-ken-burns"
       />
+      {/* Solid on phones (text spans the width); left-to-right gradient on desktop. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute top-24 right-[18%] size-[320px] rounded-full bg-gold/15 blur-[110px]"
+        className="pointer-events-none absolute inset-0 bg-ink/90 lg:bg-transparent lg:bg-linear-to-r lg:from-ink/92 lg:from-35% lg:to-primary/65"
       />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-10 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-16 lg:pb-16">
+      <div className="relative mx-auto grid w-full max-w-page flex-1 items-center gap-12 px-4 pt-8 pb-12 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-12 lg:pb-16">
         <div className="flex flex-col items-start gap-6">
-          <Badge className="px-3 py-1.5 text-[13px]">
-            <GraduationCap aria-hidden />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm">
+            <GraduationCap aria-hidden className="size-4 text-gold" />
             For 1st &amp; 2nd year university students
-          </Badge>
-          <h1 className="max-w-xl text-display">
+          </span>
+          <h1 className="max-w-xl text-display text-white">
             Pass your university modules with{" "}
-            <span className="relative isolate inline-block text-primary">
+            <span className="relative isolate inline-block text-gold">
               confidence.
               <span
                 aria-hidden
-                className="absolute inset-x-[-0.12em] bottom-[0.04em] -z-10 h-[0.45em] -rotate-1 rounded-[0.3em] bg-gold-soft"
+                className="absolute inset-x-[-0.12em] bottom-[0.04em] -z-10 h-[0.42em] -rotate-1 rounded-[0.3em] bg-gold/25"
               />
             </span>
           </h1>
-          <p className="max-w-lg text-lead text-muted-foreground">
+          <p className="max-w-lg text-lead text-on-dark">
             Video lessons, clear notes and live revision classes, made for the
             way your modules are taught and examined.
           </p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link href="/courses" className={buttonVariants({ size: "lg" })}>
+            <Link
+              href="/courses"
+              className={buttonVariants({ variant: "gold", size: "lg" })}
+            >
               Browse courses
               <ArrowRight aria-hidden />
             </Link>
@@ -214,13 +245,16 @@ function Hero() {
               href={whatsappLink(FREE_SESSION_MESSAGE)}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonVariants({ variant: "secondary", size: "lg" })}
+              className={buttonVariants({
+                variant: "outline-white",
+                size: "lg",
+              })}
             >
-              <MessageCircle aria-hidden className="text-[#1DA851]" />
+              <MessageCircle aria-hidden />
               Join a free session
             </a>
           </div>
-          <div className="w-full max-w-xl">
+          <div className="w-full max-w-xl [&>*]:shadow-[0_18px_48px_-16px_rgb(0_0_0/0.45)]">
             <FindModule />
           </div>
         </div>
@@ -235,17 +269,19 @@ function TrustStrip() {
   return (
     <section
       aria-label="Why students choose us"
-      className="border-y bg-surface"
+      className="border-b bg-surface"
     >
-      <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 sm:px-6 lg:grid-cols-4">
-        {TRUST.map(({ icon: Icon, text }) => (
-          <li key={text} className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-              <Icon aria-hidden className="size-5" />
-            </span>
-            <span className="text-[15px] leading-snug font-semibold text-ink">
-              {text}
-            </span>
+      <ul className="mx-auto grid max-w-page grid-cols-2 gap-x-4 gap-y-5 px-4 pt-4 pb-8 sm:px-6 lg:grid-cols-4">
+        {TRUST.map(({ icon: Icon, text }, i) => (
+          <li key={text}>
+            <Reveal delay={i * 50} className="flex items-center gap-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold text-ink shadow-card">
+                <Icon aria-hidden className="size-5" />
+              </span>
+              <span className="text-[15px] leading-snug font-semibold text-ink">
+                {text}
+              </span>
+            </Reveal>
           </li>
         ))}
       </ul>
@@ -253,49 +289,10 @@ function TrustStrip() {
   );
 }
 
-function HowItWorks() {
-  return (
-    <section
-      id="how-it-works"
-      aria-labelledby="how-title"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24"
-    >
-      <Reveal>
-        <SectionHeading
-          id="how-title"
-          eyebrow="How it works"
-          title="Three steps to your first lesson"
-          description="No card needed: pay by bank deposit and start learning as soon as we confirm it."
-        />
-      </Reveal>
-      <ol className="mt-10 grid gap-5 md:grid-cols-3">
-        {STEPS.map(({ icon: Icon, title, text }, i) => (
-          <li key={title}>
-            <Reveal delay={i * 80} className="h-full">
-              <div className="relative flex h-full card-lift flex-col gap-4 rounded-card border bg-surface p-6 shadow-card">
-                <div className="flex items-center justify-between">
-                  <span className="flex size-11 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-white">
-                    {i + 1}
-                  </span>
-                  <span className="flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
-                    <Icon aria-hidden className="size-6" />
-                  </span>
-                </div>
-                <h3 className="text-xl font-semibold">{title}</h3>
-                <p className="text-[16px] text-muted-foreground">{text}</p>
-              </div>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 function FeaturedCourses() {
   return (
     <section aria-labelledby="featured-title" className="border-y bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+      <div className={SECTION}>
         <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <SectionHeading
             id="featured-title"
@@ -335,11 +332,99 @@ async function FeaturedGrid() {
   return <CourseGrid courses={courses} stats={stats} />;
 }
 
+function HowItWorks() {
+  return (
+    <section id="how-it-works" aria-labelledby="how-title" className={SECTION}>
+      <Reveal>
+        <SectionHeading
+          id="how-title"
+          eyebrow="How it works"
+          title="Three steps to your first lesson"
+          description="No card needed: pay by bank deposit and start learning as soon as we confirm it."
+        />
+      </Reveal>
+      <ol className="mt-10 grid gap-5 md:grid-cols-3">
+        {STEPS.map(({ icon: Icon, title, text }, i) => (
+          <li key={title}>
+            <Reveal delay={i * 80} className="h-full">
+              <div className="relative flex h-full card-lift flex-col gap-4 rounded-card border bg-surface p-6 shadow-card">
+                <div className="flex items-center justify-between">
+                  <span className="flex size-11 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-white">
+                    {i + 1}
+                  </span>
+                  <span className="flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+                    <Icon aria-hidden className="size-6" />
+                  </span>
+                </div>
+                <h3 className="text-xl font-semibold">{title}</h3>
+                <p className="text-[16px] text-muted-foreground">{text}</p>
+              </div>
+            </Reveal>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function InsideLesson() {
+  return (
+    <section aria-labelledby="inside-title" className="border-y bg-surface">
+      <div
+        className={cn(
+          SECTION,
+          "grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14",
+        )}
+      >
+        <Reveal className="order-2 lg:order-1">
+          <LessonMock />
+        </Reveal>
+        <div className="order-1 flex flex-col gap-8 lg:order-2">
+          <Reveal>
+            <SectionHeading
+              id="inside-title"
+              eyebrow="Inside a lesson"
+              title="Everything for the module in one place"
+            />
+          </Reveal>
+          <ul className="flex flex-col gap-5">
+            {LESSON_POINTS.map(({ icon: Icon, title, text }, i) => (
+              <li key={title}>
+                <Reveal delay={i * 60} className="flex gap-4">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                  <span className="flex flex-col gap-0.5">
+                    <span className="font-heading text-lg font-semibold text-ink">
+                      {title}
+                    </span>
+                    <span className="text-[15px] text-muted-foreground">
+                      {text}
+                    </span>
+                  </span>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function WhyModulo() {
   return (
-    <section aria-labelledby="why-title" className="bg-ink text-white">
-      <WaveDivider className="rotate-180 text-surface" />
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
+    <section
+      aria-labelledby="why-title"
+      className="relative overflow-hidden bg-ink text-white"
+    >
+      <PhotoBackground photo={BACKGROUNDS.why} />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-ink/90"
+      />
+      <WaveDivider className="relative rotate-180 text-surface" />
+      <div className="relative mx-auto max-w-page px-4 py-12 sm:px-6 lg:py-16">
         <Reveal>
           <SectionHeading
             id="why-title"
@@ -352,8 +437,8 @@ function WhyModulo() {
           {FEATURES.map(({ icon: Icon, title, text }, i) => (
             <li key={title}>
               <Reveal delay={i * 70} className="h-full">
-                <div className="flex h-full flex-col gap-3 rounded-card border border-white/10 bg-white/[0.04] p-6">
-                  <span className="flex size-12 items-center justify-center rounded-full bg-gold/15 text-gold ring-1 ring-gold/25">
+                <div className="flex h-full card-lift flex-col gap-3 rounded-card glass p-6">
+                  <span className="flex size-12 items-center justify-center rounded-full bg-gold/15 text-gold ring-1 ring-gold/30">
                     <Icon aria-hidden className="size-5" />
                   </span>
                   <h3 className="text-lg font-semibold text-white">{title}</h3>
@@ -364,7 +449,7 @@ function WhyModulo() {
           ))}
         </ul>
       </div>
-      <WaveDivider flip className="text-background" />
+      <WaveDivider flip className="relative text-background" />
     </section>
   );
 }
@@ -372,12 +457,10 @@ function WhyModulo() {
 function MeetTutor() {
   const { tutor } = brand;
   return (
-    <section
-      aria-labelledby="tutor-title"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24"
-    >
+    <section aria-labelledby="tutor-title" className={SECTION}>
       <Reveal>
         <div className="grid items-center gap-8 rounded-band border bg-surface p-6 shadow-card sm:p-10 md:grid-cols-[auto_1fr] md:gap-12">
+          {/* TODO: your photo is brand.tutor.photo in src/config/brand.ts (square, in public/). */}
           <div className="relative mx-auto size-40 shrink-0 overflow-hidden rounded-band bg-primary-soft sm:size-48 md:mx-0">
             {tutor.photo ? (
               <Image
@@ -396,7 +479,7 @@ function MeetTutor() {
               </span>
             )}
           </div>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col items-start gap-4">
             <p className="text-sm font-semibold tracking-wide text-primary uppercase">
               Meet your tutor
             </p>
@@ -414,6 +497,15 @@ function MeetTutor() {
                 {line}
               </p>
             ))}
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              <MessageCircle aria-hidden className="text-[#1DA851]" />
+              Message {brand.tutorName} on WhatsApp
+            </a>
           </div>
         </div>
       </Reveal>
@@ -428,7 +520,7 @@ function FaqSection() {
       aria-labelledby="faq-title"
       className="border-t bg-surface"
     >
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:py-24">
+      <div className={cn(SECTION, "grid gap-10 lg:grid-cols-[0.8fr_1.2fr]")}>
         <Reveal>
           <SectionHeading
             id="faq-title"
@@ -449,39 +541,50 @@ function FinalCta() {
   return (
     <section
       aria-labelledby="cta-title"
-      className="px-4 py-16 sm:px-6 lg:py-20"
+      className="bg-surface px-4 pb-16 sm:px-6 lg:pb-24"
     >
       <Reveal>
-        <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-6 overflow-hidden rounded-band bg-primary px-6 py-10 text-white sm:px-12 sm:py-14 md:flex-row md:items-center md:justify-between">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-white symbol-pattern opacity-[0.06]"
+        <div className="relative mx-auto max-w-page overflow-hidden rounded-band bg-primary text-white shadow-lift">
+          <PhotoBackground
+            photo={BACKGROUNDS.cta}
+            sizes="(min-width: 1248px) 1200px, 100vw"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-gold/20 blur-3xl"
+            className="pointer-events-none absolute inset-0 bg-primary/85"
           />
-          <div className="relative flex max-w-xl flex-col gap-2">
-            <h2 id="cta-title" className="text-title text-white">
-              Try a free revision session
-            </h2>
-            <p className="text-lead text-white/85">
-              See how we teach before you enroll. Message us on WhatsApp and
-              we&apos;ll send you the next session.
-            </p>
+          <div className="relative flex flex-col items-start gap-6 px-6 py-12 sm:px-12 sm:py-16 md:flex-row md:items-center md:justify-between">
+            <div className="flex max-w-xl flex-col gap-2">
+              <h2 id="cta-title" className="text-title text-white">
+                Try a free revision session
+              </h2>
+              <p className="text-lead text-white/90">
+                See how we teach before you enroll. Message us on WhatsApp and
+                we&apos;ll send you the next session.
+              </p>
+            </div>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row md:flex-col lg:flex-row">
+              <a
+                href={whatsappLink(FREE_SESSION_MESSAGE)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "gold", size: "lg" })}
+              >
+                <MessageCircle aria-hidden />
+                Chat on WhatsApp
+              </a>
+              <Link
+                href="/courses"
+                className={buttonVariants({
+                  variant: "outline-white",
+                  size: "lg",
+                })}
+              >
+                Browse courses
+                <ArrowRight aria-hidden />
+              </Link>
+            </div>
           </div>
-          <a
-            href={whatsappLink(FREE_SESSION_MESSAGE)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              buttonVariants({ variant: "white", size: "lg" }),
-              "relative",
-            )}
-          >
-            <MessageCircle aria-hidden className="text-[#1DA851]" />
-            Chat on WhatsApp
-          </a>
         </div>
       </Reveal>
     </section>

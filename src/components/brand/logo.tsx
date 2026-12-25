@@ -13,11 +13,24 @@ type LogoVariant = "full" | "mark" | "white";
 export function LogoMark({
   className,
   inverted = false,
+  overlayAware = false,
 }: {
   className?: string;
   /** White square with a primary "M", for dark backgrounds. */
   inverted?: boolean;
+  /** Switch to the inverted colours while the header is over a dark hero. */
+  overlayAware?: boolean;
 }) {
+  const square = inverted
+    ? "fill-white"
+    : overlayAware
+      ? "fill-primary on-hero:fill-white"
+      : "fill-primary";
+  const letter = inverted
+    ? "fill-primary"
+    : overlayAware
+      ? "fill-white on-hero:fill-primary"
+      : "fill-white";
   return (
     <svg
       viewBox="0 0 40 40"
@@ -25,19 +38,14 @@ export function LogoMark({
       focusable="false"
       className={cn("size-9 shrink-0", className)}
     >
-      <rect
-        width="40"
-        height="40"
-        rx="11"
-        className={inverted ? "fill-white" : "fill-primary"}
-      />
+      <rect width="40" height="40" rx="11" className={square} />
       <text
         x="18.5"
         y="29"
         textAnchor="middle"
         fontSize="23"
         fontWeight="700"
-        className={inverted ? "fill-primary" : "fill-white"}
+        className={letter}
         style={{ fontFamily: "var(--font-space-grotesk)" }}
       >
         M
@@ -62,8 +70,11 @@ export function Logo({
   href,
   className,
   markClassName,
+  overlayAware = false,
 }: {
   variant?: LogoVariant;
+  /** In the site header: white while it sits over a dark hero. */
+  overlayAware?: boolean;
   /** Wrap in a link (e.g. "/"). */
   href?: string;
   className?: string;
@@ -71,12 +82,17 @@ export function Logo({
 }) {
   const content = (
     <>
-      <LogoMark className={markClassName} inverted={variant === "white"} />
+      <LogoMark
+        className={markClassName}
+        inverted={variant === "white"}
+        overlayAware={overlayAware}
+      />
       {variant !== "mark" && (
         <span
           className={cn(
             "font-heading text-[22px] leading-none font-bold tracking-tight",
             variant === "white" ? "text-white" : "text-ink",
+            overlayAware && variant !== "white" && "on-hero:text-white",
           )}
         >
           {brand.name}
@@ -94,6 +110,7 @@ export function Logo({
         className={cn(
           classes,
           "rounded-lg focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none",
+          overlayAware && "on-hero:focus-visible:ring-white/60",
         )}
       >
         {content}
