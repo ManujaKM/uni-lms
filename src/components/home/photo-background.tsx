@@ -36,6 +36,7 @@ export function PhotoBackground({
           fill
           sizes={sizes}
           preload={preload}
+          fetchPriority={preload ? "high" : undefined}
           placeholder="blur"
           blurDataURL={photo.blurDataURL}
           className={cn("object-cover", imageClassName)}

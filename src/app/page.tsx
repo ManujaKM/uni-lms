@@ -206,6 +206,8 @@ function Hero() {
       <PhotoBackground
         photo={BACKGROUNDS.hero}
         preload
+        // Under a 90% overlay on phones, so a half-width file looks the same there.
+        sizes="(min-width: 1024px) 100vw, 50vw"
         imageClassName="motion-safe:animate-ken-burns"
       />
       {/* Solid on phones (text spans the width); left-to-right gradient on desktop. */}
