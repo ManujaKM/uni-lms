@@ -38,35 +38,33 @@ const BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0/";
 
 export const PHOTOS = {
   /*
-   * Hero runner-ups (Wikimedia Commons, CC BY-SA), to swap in if you prefer:
-   * - "Univesity of peradeniya.jpg" by Expand your world, CC BY-SA 4.0 (3968x2976):
-   *   yellow tree in bloom in front of a faculty building, blue sky.
-   *   https://commons.wikimedia.org/wiki/File:Univesity_of_peradeniya.jpg
-   * - "University of Peradeniya.JPG" by Hasindu, CC BY-SA 3.0 (4000x3000): the
-   *   arcaded Arts building and lawn (the previous hero; pale sky).
-   *   https://commons.wikimedia.org/wiki/File:University_of_Peradeniya.JPG
+   * Hero: graduates throwing caps, supplied by the site owner (600x400 original,
+   * upscaled; source and licence still to be confirmed).
+   * Previous hero, to swap back: "Peradeniya University Ground.jpg" by MediaJet,
+   * CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Peradeniya_University_Ground.jpg
+   * (re-crop with a new file name; the old files were removed).
    */
   hero: {
-    src: "/images/bg/hero-peradeniya.webp",
-    width: 2400,
-    height: 1440,
+    src: "/images/bg/hero-graduates.webp",
+    width: 1800,
+    height: 1200,
     blurDataURL:
-      "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAoAA4BaJQAAU1rzH9dy0AD9nLYwga0KPsemzYDp2KsQWm2oJIzapv80jYYgg4m+mZMiX8xf1AWQkLqQAA==",
+      "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoQAAsAA4BaJbACdAEevSTp5nwAAP48bF561YcuyKMJ+aPwSo7O3XCuJ0Ld+GgeW/EgWjJ/MgDqYs5dYxlyiUx6MGeUv6U17Lcmwgbb1/Zx+G43zO3AAA==",
     mobile: {
-      src: "/images/bg/hero-peradeniya-mobile.webp",
-      width: 1080,
-      height: 1600,
+      src: "/images/bg/hero-graduates-mobile.webp",
+      width: 675,
+      height: 1000,
       blurDataURL:
-        "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASoQABgAPu1iqU2ppaOiMAgBMB2JZADCgB8vSEwvR+x2tSpAAP7hp44AacFhIkaHvr7CnLbYxPUUIwlWmhEm/qUgRrGC/HxEgHfbkTXV+o+5C7hrSMeNDA2w0R7WLXdTjkxlslR6GgAAAA==",
+        "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAACwBACdASoQABgAPu1kqk4ppaQiMAgBMB2JbACdMoMYOT/FAACVA0y+mvHi5IcAAP6Crbbir/KGOxgVKtftqFfYLSZA7sHMEav9YEN9vSXxQsPMaOJ76+pZfcu6SMf4P037Ivx99gOo7kmN13fVueyQw/qLH5oz4wwiuyusQkET/pPxGdCeXJQf+CgOWpW5KMaLovW9H1m2RX7qDaYsvVpCTXl7dfT9eRvxFd6Ffw2Nf+grz+gAAAAA",
     },
     usedFor: "Home page hero background",
-    title: "Peradeniya University Ground.jpg",
-    author: "MediaJet",
-    licence: "CC BY-SA 4.0",
-    licenceUrl: BY_SA_4,
-    sourceUrl:
-      "https://commons.wikimedia.org/wiki/File:Peradeniya_University_Ground.jpg",
-    changes: CHANGED,
+    // TODO: add the photographer, licence and source link once known.
+    title: null,
+    author: null,
+    licence: null,
+    licenceUrl: null,
+    sourceUrl: null,
+    changes: null,
   },
   why: {
     src: "/images/bg/why.webp",
