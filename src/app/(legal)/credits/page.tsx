@@ -31,19 +31,27 @@ export default function CreditsPage() {
         <ul>
           {PHOTO_CREDITS.map((p) => (
             <li key={p.src}>
-              <strong>{p.usedFor}</strong>: &ldquo;
-              <a href={p.sourceUrl} rel="noopener noreferrer">
-                {p.title}
-              </a>
-              &rdquo; by {p.author},{" "}
-              {p.licenceUrl ? (
-                <a href={p.licenceUrl} rel="noopener noreferrer license">
-                  {p.licence}
-                </a>
+              <strong>{p.usedFor}</strong>:{" "}
+              {p.author && p.sourceUrl ? (
+                <>
+                  &ldquo;
+                  <a href={p.sourceUrl} rel="noopener noreferrer">
+                    {p.title ?? "photo"}
+                  </a>
+                  &rdquo; by {p.author},{" "}
+                  {p.licenceUrl ? (
+                    <a href={p.licenceUrl} rel="noopener noreferrer license">
+                      {p.licence}
+                    </a>
+                  ) : (
+                    p.licence
+                  )}
+                  , via {sourceName(p.sourceUrl)}.
+                  {p.changes ? ` ${p.changes}` : ""}
+                </>
               ) : (
-                p.licence
+                <>photo supplied to {brand.name}; credit to be added.</>
               )}
-              , via {sourceName(p.sourceUrl)}.{p.changes ? ` ${p.changes}` : ""}
             </li>
           ))}
         </ul>

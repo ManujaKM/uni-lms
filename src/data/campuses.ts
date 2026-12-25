@@ -18,13 +18,12 @@ export type Campus = {
 };
 
 export const CAMPUSES: Campus[] = [
-  // No Commons photo of UCSC is large enough yet (the best one is 1280px wide).
-  { slug: "ucsc", name: "UCSC", filterValue: "UCSC", photo: null },
+  { slug: "ucsc", name: "UCSC", filterValue: "UCSC", photo: PHOTOS.ucsc },
   {
     slug: "moratuwa",
     name: "University of Moratuwa",
     filterValue: "University of Moratuwa",
-    photo: null,
+    photo: PHOTOS.moratuwa,
   },
   {
     slug: "kelaniya",
@@ -34,5 +33,5 @@ export const CAMPUSES: Campus[] = [
   },
   { slug: "sliit", name: "SLIIT", filterValue: "SLIIT", photo: PHOTOS.sliit },
   { slug: "nsbm", name: "NSBM", filterValue: "NSBM", photo: PHOTOS.nsbm },
-  { slug: "iit", name: "IIT", filterValue: "IIT", photo: null },
+  { slug: "iit", name: "IIT", filterValue: "IIT", photo: PHOTOS.iit },
 ];

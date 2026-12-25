@@ -20,12 +20,13 @@ export type Photo = {
   blurDataURL: string;
   /** What the photo is used for, on the credits page. */
   usedFor: string;
-  /** File title on the source. */
-  title: string;
-  author: string;
-  licence: string;
+  /** File title on the source (null for photos supplied by Modulo). */
+  title: string | null;
+  /** null = supplied by Modulo, credit not added yet (see TODO below). */
+  author: string | null;
+  licence: string | null;
   licenceUrl: string | null;
-  sourceUrl: string;
+  sourceUrl: string | null;
   /** What we changed (CC BY-SA asks us to say so). */
   changes: string | null;
   /** Optional portrait crop for phones (art direction, under 768px). */
@@ -140,6 +141,54 @@ export const PHOTOS = {
     sourceUrl:
       "https://commons.wikimedia.org/wiki/File:NSBM_Green_University_-_FOC.jpg",
     changes: CHANGED,
+  },
+  /*
+   * TODO: UCSC, Moratuwa and IIT photos were supplied by the site owner without
+   * a source. Add the photographer, licence and source link here (or swap in
+   * your own photos), so /credits shows a proper credit. Remove an entry (and
+   * set its campus photo to null) to go back to the drawing card.
+   */
+  ucsc: {
+    src: "/images/campuses/ucsc.webp",
+    width: 480,
+    height: 600,
+    blurDataURL:
+      "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAAAwBACdASoQABQAPu1iqU2ppaOiMAgBMB2JQBadMY2dlwlhmoSUq9Lp7wAA/eIhnHmXQ+jPjQ76l1OqnZMSmYFAXSUE/2UTOidK3sdsWfIsm8w8/cYox8td5fDqyylhrTnbmq1jE43rj6H5ecEZAUtg8mzPEyrVlq3K656YMo4ker2euFu1JSU8toFRAAAA",
+    usedFor: "UCSC campus card",
+    title: null,
+    author: null,
+    licence: null,
+    licenceUrl: null,
+    sourceUrl: null,
+    changes: null,
+  },
+  moratuwa: {
+    src: "/images/campuses/moratuwa.webp",
+    width: 310,
+    height: 388,
+    blurDataURL:
+      "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAAAQBACdASoQABQAPu1iqk2ppaQiMAgBMB2JaAC7ACFRJ9Da8Z18dEmCAAD+83UtGKgP3u3TxCJEFXB3T0FOCFMFtxN0zCOtHg2HwEe0CLkLsX/sZVEsI8/bNx68tuywhv7w5DMQz7rX4L2v9aamya5LvMTmBTbZM4nL4QE/woFzhZE89Z3FB/+/3oDMtYAA",
+    usedFor: "University of Moratuwa campus card",
+    title: null,
+    author: null,
+    licence: null,
+    licenceUrl: null,
+    sourceUrl: null,
+    changes: null,
+  },
+  iit: {
+    src: "/images/campuses/iit.webp",
+    width: 303,
+    height: 379,
+    blurDataURL:
+      "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAABQBACdASoQABQAPu1iqU2ppaQiMAgBMB2JagCdMoR3AClmyxVm481MsEwAAP5Rs4zaO1mjScJuw0TF6ppcPGUW9BXUANyHX9VOkHi2PpU8jp66PDNZ3XMD0I4A7uNEG8faS7Qve39QOP5u6wSBOaO1ngzx51MoupYjGN7bP23WqZfnbkAAAA==",
+    usedFor: "IIT campus card",
+    title: null,
+    author: null,
+    licence: null,
+    licenceUrl: null,
+    sourceUrl: null,
+    changes: null,
   },
 } satisfies Record<string, Photo>;
 
