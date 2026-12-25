@@ -303,3 +303,53 @@ body:has([data-header-overlay]) header[data-site-header]:not([data-scrolled]) {
   -webkit-mask-repeat: repeat;
   mask-repeat: repeat;
 }
+
+/* First-load brand splash (components/brand/splash-screen.tsx). Pure CSS so it
+   always goes away; pointer-events none so it never blocks a tap. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background-color: var(--color-ink);
+  pointer-events: none;
+  animation: splash-out 0.45s ease 1s forwards;
+}
+.splash[data-skip] {
+  display: none;
+}
+.splash-logo {
+  animation: splash-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.splash-bar {
+  transform-origin: left;
+  animation: splash-bar 0.95s ease-out both;
+}
+@keyframes splash-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(8px);
+  }
+}
+@keyframes splash-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo,
+  .splash-bar {
+    animation: none;
+  }
+  .splash {
+    animation-duration: 0.01s;
+    animation-delay: 0.6s;
+  }
+}
