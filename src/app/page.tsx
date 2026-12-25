@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   BookOpenCheck,
+  Check,
   Clapperboard,
   FileQuestion,
   FileText,
@@ -26,10 +27,12 @@ import { CampusStrip } from "@/components/home/campus-strip";
 import { CourseMarquee } from "@/components/home/course-marquee";
 import { ExamCountdown } from "@/components/home/exam-countdown";
 import { FaqList, type Faq } from "@/components/home/faq-list";
-import { FindModule } from "@/components/home/find-module";
 import { HeroBackground } from "@/components/home/hero-background";
-import { HeroPreview } from "@/components/home/hero-preview";
 import { LessonMock } from "@/components/home/lesson-mock";
+import {
+  ModuleSearch,
+  type SearchCourse,
+} from "@/components/home/module-search";
 import { PhotoBackground } from "@/components/home/photo-background";
 import { StudyPath } from "@/components/home/study-path";
 import { WaveDivider } from "@/components/home/wave-divider";
@@ -40,7 +43,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { brand, whatsappLink } from "@/config/brand";
 import { BACKGROUNDS } from "@/data/photoCredits";
-import { getCourseStats, getFeaturedCourses } from "@/lib/courses/queries";
+import { UNIVERSITIES } from "@/lib/auth/constants";
+import {
+  getCourseStats,
+  getFeaturedCourses,
+  getPublishedCourses,
+} from "@/lib/courses/queries";
+import { courseArt } from "@/lib/courses/subject";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -202,58 +211,158 @@ function Hero() {
     // Pulled up under the transparent sticky header (h-16).
     <section
       data-header-overlay
-      className="relative -mt-16 flex flex-col overflow-hidden bg-ink pt-16 lg:min-h-[90vh]"
+      className="relative -mt-16 flex min-h-[85svh] flex-col bg-ink pt-16 lg:min-h-[92vh]"
     >
       <HeroBackground photo={BACKGROUNDS.hero} />
-      <div className="relative mx-auto grid w-full max-w-page flex-1 items-center gap-12 px-4 pt-8 pb-12 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-12 lg:pb-16">
-        <div className="flex flex-col items-start gap-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm">
-            <GraduationCap aria-hidden className="size-4 text-gold" />
-            For 1st &amp; 2nd year university students
-          </span>
-          <h1 className="max-w-xl text-display text-white">
-            Pass your university modules with{" "}
-            <span className="relative isolate inline-block text-gold">
-              confidence.
-              <span
-                aria-hidden
-                className="absolute inset-x-[-0.04em] bottom-[-0.1em] h-[0.12em] -rotate-1 rounded-full bg-gold/80"
+      <HeroFloatingCards />
+      <div className="relative z-10 mx-auto flex w-full max-w-[880px] flex-1 flex-col items-center justify-center px-4 pt-10 pb-14 text-center sm:px-6 lg:pt-12 lg:pb-16">
+        <span className="glass-badge inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-white">
+          <GraduationCap aria-hidden className="size-4 text-gold" />
+          For 1st &amp; 2nd year university students
+        </span>
+        <h1 className="mt-6 font-heading text-[38px] leading-[1.1] font-bold tracking-tight text-balance text-white sm:text-5xl lg:text-[64px] lg:leading-[1.05]">
+          Pass your university modules with{" "}
+          <span className="relative inline-block text-gold">
+            confidence.
+            <svg
+              aria-hidden
+              viewBox="0 0 300 24"
+              preserveAspectRatio="none"
+              className="absolute inset-x-0 -bottom-[0.2em] h-[0.32em] w-full overflow-visible"
+            >
+              <path
+                d="M4 17 C 70 7, 150 5, 296 12"
+                pathLength={1}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={4}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className="hero-underline"
               />
-            </span>
-          </h1>
-          <p className="max-w-lg text-lead text-on-dark">
-            Video lessons, clear notes and live revision classes, made for the
-            way your modules are taught and examined.
-          </p>
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link
-              href="/courses"
-              className={buttonVariants({ variant: "gold", size: "lg" })}
-            >
-              Browse courses
-              <ArrowRight aria-hidden />
-            </Link>
-            <a
-              href={whatsappLink(FREE_SESSION_MESSAGE)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({
-                variant: "outline-white",
-                size: "lg",
-              })}
-            >
-              <MessageCircle aria-hidden />
-              Join a free session
-            </a>
-          </div>
-          <div className="w-full max-w-xl [&>*]:shadow-[0_18px_48px_-16px_rgb(0_0_0/0.45)]">
-            <FindModule />
-          </div>
+            </svg>
+          </span>
+        </h1>
+        <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-[#D5DCEE]">
+          Video lessons, clear notes and live revision classes, made for the way
+          your modules are taught and examined.
+        </p>
+        <div className="mt-8 w-full max-w-[760px]">
+          <Suspense fallback={<HeroSearchFallback />}>
+            <HeroSearch />
+          </Suspense>
         </div>
-        <HeroPreview />
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+          <Link
+            href="/courses"
+            className="group inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-semibold text-gold underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-gold/50 focus-visible:outline-none"
+          >
+            Browse all courses
+            <ArrowRight
+              aria-hidden
+              className="size-4 transition-transform group-hover:translate-x-0.5"
+            />
+          </Link>
+          <a
+            href={whatsappLink(FREE_SESSION_MESSAGE)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: "outline-white" })}
+          >
+            <MessageCircle aria-hidden />
+            Join a free session
+          </a>
+        </div>
       </div>
       <WaveDivider className="relative text-surface" />
     </section>
+  );
+}
+
+const SEARCH_UNIVERSITIES = UNIVERSITIES.filter((u) => u !== "Other");
+
+/** Search pill + "Popular" chips; course data is cached ("use cache"). */
+async function HeroSearch() {
+  const [courses, featured] = await Promise.all([
+    getPublishedCourses(),
+    getFeaturedCourses(),
+  ]);
+  const searchable: SearchCourse[] = courses.map((c) => ({
+    slug: c.slug,
+    code: c.code,
+    title: c.title,
+    university: c.university,
+    ...courseArt(c),
+  }));
+  const popular = featured.slice(0, 4);
+  return (
+    <>
+      <ModuleSearch courses={searchable} universities={SEARCH_UNIVERSITIES} />
+      {popular.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <span className="mr-1 text-sm font-medium text-[#D5DCEE]">
+            Popular:
+          </span>
+          {popular.map((c) => (
+            <Link
+              key={c.id}
+              href={`/courses/${c.slug}`}
+              className="glass-badge inline-flex min-h-11 max-w-[16rem] items-center rounded-full px-4 text-[13px] font-medium text-white transition-colors hover:bg-white/20 focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none"
+            >
+              <span className="truncate">
+                {c.code ? `${c.code} ` : ""}
+                {c.title}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function HeroSearchFallback() {
+  return (
+    <>
+      <ModuleSearch courses={[]} universities={SEARCH_UNIVERSITIES} />
+      <div className="mt-5 h-11" />
+    </>
+  );
+}
+
+/** Small glass notes around the centred text (xl and up only). */
+function HeroFloatingCards() {
+  const card =
+    "hero-glass absolute flex items-center gap-2.5 rounded-card px-4 py-3 text-sm font-semibold text-white motion-safe:animate-hover-y";
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-0 mx-auto hidden max-w-[1440px] xl:block"
+    >
+      <div className={cn(card, "top-[17%] left-[4%]")}>
+        <span className="flex size-6 items-center justify-center rounded-full bg-[#22C55E] text-white">
+          <Check className="size-3.5" strokeWidth={3} />
+        </span>
+        Free preview lessons
+      </div>
+      <div
+        className={cn(card, "top-[46%] right-[3%]")}
+        style={{ animationDelay: "-2s" }}
+      >
+        <span className="relative flex size-2.5">
+          <span className="absolute inset-0 rounded-full bg-[#F87171] motion-safe:animate-ping" />
+          <span className="relative size-2.5 rounded-full bg-[#EF4444]" />
+        </span>
+        Live class · Sat 8 pm
+      </div>
+      <div
+        className={cn(card, "top-[60%] left-[4%]")}
+        style={{ animationDelay: "-4s" }}
+      >
+        <Languages className="size-4 text-gold" />
+        Sinhala + English
+      </div>
+    </div>
   );
 }
 

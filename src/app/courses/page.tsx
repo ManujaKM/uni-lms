@@ -13,12 +13,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { brand, whatsappLink } from "@/config/brand";
 import { UNIVERSITIES } from "@/lib/auth/constants";
+import { courseMatches } from "@/lib/courses/search";
 import {
   getCourseStats,
   getPublishedCourses,
   type CourseFilters as Filters,
 } from "@/lib/courses/queries";
-import type { Course } from "@/types";
 
 export const metadata: Metadata = {
   title: "Courses",
@@ -34,7 +34,7 @@ function parseFilters(
   const one = (v: string | string[] | undefined) =>
     Array.isArray(v) ? v[0] : v;
   const university = one(params.university);
-  // ?term=1-2 (year-semester) comes from the home page "Find your module" box.
+  // ?term=1-2 (year-semester): accepted for old links.
   const term = one(params.term)?.match(/^([1-4])-([12])$/);
   const year = Number(term ? term[1] : one(params.year));
   const semester = Number(term ? term[2] : one(params.semester));
@@ -49,26 +49,10 @@ function parseFilters(
   };
 }
 
-/**
- * Search within the (cached) results: title, module code ("SCS1302", also
- * typed as "scs 1302"), short code, description.
- */
-function matches(course: Course, q: string) {
-  const words = q
-    .toLowerCase()
-    // "SCS 1302" -> "scs1302", so a code typed with a space still matches.
-    .replace(/\b([a-z]{2,5})\s+(\d{3,5})\b/g, "$1$2")
-    .split(/\s+/)
-    .filter(Boolean);
-  const text =
-    `${course.title} ${course.code ?? ""} ${course.short_code ?? ""} ${course.description ?? ""}`.toLowerCase();
-  return words.every((w) => text.includes(w));
-}
-
 async function CourseResults({ searchParams }: PageProps<"/courses">) {
   const { q, ...filters } = parseFilters(await searchParams);
   const all = await getPublishedCourses(filters);
-  const courses = q ? all.filter((c) => matches(c, q)) : all;
+  const courses = q ? all.filter((c) => courseMatches(c, q)) : all;
   const stats = await getCourseStats(courses.map((c) => c.id));
   const key = `${filters.university ?? ""}|${filters.year ?? ""}|${filters.semester ?? ""}|${q ?? ""}`;
 

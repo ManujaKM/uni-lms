@@ -10,24 +10,27 @@ const MOBILE_MEDIA = "(max-width: 767px)";
 /**
  * Hero photo with art direction: a portrait crop on phones, the wide photo
  * from 768px. Slight colour boost, slow Ken Burns zoom (off under reduced
- * motion), and overlays tuned so the photo shows on the right while the text
- * on the left stays readable. Without a photo: navy gradient + line drawing.
+ * motion). Overlays keep the centred text readable: an even 80% wash on phones
+ * and tablets; on desktop a radial gradient, darkest behind the text (75%) and
+ * lighter at the edges (45%), where the photo shows. Without a photo: navy
+ * gradient + line drawing.
  */
 export function HeroBackground({ photo }: { photo: Photo | null }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0">
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
       <div className="absolute inset-0 bg-linear-to-br from-ink via-primary-hover to-primary">
         <BuildingArt className="absolute right-0 bottom-0 h-full w-auto max-w-none text-white/[0.07]" />
       </div>
       {photo && <HeroPicture photo={photo} />}
-      {/* Phones and tablets (text spans the width): an even 80% wash. */}
       <div className="absolute inset-0 bg-ink/80 lg:hidden" />
-      {/* Desktop: dark behind the headline, fading so the photo shows behind the preview card. */}
-      <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgb(11_21_51/0.88)_0%,rgb(11_21_51/0.88)_45%,rgb(11_21_51/0.4)_60%,rgb(11_21_51/0.2)_72%,rgb(11_21_51/0.15)_100%)] lg:block" />
+      <div className="absolute inset-0 hidden bg-[radial-gradient(ellipse_60%_65%_at_50%_50%,rgb(11_21_51/0.75)_0%,rgb(11_21_51/0.75)_45%,rgb(11_21_51/0.45)_100%)] lg:block" />
       {/* Behind the transparent header, so its white links stay readable over bright sky. */}
       <div className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-ink/80 to-transparent" />
-      {/* Soft fade at the bottom so the wave divider blends in. */}
-      <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-ink/60 to-transparent" />
+      {/* Bottom fade so the wave divider blends in. */}
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-ink/70 to-transparent" />
     </div>
   );
 }

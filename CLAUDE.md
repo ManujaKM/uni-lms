@@ -313,9 +313,11 @@ other users' payments, enrollments, progress, sessions or profiles.
   Badge, Card, Skeleton, StatusPill, SectionHeading, EmptyState, NativeSelect),
   `components/brand/logo.tsx` (full / mark / white), `components/courses/course-card.tsx`.
 - Course artwork: `src/lib/courses/subject.ts` maps slug/title to a symbol + tint (no subject column).
-- Home page (`app/page.tsx`, top to bottom): photo hero (`data-header-overlay`: the sticky header is
+- Home page (`app/page.tsx`, top to bottom): centred photo hero (`data-header-overlay`: the sticky header is
   transparent with white text until scrolled 40px, via the CSS-only `on-hero:` variant in globals.css;
-  Ken Burns zoom; navy overlay), trust strip, campus strip (`components/home/campus-strip.tsx`, data in
+  Ken Burns zoom; radial navy overlay; module search `components/home/module-search.tsx`: combobox over
+  published courses, submits to `/courses?q=&university=`, matcher shared with /courses in
+  `lib/courses/search.ts`; "Popular" chips = first 4 featured courses; glass floating cards xl+ only), trust strip, campus strip (`components/home/campus-strip.tsx`, data in
   `src/data/campuses.ts`), course marquee, study path (`study-path.tsx`, published courses per term),
   featured, how it works, inside a lesson (`lesson-mock.tsx`), Why Modulo (photo + `glass` cards),
   exam countdown (`EXAM_DATE` in brand.ts; null hides it), tutor, FAQ, CTA band. Content width
