@@ -38,26 +38,24 @@ const BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0/";
 
 export const PHOTOS = {
   /*
-   * Hero: graduates in blue gowns and caps at golden hour (seen from behind),
-   * supplied by the site owner (613x350 original,
+   * Hero: graduates throwing caps, supplied by the site owner (600x400 original,
    * upscaled; source and licence still to be confirmed).
    * Previous hero, to swap back: "Peradeniya University Ground.jpg" by MediaJet,
    * CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Peradeniya_University_Ground.jpg
-   * Before that: graduates throwing caps (owner-supplied, 600x400).
-   * (Re-crop with a new file name; the old files were removed.)
+   * (re-crop with a new file name; the old files were removed).
    */
   hero: {
-    src: "/images/bg/hero-graduation.webp",
-    width: 1840,
-    height: 1050,
+    src: "/images/bg/hero-graduates.webp",
+    width: 1800,
+    height: 1200,
     blurDataURL:
-      "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAQCdASoQAAkAA4BaJbACdAD2PRIpzzAA/kw+99Xc3ljvh6oTq8nF/q7vJW59Hv0mrtqSFwJbBTrvTFpEpccwhZ8mEkb0hj53q0kSDshsZWnZCV/EBE7wwIAAAA==",
+      "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoQAAsAA4BaJbACdAEevSTp5nwAAP48bF561YcuyKMJ+aPwSo7O3XCuJ0Ld+GgeW/EgWjJ/MgDqYs5dYxlyiUx6MGeUv6U17Lcmwgbb1/Zx+G43zO3AAA==",
     mobile: {
-      src: "/images/bg/hero-graduation-mobile.webp",
+      src: "/images/bg/hero-graduates-mobile.webp",
       width: 675,
-      height: 1001,
+      height: 1000,
       blurDataURL:
-        "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAACQBACdASoQABgAPu1iqU2ppaOiMAgBMB2JbACdH8AgvBL/RHSlk4ggNUgTEgAA/sj8aqBbiewElOTYIlM6e7X22s7Puq4gwyQpsvVItc1mlb2hcutZ0g0qgCbL/JL2Sl/vsc2MPyedSRrJmK9XGHK3tnOiLeguWg8nF4Sbg1NkyV3k5i8W9+7CyT9lutJiFBANcuynOrzSBPI0zJBtbj84RqOYLNL4CTBkf5JLAAA=",
+        "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAACwBACdASoQABgAPu1kqk4ppaQiMAgBMB2JbACdMoMYOT/FAACVA0y+mvHi5IcAAP6Crbbir/KGOxgVKtftqFfYLSZA7sHMEav9YEN9vSXxQsPMaOJ76+pZfcu6SMf4P037Ivx99gOo7kmN13fVueyQw/qLH5oz4wwiuyusQkET/pPxGdCeXJQf+CgOWpW5KMaLovW9H1m2RX7qDaYsvVpCTXl7dfT9eRvxFd6Ffw2Nf+grz+gAAAAA",
     },
     usedFor: "Home page hero background",
     // TODO: add the photographer, licence and source link once known.

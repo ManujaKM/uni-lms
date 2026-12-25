@@ -324,7 +324,7 @@ other users' payments, enrollments, progress, sessions or profiles.
 - **Photos**: `src/data/photoCredits.ts` holds every photo (path, size, blur placeholder, author, licence,
   source) and drives `/credits` (old `/photo-credits` redirects). Wikimedia Commons only (CC0/PD/CC BY/
   CC BY-SA), never logos, Google Images, university sites or social media. Exceptions supplied by the site owner
-  (hero graduation photo, UCSC/Moratuwa/IIT cards) have null credit fields until their source is known. Files: `public/images/bg/`
+  (hero graduates photo, UCSC/Moratuwa/IIT cards) have null credit fields until their source is known. Files: `public/images/bg/`
   (hero 2400w, others 1600w) and `public/images/campuses/<slug>.webp` (960×1200). A slot or campus with no
   photo shows a navy gradient + line drawing (`PhotoBackground`, `BuildingArt`). The hero uses
   `HeroBackground` (`<picture>` art direction via `getImageProps`: `mobile` portrait crop under 768px,
