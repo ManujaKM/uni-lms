@@ -27,6 +27,7 @@ import { CourseMarquee } from "@/components/home/course-marquee";
 import { ExamCountdown } from "@/components/home/exam-countdown";
 import { FaqList, type Faq } from "@/components/home/faq-list";
 import { FindModule } from "@/components/home/find-module";
+import { HeroBackground } from "@/components/home/hero-background";
 import { HeroPreview } from "@/components/home/hero-preview";
 import { LessonMock } from "@/components/home/lesson-mock";
 import { PhotoBackground } from "@/components/home/photo-background";
@@ -203,18 +204,7 @@ function Hero() {
       data-header-overlay
       className="relative -mt-16 flex flex-col overflow-hidden bg-ink pt-16 lg:min-h-[90vh]"
     >
-      <PhotoBackground
-        photo={BACKGROUNDS.hero}
-        preload
-        // Under a 90% overlay on phones, so a half-width file looks the same there.
-        sizes="(min-width: 1024px) 100vw, 50vw"
-        imageClassName="motion-safe:animate-ken-burns"
-      />
-      {/* Solid on phones (text spans the width); left-to-right gradient on desktop. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-ink/90 lg:bg-transparent lg:bg-linear-to-r lg:from-ink/92 lg:from-35% lg:to-primary/65"
-      />
+      <HeroBackground photo={BACKGROUNDS.hero} />
       <div className="relative mx-auto grid w-full max-w-page flex-1 items-center gap-12 px-4 pt-8 pb-12 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-12 lg:pb-16">
         <div className="flex flex-col items-start gap-6">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm">
@@ -227,7 +217,7 @@ function Hero() {
               confidence.
               <span
                 aria-hidden
-                className="absolute inset-x-[-0.12em] bottom-[0.04em] -z-10 h-[0.42em] -rotate-1 rounded-[0.3em] bg-gold/25"
+                className="absolute inset-x-[-0.04em] bottom-[-0.1em] h-[0.12em] -rotate-1 rounded-full bg-gold/80"
               />
             </span>
           </h1>

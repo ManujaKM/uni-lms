@@ -28,26 +28,43 @@ export type Photo = {
   sourceUrl: string;
   /** What we changed (CC BY-SA asks us to say so). */
   changes: string | null;
+  /** Optional portrait crop for phones (art direction, under 768px). */
+  mobile?: { src: string; width: number; height: number; blurDataURL: string };
 };
 
 const CHANGED = "Cropped and resized.";
-const BY_SA_3 = "https://creativecommons.org/licenses/by-sa/3.0/";
 const BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0/";
 
 export const PHOTOS = {
+  /*
+   * Hero runner-ups (Wikimedia Commons, CC BY-SA), to swap in if you prefer:
+   * - "Univesity of peradeniya.jpg" by Expand your world, CC BY-SA 4.0 (3968x2976):
+   *   yellow tree in bloom in front of a faculty building, blue sky.
+   *   https://commons.wikimedia.org/wiki/File:Univesity_of_peradeniya.jpg
+   * - "University of Peradeniya.JPG" by Hasindu, CC BY-SA 3.0 (4000x3000): the
+   *   arcaded Arts building and lawn (the previous hero; pale sky).
+   *   https://commons.wikimedia.org/wiki/File:University_of_Peradeniya.JPG
+   */
   hero: {
-    src: "/images/bg/hero.webp",
+    src: "/images/bg/hero-peradeniya.webp",
     width: 2400,
-    height: 1400,
+    height: 1440,
     blurDataURL:
-      "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoQAAkAA4BaJQBdgCB5LwPEvqQAAP73/Ae5Kf+YqyjtiRi3pcE111AzjHXNyc8XWeZeo2bB9HM2Ki93ssmSeBCXfZzu7uAA",
+      "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAoAA4BaJQAAU1rzH9dy0AD9nLYwga0KPsemzYDp2KsQWm2oJIzapv80jYYgg4m+mZMiX8xf1AWQkLqQAA==",
+    mobile: {
+      src: "/images/bg/hero-peradeniya-mobile.webp",
+      width: 1080,
+      height: 1600,
+      blurDataURL:
+        "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASoQABgAPu1iqU2ppaOiMAgBMB2JZADCgB8vSEwvR+x2tSpAAP7hp44AacFhIkaHvr7CnLbYxPUUIwlWmhEm/qUgRrGC/HxEgHfbkTXV+o+5C7hrSMeNDA2w0R7WLXdTjkxlslR6GgAAAA==",
+    },
     usedFor: "Home page hero background",
-    title: "University of Peradeniya.JPG",
-    author: "Hasindu",
-    licence: "CC BY-SA 3.0",
-    licenceUrl: BY_SA_3,
+    title: "Peradeniya University Ground.jpg",
+    author: "MediaJet",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: BY_SA_4,
     sourceUrl:
-      "https://commons.wikimedia.org/wiki/File:University_of_Peradeniya.JPG",
+      "https://commons.wikimedia.org/wiki/File:Peradeniya_University_Ground.jpg",
     changes: CHANGED,
   },
   why: {

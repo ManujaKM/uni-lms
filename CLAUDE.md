@@ -325,7 +325,10 @@ other users' payments, enrollments, progress, sessions or profiles.
   source) and drives `/credits` (old `/photo-credits` redirects). Wikimedia Commons only (CC0/PD/CC BY/
   CC BY-SA), never logos, Google Images, university sites or social media. Files: `public/images/bg/`
   (hero 2400w, others 1600w) and `public/images/campuses/<slug>.webp` (960×1200). A slot or campus with no
-  photo shows a navy gradient + line drawing (`PhotoBackground`, `BuildingArt`). Only the hero uses
+  photo shows a navy gradient + line drawing (`PhotoBackground`, `BuildingArt`). The hero uses
+  `HeroBackground` (`<picture>` art direction via `getImageProps`: `mobile` portrait crop under 768px,
+  overlays tuned for ≥ 4.5:1 text contrast; runner-up photos are listed in a comment). When replacing a
+  photo, give the file a **new name**: the image optimiser (and Vercel) cache by URL. Only the hero uses
   `preload` (Next 16 replaced `priority`); everything else lazy-loads.
   Animations use `motion-safe:` and stop under reduced motion.
 - Icons and the Open Graph image are generated from the mark (`app/icon.tsx`,
