@@ -14,7 +14,7 @@ export function NativeSelect({
       <select
         data-slot="select"
         className={cn(
-          "h-11 w-full appearance-none rounded-lg border border-input bg-surface pr-10 pl-3.5 text-base text-ink transition-colors outline-none focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 disabled:opacity-50 aria-invalid:border-destructive md:text-[15px]",
+          "h-11 w-full appearance-none rounded-lg border border-input bg-surface pr-12 pl-4 text-base text-foreground transition-colors outline-none focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 disabled:opacity-50 aria-invalid:border-destructive md:text-base",
           className,
         )}
         {...props}

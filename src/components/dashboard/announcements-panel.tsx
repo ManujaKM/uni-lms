@@ -23,11 +23,11 @@ export function AnnouncementsPanel({
   return (
     <aside
       aria-labelledby={`${id}-heading`}
-      className="grid content-start gap-3 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pb-1"
+      className="grid content-start gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pb-1"
     >
       <h2
         id={`${id}-heading`}
-        className="hidden font-heading text-lg font-semibold text-ink lg:block"
+        className="hidden font-heading text-lg font-semibold text-foreground lg:block"
       >
         Announcements
       </h2>
@@ -36,15 +36,15 @@ export function AnnouncementsPanel({
         aria-expanded={open}
         aria-controls={`${id}-panel`}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-card border bg-surface px-4 py-2.5 text-left shadow-card lg:hidden"
+        className="flex min-h-12 w-full items-center justify-between gap-4 rounded-card border bg-surface px-4 py-2 text-left shadow-card lg:hidden"
       >
-        <span className="flex items-center gap-2 font-heading font-semibold text-ink">
+        <span className="flex items-center gap-2 font-heading font-semibold text-foreground">
           Announcements
           <span className="text-sm font-normal text-muted-foreground">
             ({count})
           </span>
           {newCount > 0 && (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-white">
+            <span className="rounded-full bg-primary px-2 py-1 text-sm font-semibold text-primary-foreground">
               {newCount} new
             </span>
           )}

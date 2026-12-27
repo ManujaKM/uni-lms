@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, PlayCircle, Radio } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { CourseCover } from "@/components/courses/course-cover";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,7 +13,7 @@ import {
   semesterLabel,
   yearLabel,
 } from "@/lib/courses/format";
-import { courseArt, courseKind } from "@/lib/courses/subject";
+import { courseKind } from "@/lib/courses/subject";
 import { cn } from "@/lib/utils";
 import type { Course, CourseStats } from "@/types";
 
@@ -26,7 +27,7 @@ export function CourseArt({
 }: {
   course: Pick<
     Course,
-    "title" | "short_code" | "symbol" | "tint" | "thumbnail_url"
+    "title" | "short_code" | "code" | "symbol" | "tint" | "thumbnail_url"
   >;
   priority?: boolean;
   className?: string;
@@ -50,22 +51,8 @@ export function CourseArt({
       </div>
     );
   }
-  const art = courseArt(course);
   return (
-    <div
-      aria-hidden
-      className={cn(
-        "relative flex aspect-[16/8] items-center justify-center overflow-hidden",
-        className,
-      )}
-      style={{ backgroundColor: art.tint }}
-    >
-      {/* faint dot grid */}
-      <div className="absolute inset-0 [background-image:radial-gradient(rgb(11_21_51/0.07)_1px,transparent_1px)] [background-size:16px_16px]" />
-      <span className="relative font-heading text-5xl font-bold tracking-tight text-primary">
-        {art.symbol}
-      </span>
-    </div>
+    <CourseCover course={course} className={cn("aspect-[16/8]", className)} />
   );
 }
 
@@ -84,9 +71,9 @@ export function CourseCard({
   const href = `/courses/${course.slug}`;
   const codeLine = courseCodeLine(course);
   return (
-    <article className="group relative flex w-full card-lift flex-col overflow-hidden rounded-card border bg-card shadow-card">
+    <article className="group focus-card relative flex w-full card-lift flex-col overflow-hidden rounded-card border bg-card shadow-card motion-safe:active:scale-[0.99]">
       <CourseArt course={course} priority={priority} />
-      <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+      <div className="absolute top-3 left-3 flex flex-wrap gap-2">
         <Badge
           variant={courseKind(course) === "Crash course" ? "gold" : "outline"}
           className="border-transparent shadow-card"
@@ -101,16 +88,16 @@ export function CourseCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-5">
+      <div className="flex flex-1 flex-col gap-2 p-6">
         {codeLine && (
           <p
-            className="text-[13px] font-semibold tracking-wide text-primary"
+            className="text-sm font-semibold tracking-wide text-primary"
             data-testid="course-code"
           >
             {codeLine}
           </p>
         )}
-        <p className="text-[13px] font-medium text-muted-foreground">
+        <p className="text-sm font-medium text-muted-foreground">
           {course.university} · {yearLabel(course.year)} ·{" "}
           {semesterLabel(course.semester)}
         </p>
@@ -118,32 +105,34 @@ export function CourseCard({
           {/* The title link covers the whole card. */}
           <Link
             href={href}
-            className="outline-none after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:after:ring-3 focus-visible:after:ring-primary/40"
+            data-card-link
+            data-focus="none"
+            className="after:absolute after:inset-0 after:rounded-card after:content-['']"
           >
             {course.title}
           </Link>
         </Heading>
         {course.description && (
-          <p className="line-clamp-1 text-[15px] text-muted-foreground">
+          <p className="line-clamp-1 text-base text-muted-foreground">
             {course.description.split("\n")[0]}
           </p>
         )}
         {stats && (
-          <p className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[13px] font-medium text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
+          <p className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-2">
               <BookOpen aria-hidden className="size-4" />
               {stats.lessons} {stats.lessons === 1 ? "lesson" : "lessons"}
             </span>
             {stats.live > 0 && (
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-2">
                 <Radio aria-hidden className="size-4" />
                 {stats.live} live {stats.live === 1 ? "class" : "classes"}
               </span>
             )}
           </p>
         )}
-        <div className="mt-auto flex items-center justify-between gap-3 border-t pt-4">
-          <p className="font-heading text-xl font-bold text-ink">
+        <div className="mt-auto flex items-center justify-between gap-4 border-t pt-4">
+          <p className="font-heading text-h3 font-bold text-foreground">
             {formatLkr(course.price_lkr)}
           </p>
           <Link
@@ -173,7 +162,7 @@ export function CourseGrid({
   headingLevel?: "h2" | "h3";
 }) {
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {courses.map((course, i) => (
         <li key={course.id} className="flex">
           <CourseCard
@@ -190,15 +179,15 @@ export function CourseGrid({
 
 export function CourseGridSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div aria-hidden className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div aria-hidden className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="overflow-hidden rounded-card border bg-surface">
           <Skeleton className="aspect-[16/8] rounded-none" />
-          <div className="flex flex-col gap-3 p-5">
+          <div className="flex flex-col gap-4 p-6">
             <Skeleton className="h-4 w-2/5" />
             <Skeleton className="h-5 w-4/5" />
             <Skeleton className="h-4 w-full" />
-            <Skeleton className="mt-3 h-10 w-full" />
+            <Skeleton className="mt-4 h-10 w-full" />
           </div>
         </div>
       ))}

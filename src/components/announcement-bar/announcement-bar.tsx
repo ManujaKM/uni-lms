@@ -34,10 +34,10 @@ export async function AnnouncementBar() {
         id={BAR_ID}
         data-key={key}
         data-ends={bar.ends_at ?? undefined}
-        className="relative z-50 bg-primary text-gold data-hidden:hidden"
+        className="relative z-50 bg-navy text-gold data-hidden:hidden"
         suppressHydrationWarning
       >
-        <div className="mx-auto flex min-h-11 max-w-page items-center justify-center gap-x-3 py-1.5 pr-12 pl-4 text-center text-[13px] leading-snug font-medium sm:px-12 sm:text-sm">
+        <div className="mx-auto flex min-h-11 max-w-page items-center justify-center gap-x-4 py-2 pr-12 pl-4 text-center text-sm leading-snug font-medium sm:px-12 sm:text-sm">
           <p className="flex flex-wrap items-center justify-center gap-x-2">
             <span>{bar.text}</span>
             {bar.link_href && bar.link_label && (

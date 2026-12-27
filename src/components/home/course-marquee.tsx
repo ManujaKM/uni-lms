@@ -12,7 +12,7 @@ const SECONDS_PER_ITEM = 3.5;
  * with its pause button (WCAG 2.2.2, no JavaScript needed); static and
  * scrollable for reduced motion. Reads the cached catalogue.
  */
-export async function CourseMarquee() {
+export async function CourseMarquee({ band }: { band?: "a" | "b" }) {
   const courses = await getPublishedCourses({});
   if (courses.length === 0) return null;
   const labels = courses.map((c) => ({
@@ -27,7 +27,8 @@ export async function CourseMarquee() {
   return (
     <section
       aria-label="Courses on Modulo"
-      className="group/marquee relative border-y bg-surface"
+      data-band={band}
+      className="group/marquee relative"
     >
       <input
         type="checkbox"
@@ -46,7 +47,7 @@ export async function CourseMarquee() {
       </div>
       <label
         htmlFor="marquee-pause"
-        className="absolute top-1/2 right-2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border bg-surface text-muted-foreground shadow-card peer-focus-visible:ring-3 peer-focus-visible:ring-primary/40 hover:text-ink motion-reduce:hidden sm:right-4 sm:size-9"
+        className="absolute top-1/2 right-2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border bg-surface text-muted-foreground shadow-card peer-focus-visible:ring-3 peer-focus-visible:ring-primary/40 hover:text-foreground motion-reduce:hidden sm:right-4 sm:size-9"
       >
         <PauseIcon
           aria-hidden
@@ -85,13 +86,13 @@ function MarqueeRow({
           // The same course repeats to fill the row.
           key={`${c.id}-${i}`}
           aria-hidden={(!hidden && i >= unique) || undefined}
-          className="flex items-center gap-3 pr-3 whitespace-nowrap"
+          className="flex items-center gap-4 pr-4 whitespace-nowrap"
         >
           <span className="font-heading text-sm font-bold text-primary">
             {c.code}
           </span>
-          <span className="text-sm font-medium text-ink">{c.title}</span>
-          <span aria-hidden className="ml-3 size-1.5 rounded-full bg-gold" />
+          <span className="text-sm font-medium text-foreground">{c.title}</span>
+          <span aria-hidden className="ml-4 size-1.5 rounded-full bg-gold" />
         </li>
       ))}
     </ul>

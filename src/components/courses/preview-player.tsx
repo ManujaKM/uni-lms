@@ -23,7 +23,7 @@ export function PreviewPlayer({ src, title }: { src: string; title: string }) {
         <button
           type="button"
           onClick={() => setPlaying(true)}
-          className="group absolute inset-0 flex flex-col items-center justify-center gap-3 text-white outline-none focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:ring-inset"
+          className="group absolute inset-0 flex flex-col items-center justify-center gap-4 text-white outline-none focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:ring-inset"
           aria-label={`Play free preview: ${title}`}
         >
           <span
@@ -31,10 +31,7 @@ export function PreviewPlayer({ src, title }: { src: string; title: string }) {
             className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(30_58_138/0.7),transparent_60%),radial-gradient(circle_at_85%_90%,rgb(245_181_36/0.14),transparent_50%)]"
           />
           <span className="relative flex size-16 items-center justify-center rounded-full bg-white shadow-lift transition-transform duration-150 group-hover:scale-105">
-            <Play
-              aria-hidden
-              className="ml-1 size-7 fill-primary text-primary"
-            />
+            <Play aria-hidden className="ml-1 size-7 fill-navy text-navy" />
           </span>
           <span className="relative px-6 text-center text-sm font-semibold text-white/90">
             {title}

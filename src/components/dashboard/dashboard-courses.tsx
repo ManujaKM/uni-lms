@@ -208,7 +208,7 @@ export function DashboardCourses({
     <div className="grid gap-6">
       {/* Filter bar: its own row across the full content width. */}
       <div
-        className="flex flex-wrap items-center justify-between gap-3"
+        className="flex flex-wrap items-center justify-between gap-4"
         role="search"
         aria-label="Filter courses"
       >
@@ -257,7 +257,7 @@ export function DashboardCourses({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search code or name"
               maxLength={60}
-              className="pl-10"
+              className="pl-12"
             />
           </div>
           <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
@@ -302,7 +302,7 @@ export function DashboardCourses({
             {visible.length} {visible.length === 1 ? "course" : "courses"} shown
           </p>
           {allGroups.length === 0 ? (
-            <div className="grid justify-items-center gap-3 rounded-card border border-dashed bg-surface p-6 text-center">
+            <div className="grid justify-items-center gap-4 rounded-card border border-dashed bg-surface p-6 text-center">
               <p className="text-sm text-muted-foreground">
                 No courses match these filters.
               </p>
@@ -320,12 +320,12 @@ export function DashboardCourses({
                 <section
                   key={u.university}
                   aria-labelledby={`${ids}-${u.university}`}
-                  className="grid gap-3"
+                  className="grid gap-4"
                 >
                   <h3
                     id={`${ids}-${u.university}`}
                     className={cn(
-                      "text-xs font-semibold tracking-wide text-muted-foreground uppercase",
+                      "text-sm font-semibold tracking-wide text-muted-foreground uppercase",
                       // One university: the dropdown already names it.
                       !showUniversityLabels && "sr-only",
                     )}
@@ -385,10 +385,10 @@ function TermPill({
       aria-pressed={selected}
       title={label}
       className={cn(
-        "inline-flex h-11 items-center rounded-full border px-4 text-sm font-semibold transition-colors duration-150 sm:h-9 sm:px-3.5",
+        "inline-flex h-11 items-center rounded-full border px-4 text-sm font-semibold transition-colors duration-150 sm:h-9 sm:px-4",
         selected
-          ? "border-primary bg-primary text-white"
-          : "bg-surface text-ink hover:border-primary/40 hover:bg-primary-soft hover:text-primary-hover",
+          ? "border-primary bg-primary text-primary-foreground"
+          : "bg-surface text-foreground hover:border-primary/40 hover:bg-primary-soft hover:text-primary-hover",
       )}
     >
       {children}
@@ -421,7 +421,7 @@ function TermSection({
       className="rounded-card border bg-surface shadow-card"
       data-testid="term-group"
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-1.5 pr-3 pl-1.5 sm:pr-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 pr-4 pl-2 sm:pr-4">
         <h4 className="min-w-[14rem] flex-1">
           <button
             type="button"
@@ -429,7 +429,7 @@ function TermSection({
             aria-expanded={open}
             aria-controls={`${idBase}-panel`}
             onClick={onToggle}
-            className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left hover:bg-primary-soft/60 focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
+            className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-2 text-left hover:bg-primary-soft/60 focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
           >
             <ChevronDownIcon
               aria-hidden
@@ -438,8 +438,8 @@ function TermSection({
                 !open && "-rotate-90",
               )}
             />
-            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <span className="font-heading font-semibold text-ink">
+            <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span className="font-heading font-semibold text-foreground">
                 {group.label}
               </span>
               <span
@@ -466,7 +466,7 @@ function TermSection({
         className="border-t"
       >
         {note && (
-          <p className="px-4 pt-3 text-xs text-muted-foreground">{note}</p>
+          <p className="px-4 pt-4 text-sm text-muted-foreground">{note}</p>
         )}
         {mode === "admin" ? (
           <AdminCourseRows core={group.core} other={group.other} />
@@ -474,8 +474,8 @@ function TermSection({
           <div className="grid gap-4 p-4">
             <StudentCourseCards items={group.core} />
             {group.other.length > 0 && (
-              <div className="grid gap-3">
-                <h5 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <div className="grid gap-4">
+                <h5 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   Other subjects
                 </h5>
                 <StudentCourseCards items={group.other} />

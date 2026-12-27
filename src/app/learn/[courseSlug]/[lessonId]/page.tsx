@@ -90,17 +90,17 @@ async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
       {/* Course header with overall progress. */}
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-card border bg-surface px-4 py-3 shadow-card sm:px-5">
-        <div className="grid min-w-0 gap-0.5">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-card border bg-surface px-4 py-4 shadow-card sm:px-6">
+        <div className="grid min-w-0 gap-1">
           <Link
             href={coursePage}
-            className="inline-flex min-h-8 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-ink"
+            className="inline-flex min-h-8 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             <ArrowLeftIcon aria-hidden className="size-4 shrink-0" />
             <span className="truncate">{course.title}</span>
           </Link>
           {ctx.accessUntil && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Access until {formatDate(ctx.accessUntil)}
             </p>
           )}
@@ -113,7 +113,7 @@ async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <article className="grid min-w-0 content-start gap-5">
+        <article className="grid min-w-0 content-start gap-6">
           <TrackEvent
             key={current.id}
             name="lesson_started"
@@ -126,27 +126,28 @@ async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {
           />
 
           <div className="grid gap-1">
-            <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+            <p className="text-sm font-semibold tracking-wide text-primary uppercase">
               {current.sectionTitle}
             </p>
-            <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              {current.title}
-            </h1>
+            <h1 className="text-title text-foreground">{current.title}</h1>
           </div>
 
           {!isEnrolled && !isAdmin && (
-            <div className="flex flex-col gap-3 rounded-card border border-primary/20 bg-primary-soft p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-ink">
+            <div className="flex flex-col gap-4 rounded-card border border-primary/20 bg-primary-soft p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-foreground">
                 This is a free preview. Enroll to unlock every lesson.
               </p>
-              <Link href={enrollPath(course.slug)} className={buttonVariants()}>
+              <Link
+                href={enrollPath(course.slug)}
+                className={cn(buttonVariants(), "w-full sm:w-auto")}
+              >
                 Enroll now
               </Link>
             </div>
           )}
 
           {/* Previous / Mark complete / Next */}
-          <div className="grid gap-3">
+          <div className="grid gap-4">
             {tracksProgress && (
               <CompleteButton
                 key={`${current.id}-${current.completed}`}
@@ -157,7 +158,7 @@ async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {
             )}
             <nav
               aria-label="Lesson navigation"
-              className="grid grid-cols-2 gap-3"
+              className="grid grid-cols-2 gap-4"
             >
               {prev && (
                 <NavLink
@@ -180,7 +181,7 @@ async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {
 
           {/* Phones and tablets: course content right below the lesson. */}
           <details className="group rounded-card border bg-surface lg:hidden">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 font-medium text-foreground [&::-webkit-details-marker]:hidden">
               <span className="inline-flex items-center gap-2">
                 <ListIcon aria-hidden className="size-4" /> Course content
               </span>
@@ -192,7 +193,7 @@ async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {
                 />
               </span>
             </summary>
-            <div className="border-t p-3">
+            <div className="border-t p-4">
               <LessonList
                 courseSlug={course.slug}
                 lessons={lessons}
@@ -207,7 +208,7 @@ async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {
                 id: "overview",
                 label: "Overview",
                 content: (
-                  <dl className="grid gap-3 text-sm sm:grid-cols-3">
+                  <dl className="grid gap-4 text-sm sm:grid-cols-3">
                     <Fact label="Lesson">
                       {position} of {lessons.length}
                     </Fact>
@@ -233,14 +234,14 @@ async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {
                         <li key={n.id}>
                           <Link
                             href={lessonHref(course.slug, n.id)}
-                            className="flex min-h-12 items-center gap-3 rounded-lg border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-primary/40"
+                            className="flex min-h-12 items-center gap-4 rounded-lg border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40"
                           >
                             <FileTextIcon
                               aria-hidden
                               className="size-4 shrink-0 text-primary"
                             />
                             <span className="min-w-0 flex-1">{n.title}</span>
-                            <span className="text-xs font-normal text-muted-foreground">
+                            <span className="text-sm font-normal text-muted-foreground">
                               {n.sectionTitle}
                             </span>
                           </Link>
@@ -271,8 +272,8 @@ async function Player({ params }: PageProps<"/learn/[courseSlug]/[lessonId]">) {
 
         {/* Desktop: sticky curriculum sidebar. */}
         <aside className="hidden lg:block">
-          <div className="sticky top-20 grid max-h-[calc(100vh-6rem)] gap-3 overflow-y-auto rounded-card border bg-surface p-3 shadow-card">
-            <h2 className="px-2 pt-1 font-heading font-semibold text-ink">
+          <div className="sticky top-20 grid max-h-[calc(100vh-6rem)] gap-4 overflow-y-auto rounded-card border bg-surface p-4 shadow-card">
+            <h2 className="px-2 pt-1 font-heading font-semibold text-foreground">
               Course content
             </h2>
             <LessonList
@@ -295,9 +296,9 @@ function Fact({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border bg-surface p-3">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 font-medium text-ink">{children}</dd>
+    <div className="rounded-lg border bg-surface p-4">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="mt-1 font-medium text-foreground">{children}</dd>
     </div>
   );
 }
@@ -320,13 +321,13 @@ function NavLink({
       href={lessonHref(courseSlug, lesson.id)}
       rel={direction}
       className={cn(
-        "flex min-h-14 flex-col justify-center gap-0.5 rounded-lg border bg-surface px-3 py-2 transition-colors hover:border-primary/40",
+        "flex min-h-14 flex-col justify-center gap-1 rounded-lg border bg-surface px-4 py-2 transition-colors hover:border-primary/40",
         isNext && "items-end text-right",
         wide ? "col-span-2 sm:col-span-1" : "",
         isNext && wide && "sm:col-start-2",
       )}
     >
-      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+      <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
         {!isNext && <ArrowLeftIcon className="size-3" />}
         {isNext ? "Next" : "Previous"}
         {isNext && <ArrowRightIcon className="size-3" />}
@@ -352,7 +353,7 @@ function LessonBody({
       );
     case "pdf":
       return (
-        <div className="grid gap-3">
+        <div className="grid gap-4">
           <iframe
             src={media.url}
             title={title}
@@ -367,7 +368,7 @@ function LessonBody({
             >
               <FileTextIcon aria-hidden /> Open PDF
             </a>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Private link, valid for {media.expiresInMinutes} minutes. Reload
               the page for a new one.
             </p>
@@ -398,17 +399,17 @@ function liveStatus(at: string | null) {
 function LiveClass({ url, at }: { url: string | null; at: string | null }) {
   const status = liveStatus(at);
   return (
-    <div className="grid gap-4 rounded-card border bg-surface p-5 shadow-card sm:p-6">
-      <div className="flex items-start gap-3">
+    <div className="grid gap-4 rounded-card border bg-surface p-6 shadow-card sm:p-6">
+      <div className="flex items-start gap-4">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
           <CalendarIcon aria-hidden className="size-5" />
         </span>
-        <div className="grid gap-0.5">
+        <div className="grid gap-1">
           <p className="text-sm text-muted-foreground">
             Live class (Sri Lanka time)
           </p>
           <p
-            className="font-heading text-lg font-semibold text-ink"
+            className="font-heading text-lg font-semibold text-foreground"
             data-testid="live-at"
           >
             {at ? formatLiveAt(at) : "Date to be announced"}

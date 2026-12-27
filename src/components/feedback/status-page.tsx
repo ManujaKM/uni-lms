@@ -20,13 +20,11 @@ export function StatusPage({
       <p className="mt-8 font-heading text-sm font-semibold tracking-widest text-primary uppercase">
         {code}
       </p>
-      <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-balance text-ink sm:text-4xl">
-        {title}
-      </h1>
-      <div className="mt-3 text-lg leading-relaxed text-muted-foreground">
+      <h1 className="mt-2 text-title text-balance text-foreground">{title}</h1>
+      <div className="mt-4 text-lg leading-relaxed text-muted-foreground">
         {description}
       </div>
-      <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+      <div className="mt-8 flex w-full flex-col justify-center gap-4 sm:w-auto sm:flex-row">
         {actions}
       </div>
       {footnote && (

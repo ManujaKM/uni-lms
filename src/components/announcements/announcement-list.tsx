@@ -45,20 +45,20 @@ export function AnnouncementList({
 }) {
   if (items.length === 0) {
     return (
-      <p className="rounded-card border border-dashed bg-surface p-5 text-center text-sm text-muted-foreground">
+      <p className="rounded-card border border-dashed bg-surface p-6 text-center text-sm text-muted-foreground">
         {emptyText}
       </p>
     );
   }
   return (
-    <ul className="grid gap-3">
+    <ul className="grid gap-4">
       {items.map((a) => (
         <li
           key={a.id}
-          className="grid gap-1.5 rounded-card border bg-surface p-4 shadow-card"
+          className="grid gap-2 rounded-card border bg-surface p-4 shadow-card"
           data-testid="announcement"
         >
-          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <MegaphoneIcon className="size-3.5" aria-hidden />
             {showCourse &&
               (a.course ? (
@@ -69,16 +69,18 @@ export function AnnouncementList({
                   {a.course.title}
                 </Link>
               ) : (
-                <span className="font-medium text-ink">Everyone</span>
+                <span className="font-medium text-foreground">Everyone</span>
               ))}
             <time dateTime={a.created_at}>{formatDateTime(a.created_at)}</time>
             {isNewAnnouncement(a.created_at) && (
-              <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground uppercase">
+              <span className="rounded-full bg-primary px-2 py-1 text-sm font-semibold text-primary-foreground uppercase">
                 New
               </span>
             )}
           </div>
-          <h3 className="font-heading font-semibold text-ink">{a.title}</h3>
+          <h3 className="font-heading font-semibold text-foreground">
+            {a.title}
+          </h3>
           <p className="text-sm whitespace-pre-line text-muted-foreground">
             <Linkified text={a.message} />
           </p>

@@ -40,7 +40,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-none font-semibold whitespace-nowrap",
+        "inline-flex shrink-0 items-center gap-2 rounded-full px-2 py-1 text-sm leading-none font-semibold whitespace-nowrap",
         tone,
         className,
       )}

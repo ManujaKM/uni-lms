@@ -90,8 +90,8 @@ export function Logo({
       {variant !== "mark" && (
         <span
           className={cn(
-            "font-heading text-[22px] leading-none font-bold tracking-tight",
-            variant === "white" ? "text-white" : "text-ink",
+            "font-heading text-h3 leading-none font-bold tracking-tight",
+            variant === "white" ? "text-white" : "text-foreground",
             overlayAware && variant !== "white" && "on-hero:text-white",
           )}
         >
@@ -100,7 +100,7 @@ export function Logo({
       )}
     </>
   );
-  const classes = cn("inline-flex items-center gap-2.5", className);
+  const classes = cn("inline-flex items-center gap-2", className);
 
   if (href) {
     return (

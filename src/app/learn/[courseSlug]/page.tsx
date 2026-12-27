@@ -24,8 +24,8 @@ async function Continue({ params }: PageProps<"/learn/[courseSlug]">) {
   if (target) redirect(lessonHref(courseSlug, target.id));
 
   return (
-    <section className="mx-auto grid w-full max-w-3xl gap-2 px-4 py-10">
-      <h1 className="font-heading text-2xl font-semibold tracking-tight">
+    <section className="mx-auto grid w-full max-w-3xl gap-2 px-4 py-12">
+      <h1 className="font-heading text-h3 font-semibold tracking-tight">
         {ctx.course.title}
       </h1>
       <p className="text-muted-foreground">

@@ -14,12 +14,14 @@ import { Suspense } from "react";
 
 import { TrackEvent } from "@/components/analytics/track-event";
 import { FormAlert } from "@/components/auth/form-parts";
+import { ToastOnMount } from "@/components/feedback/toast-on-mount";
 import { CopyButton } from "@/components/payments/copy-button";
 import { SlipForm } from "@/components/payments/slip-form";
 import { StatusSteps } from "@/components/payments/status-steps";
 import { CourseArt } from "@/components/courses/course-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { getProfile, isProfileComplete, requireUser } from "@/lib/auth/session";
 import {
   formatDateTime,
@@ -86,11 +88,11 @@ async function Enroll({
       {rejected && (
         <div
           role="alert"
-          className="flex gap-3 rounded-card border border-danger/25 bg-danger-soft p-4 text-sm"
+          className="flex gap-4 rounded-card border border-danger/25 bg-danger-soft p-4 text-sm"
         >
           <TriangleAlertIcon
             aria-hidden
-            className="mt-0.5 size-5 shrink-0 text-danger"
+            className="mt-1 size-5 shrink-0 text-danger"
           />
           <div className="grid gap-1">
             <p className="font-semibold text-danger">
@@ -166,47 +168,44 @@ function DepositDetails({
   return (
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid content-start gap-1 rounded-card bg-ink p-5 text-white">
+        <div className="grid content-start gap-1 rounded-card bg-ink p-6 text-white">
           <p className="text-sm text-white/70">Amount to deposit</p>
-          <p
-            className="font-heading text-4xl font-semibold tracking-tight"
-            data-testid="amount"
-          >
+          <p className="text-title" data-testid="amount">
             {formatLkr(amount)}
           </p>
-          <p className="text-xs text-white/70">
+          <p className="text-sm text-white/70">
             Deposit this exact amount. It gives you {ACCESS_MONTHS} months of
             access.
           </p>
         </div>
 
-        <div className="grid content-start gap-2 rounded-card border-2 border-primary bg-primary-soft p-5">
+        <div className="grid content-start gap-2 rounded-card border-2 border-primary bg-primary-soft p-6">
           <p className="text-sm font-semibold text-primary">Your reference</p>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-4">
             <span
-              className="font-mono text-2xl font-bold tracking-wider text-ink"
+              className="font-mono text-h3 font-bold tracking-wider text-foreground"
               data-testid="reference"
             >
               {reference}
             </span>
             <CopyButton value={reference} label="reference" />
           </div>
-          <p className="text-sm text-ink">
+          <p className="text-sm text-foreground">
             <strong>Write this reference on the deposit slip.</strong> For an
             online transfer, put it in the remarks or description.
           </p>
         </div>
       </div>
 
-      <dl className="grid gap-4 rounded-card border bg-surface p-5 text-sm sm:grid-cols-2">
+      <dl className="grid gap-4 rounded-card border bg-surface p-6 text-sm sm:grid-cols-2">
         <Row label="Bank">{bank.bankName}</Row>
         <Row label="Branch">{bank.branch}</Row>
         <Row label="Account name">{bank.accountName}</Row>
         <div className="grid gap-1 sm:col-span-2 sm:border-t sm:pt-4">
           <dt className="text-muted-foreground">Account number</dt>
-          <dd className="flex items-center justify-between gap-3">
+          <dd className="flex items-center justify-between gap-4">
             <span
-              className="font-mono text-xl font-semibold tracking-wide text-ink"
+              className="font-mono text-h3 font-semibold tracking-wide text-foreground"
               data-testid="account-number"
             >
               {bank.accountNumber}
@@ -231,22 +230,25 @@ function SlipReceived({
   return (
     <PageShell course={course} title="Slip received">
       {justSubmitted && (
+        <ToastOnMount message="Slip submitted" id="slip-submitted" />
+      )}
+      {justSubmitted && (
         <FormAlert message="Thank you! We received your deposit slip." />
       )}
-      <div className="grid gap-6 rounded-card border bg-surface p-5 shadow-card sm:p-6">
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-lg bg-background p-3">
+      <div className="grid gap-6 rounded-card border bg-surface p-6 shadow-card sm:p-6">
+        <dl className="grid grid-cols-2 gap-4 text-sm">
+          <div className="rounded-lg bg-background p-4">
             <dt className="text-muted-foreground">Reference</dt>
             <dd
-              className="font-mono text-base font-semibold text-ink"
+              className="font-mono text-base font-semibold text-foreground"
               data-testid="reference"
             >
               {payment.reference_code}
             </dd>
           </div>
-          <div className="rounded-lg bg-background p-3">
+          <div className="rounded-lg bg-background p-4">
             <dt className="text-muted-foreground">Course fee</dt>
-            <dd className="text-base font-semibold text-ink">
+            <dd className="text-base font-semibold text-foreground">
               {formatLkr(payment.amount_lkr)}
             </dd>
           </div>
@@ -264,8 +266,11 @@ function SlipReceived({
           the status any time on your dashboard.
         </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Link
+          href="/dashboard"
+          className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}
+        >
           Go to my dashboard
         </Link>
         <a
@@ -299,12 +304,12 @@ function OrderSummary({ course }: { course: Course }) {
     >
       <div className="overflow-hidden rounded-card border bg-surface shadow-card">
         <CourseArt course={course} className="aspect-[16/7]" />
-        <div className="grid gap-4 p-5">
+        <div className="grid gap-4 p-6">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+            <p className="text-sm font-semibold tracking-wide text-primary uppercase">
               Order summary
             </p>
-            <p className="mt-1 font-heading text-lg leading-snug font-semibold text-ink">
+            <p className="mt-1 font-heading text-lg leading-snug font-semibold text-foreground">
               {course.title}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -313,38 +318,40 @@ function OrderSummary({ course }: { course: Course }) {
             </p>
           </div>
           <dl className="grid gap-2 border-t pt-4 text-sm">
-            <div className="flex justify-between gap-3">
+            <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">Course fee</dt>
-              <dd className="font-medium text-ink">
+              <dd className="font-medium text-foreground">
                 {formatLkr(course.price_lkr)}
               </dd>
             </div>
-            <div className="flex justify-between gap-3">
+            <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">Access</dt>
-              <dd className="font-medium text-ink">{ACCESS_MONTHS} months</dd>
+              <dd className="font-medium text-foreground">
+                {ACCESS_MONTHS} months
+              </dd>
             </div>
-            <div className="flex justify-between gap-3 border-t pt-3 text-base">
-              <dt className="font-semibold text-ink">Total</dt>
-              <dd className="font-heading font-semibold text-ink">
+            <div className="flex justify-between gap-4 border-t pt-4 text-base">
+              <dt className="font-semibold text-foreground">Total</dt>
+              <dd className="font-heading font-semibold text-foreground">
                 {formatLkr(course.price_lkr)}
               </dd>
             </div>
           </dl>
         </div>
       </div>
-      <ul className="grid gap-3 rounded-card border bg-surface p-5 text-sm text-muted-foreground">
-        <li className="flex gap-3">
+      <ul className="grid gap-4 rounded-card border bg-surface p-6 text-sm text-muted-foreground">
+        <li className="flex gap-4">
           <LandmarkIcon aria-hidden className="size-5 shrink-0 text-primary" />
           Pay at any bank branch, ATM or by online transfer.
         </li>
-        <li className="flex gap-3">
+        <li className="flex gap-4">
           <CalendarClockIcon
             aria-hidden
             className="size-5 shrink-0 text-primary"
           />
           We check slips within 24 hours, usually much sooner.
         </li>
-        <li className="flex gap-3">
+        <li className="flex gap-4">
           <ShieldCheckIcon
             aria-hidden
             className="size-5 shrink-0 text-primary"
@@ -375,19 +382,17 @@ function PageShell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-10">
+    <section className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-12">
       <Link
         href={`/courses/${course.slug}`}
-        className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-ink"
+        className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
         <ArrowLeftIcon aria-hidden className="size-4" /> Back to course
       </Link>
       <div className="mt-2 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="grid min-w-0 gap-5">
+        <div className="grid min-w-0 gap-6">
           <div>
-            <h1 className="font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              {title}
-            </h1>
+            <h1 className="text-title text-foreground">{title}</h1>
             <p className="mt-2 text-muted-foreground">
               {course.university} · {yearLabel(course.year)} ·{" "}
               {semesterLabel(course.semester)}
@@ -413,11 +418,11 @@ function Step({
   return (
     <section
       aria-labelledby={`step-${number}`}
-      className="grid gap-5 rounded-card border bg-surface p-5 shadow-card sm:p-6"
+      className="grid gap-6 rounded-card border bg-surface p-6 shadow-card sm:p-6"
     >
       <h2
         id={`step-${number}`}
-        className="flex items-center gap-3 font-heading text-xl font-semibold text-ink"
+        className="flex items-center gap-4 font-heading text-h3 font-semibold text-foreground"
       >
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-base text-primary-foreground">
           {number}
@@ -437,17 +442,17 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-0.5">
+    <div className="grid gap-1">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="font-medium text-ink">{children}</dd>
+      <dd className="font-medium text-foreground">{children}</dd>
     </div>
   );
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex gap-3 rounded-card border bg-surface p-4 text-sm">
-      <InfoIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
+    <p className="flex gap-4 rounded-card border bg-surface p-4 text-sm">
+      <InfoIcon aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
       <span>{children}</span>
     </p>
   );
@@ -455,8 +460,8 @@ function Notice({ children }: { children: React.ReactNode }) {
 
 function EnrollSkeleton() {
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="grid content-start gap-5">
+    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid content-start gap-6">
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-72 rounded-card" />
         <Skeleton className="h-96 rounded-card" />

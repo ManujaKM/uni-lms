@@ -1,6 +1,7 @@
 import { CalendarIcon, ClockIcon } from "lucide-react";
 import Link from "next/link";
 
+import { CourseCover } from "@/components/courses/course-cover";
 import { buttonVariants } from "@/components/ui/button";
 import { courseCodeLine, formatDate } from "@/lib/courses/format";
 import { coursePlayerPath } from "@/lib/courses/paths";
@@ -22,7 +23,7 @@ export function StudentCourseCards({ items }: { items: DashboardItem[] }) {
 }
 
 /**
- * Same structure in every card: symbol + code line, title (2 lines max),
+ * Same structure in every card: subject cover, code line, title (2 lines max),
  * spacer, progress, access date, then lessons text and the button.
  */
 function StudentCourseCard({ course }: { course: DashboardItem }) {
@@ -33,35 +34,32 @@ function StudentCourseCard({ course }: { course: DashboardItem }) {
   const codeLine = courseCodeLine(course);
   return (
     <li
-      className="flex h-full flex-col gap-3 rounded-card border bg-surface p-4 shadow-card"
+      className="flex h-full flex-col gap-4 overflow-hidden rounded-card border bg-surface p-4 shadow-card"
       data-testid="my-course"
     >
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden
-          className="flex size-10 shrink-0 items-center justify-center rounded-lg font-heading text-xs font-bold text-primary"
-          style={{ backgroundColor: course.tint }}
-        >
-          {course.symbol}
-        </span>
-        <span
-          className="text-xs font-medium text-muted-foreground"
-          data-testid="course-code"
-        >
-          {codeLine || "\u00a0"}
-        </span>
-      </div>
+      <CourseCover
+        course={course}
+        size="compact"
+        showCode={false}
+        className="-mx-4 -mt-4 h-24"
+      />
+      <span
+        className="text-sm font-medium text-muted-foreground"
+        data-testid="course-code"
+      >
+        {codeLine || "\u00a0"}
+      </span>
       <p
-        className="line-clamp-2 font-heading leading-snug font-semibold text-ink"
+        className="line-clamp-2 font-heading leading-snug font-semibold text-foreground"
         title={course.title}
       >
         {course.title}
       </p>
       <div className="flex-1" />
-      <div className="grid gap-1.5">
-        <div className="flex items-baseline justify-between gap-2 text-xs">
+      <div className="grid gap-2">
+        <div className="flex items-baseline justify-between gap-2 text-sm">
           <span className="text-muted-foreground">Progress</span>
-          <span className="font-medium text-ink">
+          <span className="font-medium text-foreground">
             <span data-testid="progress-percent">{course.percent}%</span>
           </span>
         </div>
@@ -81,7 +79,7 @@ function StudentCourseCard({ course }: { course: DashboardItem }) {
         {course.expiresAt && (
           <p
             className={cn(
-              "inline-flex items-center gap-1 text-xs",
+              "inline-flex items-center gap-1 text-sm",
               soon ? "font-medium text-warning" : "text-muted-foreground",
             )}
             data-testid="expiry"

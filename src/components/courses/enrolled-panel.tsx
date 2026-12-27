@@ -29,9 +29,9 @@ export async function EnrolledPanel({
     <section
       aria-labelledby="enrolled-heading"
       data-testid="enrolled-panel"
-      className="grid gap-4 rounded-card border border-success/25 bg-success-soft p-5"
+      className="grid gap-4 rounded-card border border-success/25 bg-success-soft p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <p
           id="enrolled-heading"
           className="inline-flex items-center gap-2 font-semibold text-success"
@@ -41,13 +41,13 @@ export async function EnrolledPanel({
         </p>
         <Link
           href={coursePlayerPath(courseSlug)}
-          className={cn(buttonVariants(), "px-5")}
+          className={cn(buttonVariants(), "w-full px-6 sm:w-auto")}
         >
           Continue learning
         </Link>
       </div>
       <div className="grid gap-2">
-        <h2 className="text-[15px] font-semibold">Course announcements</h2>
+        <h2 className="text-base font-semibold">Course announcements</h2>
         <AnnouncementList
           items={announcements}
           showCourse={false}

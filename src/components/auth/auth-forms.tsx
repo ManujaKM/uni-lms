@@ -70,7 +70,7 @@ export function LoginForm({
         />
         <Link
           href="/forgot-password"
-          className="-my-2 inline-flex min-h-11 items-center justify-self-end text-sm text-muted-foreground underline-offset-4 hover:text-ink hover:underline"
+          className="-my-2 inline-flex min-h-11 items-center justify-self-end text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
           Forgot password?
         </Link>

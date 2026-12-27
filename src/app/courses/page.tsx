@@ -9,6 +9,7 @@ import {
 } from "@/components/courses/course-card";
 import { CourseFilters } from "@/components/courses/course-filters";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { brand, whatsappLink } from "@/config/brand";
@@ -61,7 +62,7 @@ async function CourseResults({ searchParams }: PageProps<"/courses">) {
       {/* Keyed so the fields reset when filters change (e.g. "Clear filters"). */}
       <CourseFilters key={key} {...filters} q={q} />
       <p
-        className="mt-8 mb-4 text-[15px] font-medium text-muted-foreground"
+        className="mt-8 mb-4 text-base font-medium text-muted-foreground"
         aria-live="polite"
       >
         {courses.length} {courses.length === 1 ? "course" : "courses"} found
@@ -82,7 +83,7 @@ async function CourseResults({ searchParams }: PageProps<"/courses">) {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonVariants()}
+                className={cn(buttonVariants(), "w-full sm:w-auto")}
               >
                 <MessageCircle aria-hidden />
                 Ask us on WhatsApp
@@ -104,7 +105,7 @@ async function CourseResults({ searchParams }: PageProps<"/courses">) {
 export default function CoursesPage(props: PageProps<"/courses">) {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12 lg:pb-24">
-      <div className="mb-8 flex max-w-2xl flex-col gap-3">
+      <div className="mb-8 flex max-w-2xl flex-col gap-4">
         <p className="text-sm font-semibold tracking-wide text-primary uppercase">
           Courses
         </p>

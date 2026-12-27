@@ -13,9 +13,9 @@ import { BuildingArt } from "./building-art";
  * "Modules for students at": campus photo cards. A scroll-snap row on
  * phones, six columns on desktop. No university logos.
  */
-export function CampusStrip() {
+export function CampusStrip({ band }: { band?: "a" | "b" }) {
   return (
-    <section aria-labelledby="campus-title">
+    <section aria-labelledby="campus-title" data-band={band}>
       <div className="mx-auto max-w-page px-4 py-16 sm:px-6 lg:py-24">
         <Reveal>
           <SectionHeading
@@ -24,7 +24,7 @@ export function CampusStrip() {
             title="Modules for students at"
           />
         </Reveal>
-        <ul className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto px-4 pt-1 pb-3 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-1 [&::-webkit-scrollbar]:hidden">
+        <ul className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-1 [&::-webkit-scrollbar]:hidden">
           {CAMPUSES.map((c) => (
             <li
               key={c.slug}
@@ -34,7 +34,7 @@ export function CampusStrip() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="mt-4 text-sm text-muted-foreground">
           {brand.name} is an independent tutoring service and is not affiliated
           with any university.
         </p>
@@ -68,11 +68,11 @@ function CampusCard({ campus }: { campus: Campus }) {
         aria-hidden
         className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-ink via-ink/60 to-transparent"
       />
-      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3 sm:p-3.5">
-        <span className="font-heading text-[15px] leading-tight font-semibold text-balance text-white">
+      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-4 sm:p-4">
+        <span className="font-heading text-base leading-tight font-semibold text-balance text-white">
           {campus.name}
         </span>
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-white/90">
+        <span className="inline-flex items-center gap-1 text-sm font-medium text-white/90">
           View courses
           <ArrowRight
             aria-hidden

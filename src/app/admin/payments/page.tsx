@@ -68,7 +68,7 @@ async function PaymentsContent({ searchParams }: PageProps<"/admin/payments">) {
               "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
               f === filter
                 ? "border-primary bg-primary text-primary-foreground"
-                : "bg-surface text-ink hover:border-primary/40",
+                : "bg-surface text-foreground hover:border-primary/40",
             )}
           >
             {FILTER_LABEL[f]}
@@ -241,7 +241,7 @@ export default function AdminPaymentsPage(props: PageProps<"/admin/payments">) {
   return (
     <div className="grid gap-6 pt-6">
       <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Payments
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

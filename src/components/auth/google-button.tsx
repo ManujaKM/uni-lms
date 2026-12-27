@@ -12,7 +12,7 @@ function GoogleSubmit({ label }: { label: string }) {
     <Button
       type="submit"
       variant="secondary"
-      className="h-12 w-full gap-3 text-base font-medium"
+      className="h-12 w-full gap-4 text-base font-medium"
       disabled={pending}
     >
       {pending ? <Loader2Icon className="animate-spin" /> : <GoogleIcon />}
@@ -38,7 +38,7 @@ export function GoogleButton({
 
 export function OrDivider() {
   return (
-    <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
+    <div className="flex items-center gap-4 text-sm text-muted-foreground uppercase">
       <span className="h-px flex-1 bg-border" />
       or
       <span className="h-px flex-1 bg-border" />

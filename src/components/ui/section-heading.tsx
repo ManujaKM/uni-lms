@@ -2,12 +2,12 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-/** Eyebrow + h2 + optional intro, used at the top of page sections. */
+/** Small gold eyebrow pill + h2 + optional intro, centred by default. */
 export function SectionHeading({
   eyebrow,
   title,
   description,
-  align = "left",
+  align = "center",
   tone = "light",
   id,
   className,
@@ -26,24 +26,15 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "flex max-w-2xl flex-col gap-3",
+        "flex max-w-2xl flex-col gap-4",
         align === "center" && "mx-auto items-center text-center",
         className,
       )}
     >
-      {eyebrow && (
-        <p
-          className={cn(
-            "text-sm font-semibold tracking-wide uppercase",
-            tone === "dark" ? "text-gold" : "text-primary",
-          )}
-        >
-          {eyebrow}
-        </p>
-      )}
+      {eyebrow && <p className={eyebrowClass(tone)}>{eyebrow}</p>}
       <h2
         id={id}
-        className={`text-title ${tone === "dark" ? "text-white" : "text-ink"}`}
+        className={`text-title ${tone === "dark" ? "text-white" : "text-foreground"}`}
       >
         {title}
       </h2>
@@ -57,5 +48,15 @@ export function SectionHeading({
       )}
       {children}
     </div>
+  );
+}
+
+/** Gold eyebrow pill (dark gold text on soft gold: 6.1:1; gold on ink: 10:1). */
+export function eyebrowClass(tone: "light" | "dark" = "light") {
+  return cn(
+    "inline-flex w-fit items-center rounded-full px-4 py-1 text-sm font-semibold tracking-wide uppercase",
+    tone === "dark"
+      ? "bg-gold/15 text-gold ring-1 ring-gold/30"
+      : "bg-gold-soft text-gold-foreground",
   );
 }

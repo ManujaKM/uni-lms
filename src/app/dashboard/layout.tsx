@@ -23,7 +23,7 @@ export default function DashboardLayout({
 
 function PageSkeleton() {
   return (
-    <div className="mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:px-6">
+    <div className="mx-auto grid max-w-6xl gap-4 px-4 py-12 sm:px-6">
       <div className="h-8 w-48 animate-pulse rounded-lg bg-muted" />
       <div className="h-32 animate-pulse rounded-xl bg-muted" />
     </div>

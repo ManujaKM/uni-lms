@@ -19,7 +19,7 @@ async function daysUntilExams(date: string) {
 }
 
 /** "Next exams in X days". Hidden when EXAM_DATE is unset or has passed. */
-export async function ExamCountdown() {
+export async function ExamCountdown({ band }: { band?: "a" | "b" }) {
   if (!EXAM_DATE) return null;
   const days = await daysUntilExams(EXAM_DATE);
   if (days === null || days < 0) return null;
@@ -27,21 +27,22 @@ export async function ExamCountdown() {
   return (
     <section
       aria-label="Exam countdown"
-      className="mx-auto max-w-page px-4 pt-16 sm:px-6 lg:pt-24"
+      data-band={band}
+      className="px-4 py-12 sm:px-6"
     >
       <Reveal>
-        <div className="flex flex-col items-start gap-4 rounded-band border border-gold/40 bg-gold-soft p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="mx-auto flex max-w-page flex-col items-start gap-4 rounded-band border border-gold/40 bg-gold-soft p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div className="flex items-center gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gold text-ink">
-              <CalendarClock aria-hidden className="size-6" />
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface/70 text-gold-foreground">
+              <CalendarClock aria-hidden className="size-5" />
             </span>
-            <p className="font-heading text-2xl font-bold text-ink">
+            <p className="font-heading text-h3 font-bold text-foreground">
               {days === 0
                 ? "Exams start today. Good luck!"
                 : `Next exams in ${days} ${days === 1 ? "day" : "days"}`}
             </p>
           </div>
-          <p className="text-[15px] text-gold-foreground">
+          <p className="text-base text-gold-foreground">
             Start revising now with recorded lessons and live revision classes.
           </p>
         </div>

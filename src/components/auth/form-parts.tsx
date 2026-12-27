@@ -54,7 +54,7 @@ export function Field({
             aria-label={shown ? "Hide password" : "Show password"}
             aria-pressed={shown}
             aria-controls={name}
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             {shown ? (
               <EyeOffIcon aria-hidden className="size-4" />
@@ -67,7 +67,7 @@ export function Field({
         input
       )}
       {hint && !errors?.length && (
-        <p id={hintId} className="text-xs text-muted-foreground">
+        <p id={hintId} className="text-sm text-muted-foreground">
           {hint}
         </p>
       )}
@@ -77,7 +77,7 @@ export function Field({
 }
 
 export const SELECT_CLASS =
-  "h-11 w-full rounded-lg border border-input bg-surface px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive md:text-sm";
+  "h-11 w-full rounded-lg border border-input bg-surface px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive md:text-sm";
 
 export function SelectField({
   label,
@@ -167,7 +167,7 @@ export function FormAlert({
     return (
       <p
         role="alert"
-        className="rounded-lg border border-danger/25 bg-danger-soft px-3 py-2.5 text-sm text-danger"
+        className="rounded-lg border border-danger/25 bg-danger-soft px-4 py-2 text-sm text-danger"
       >
         {error}
       </p>
@@ -177,7 +177,7 @@ export function FormAlert({
     return (
       <p
         role="status"
-        className="rounded-lg border border-success/25 bg-success-soft px-3 py-2.5 text-sm text-success"
+        className="rounded-lg border border-success/25 bg-success-soft px-4 py-2 text-sm text-success"
       >
         {message}
       </p>
@@ -198,16 +198,16 @@ export function CheckboxField({
   hint?: string;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border bg-surface p-3">
+    <label className="flex min-h-11 cursor-pointer items-start gap-4 rounded-lg border bg-surface p-4">
       <input
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="mt-0.5 size-5 shrink-0 accent-primary"
+        className="mt-1 size-5 shrink-0 accent-primary"
       />
-      <span className="grid gap-0.5">
+      <span className="grid gap-1">
         <span className="text-sm font-medium">{label}</span>
-        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+        {hint && <span className="text-sm text-muted-foreground">{hint}</span>}
       </span>
     </label>
   );

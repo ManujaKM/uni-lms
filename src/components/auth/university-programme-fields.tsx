@@ -106,7 +106,7 @@ export function UniversityProgrammeFields({
         {!university && !progErrors?.length && (
           <p
             id="degreeProgramme-hint"
-            className="text-xs text-muted-foreground"
+            className="text-sm text-muted-foreground"
           >
             The list depends on your university.
           </p>

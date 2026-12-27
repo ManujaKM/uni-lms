@@ -13,7 +13,7 @@ const POINTS = [
 /** Brand panel shown beside auth forms on large screens. */
 function BrandPanel() {
   return (
-    <aside className="relative hidden overflow-hidden rounded-band bg-primary p-10 text-white lg:flex lg:flex-col lg:justify-between">
+    <aside className="relative hidden overflow-hidden rounded-band bg-navy p-12 text-white lg:flex lg:flex-col lg:justify-between">
       <div
         aria-hidden
         className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-white/10"
@@ -24,15 +24,13 @@ function BrandPanel() {
       />
       <Logo variant="white" />
       <div className="relative grid gap-6">
-        <p className="font-heading text-3xl leading-tight font-semibold text-balance">
-          {brand.tagline}
-        </p>
-        <ul className="grid gap-3">
+        <p className="text-title text-balance">{brand.tagline}</p>
+        <ul className="grid gap-4">
           {POINTS.map((point) => (
-            <li key={point} className="flex items-start gap-3 text-white/90">
+            <li key={point} className="flex items-start gap-4 text-white/90">
               <CheckCircle2Icon
                 aria-hidden
-                className="mt-0.5 size-5 shrink-0 text-gold"
+                className="mt-1 size-5 shrink-0 text-gold"
               />
               {point}
             </li>
@@ -58,20 +56,18 @@ export function AuthCard({
   footer?: React.ReactNode;
 }) {
   return (
-    <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:py-12 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2 lg:items-stretch lg:py-10">
+    <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:py-12 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2 lg:items-stretch lg:py-12">
       <div className="flex flex-col justify-center">
         <div className="mx-auto w-full max-w-md rounded-card border bg-surface p-6 shadow-card sm:p-8 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
           <header className="mb-6 grid gap-2">
-            <h1 className="font-heading text-3xl font-semibold tracking-tight text-ink">
-              {title}
-            </h1>
+            <h1 className="text-title text-foreground">{title}</h1>
             {description && (
               <p className="text-muted-foreground">{description}</p>
             )}
           </header>
           <div className="grid gap-4">{children}</div>
           {footer && (
-            <div className="mt-6 border-t pt-3 text-center text-sm text-muted-foreground [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+            <div className="mt-6 border-t pt-4 text-center text-sm text-muted-foreground [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
               {footer}
             </div>
           )}
@@ -101,7 +97,7 @@ export function AuthFormSkeleton({ google = false }: { google?: boolean }) {
 
 export function AuthCardSkeleton() {
   return (
-    <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:py-12 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2 lg:py-10">
+    <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:py-12 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2 lg:py-12">
       <div className="flex flex-col justify-center">
         <div className="mx-auto grid w-full max-w-md gap-4">
           <Skeleton className="h-9 w-40" />

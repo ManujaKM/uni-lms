@@ -2,6 +2,7 @@
 
 import { ArrowRightIcon, CheckCircle2Icon, Loader2Icon } from "lucide-react";
 import { useActionState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { setLessonComplete, type ProgressState } from "@/lib/learn/actions";
@@ -17,7 +18,24 @@ export function CompleteButton({
   nextHref?: string;
 }) {
   const [state, action, pending] = useActionState<ProgressState, FormData>(
-    setLessonComplete,
+    async (prev, formData) => {
+      const marking = formData.get("completed") === "true";
+      // "Complete and continue" redirects, so say it before the action runs.
+      if (marking && formData.get("next")) {
+        toast.success("Lesson marked complete", { id: "lesson-progress" });
+      }
+      const result: ProgressState =
+        (await setLessonComplete(prev, formData)) ?? {};
+      if (result.error) {
+        toast.error(result.error, { id: "lesson-progress" });
+      } else {
+        toast.success(
+          marking ? "Lesson marked complete" : "Marked as not done",
+          { id: "lesson-progress" },
+        );
+      }
+      return result;
+    },
     {},
   );
 

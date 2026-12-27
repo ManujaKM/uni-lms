@@ -26,14 +26,14 @@ export function Curriculum({
 }) {
   if (sections.length === 0) {
     return (
-      <p className="text-[15px] text-muted-foreground">
+      <p className="text-base text-muted-foreground">
         The curriculum is being prepared.
       </p>
     );
   }
 
   return (
-    <ol className="flex flex-col gap-3">
+    <ol className="flex flex-col gap-4">
       {sections.map((section, i) => (
         <li
           key={section.id}
@@ -41,14 +41,14 @@ export function Curriculum({
         >
           {/* <details> needs no JavaScript; first section open by default. */}
           <details open={i === 0} className="group">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-4 outline-none focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 px-6 py-4 outline-none focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-heading text-sm font-bold text-primary">
                 {i + 1}
               </span>
-              <span className="flex-1 font-heading text-[17px] font-semibold text-ink">
+              <span className="flex-1 font-heading text-lg font-semibold text-foreground">
                 {section.title}
               </span>
-              <span className="shrink-0 text-[13px] font-medium text-muted-foreground">
+              <span className="shrink-0 text-sm font-medium text-muted-foreground">
                 {section.lessons.length}{" "}
                 {section.lessons.length === 1 ? "lesson" : "lessons"}
               </span>
@@ -68,7 +68,7 @@ export function Curriculum({
                 return (
                   <li
                     key={lesson.id}
-                    className="flex min-h-14 items-center gap-3 px-5 py-3"
+                    className="flex min-h-14 items-center gap-4 px-6 py-4"
                   >
                     <Icon
                       className={
@@ -79,17 +79,15 @@ export function Curriculum({
                       aria-hidden
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[15px] font-medium text-ink">
+                      <p className="text-base font-medium text-foreground">
                         {lesson.title}
                       </p>
-                      <p className="text-[13px] text-muted-foreground">
-                        {meta}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{meta}</p>
                     </div>
                     {preview ? (
                       <Link
                         href={`/courses/${courseSlug}/preview/${lesson.id}`}
-                        className="inline-flex h-9 shrink-0 items-center rounded-full bg-gold-soft px-3 text-[13px] font-semibold text-gold-foreground transition-colors hover:bg-gold/35"
+                        className="inline-flex h-9 shrink-0 items-center rounded-full bg-gold-soft px-4 text-sm font-semibold text-gold-foreground transition-colors hover:bg-gold/35"
                       >
                         Free preview
                       </Link>

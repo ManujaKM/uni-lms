@@ -31,14 +31,14 @@ export function ProgressSummary({
   compact?: boolean;
 }) {
   return (
-    <div className={cn("grid", compact ? "gap-1.5" : "gap-2")}>
+    <div className={cn("grid", compact ? "gap-2" : "gap-2")}>
       <div className="flex items-baseline justify-between gap-2 text-sm">
-        <span className="font-medium text-ink">
+        <span className="font-medium text-foreground">
           <span data-testid="progress-percent">{progress.percent}%</span>{" "}
           complete
         </span>
         {progress.total !== undefined && (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {progress.completed ?? 0} of {progress.total} lessons
           </span>
         )}
@@ -86,13 +86,13 @@ export function LessonList({
     <nav aria-label="Course content" className="grid gap-4">
       {sections.map((section, si) => (
         <div key={section.id} className="grid gap-1">
-          <h3 className="flex items-baseline gap-2 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <h3 className="flex items-baseline gap-2 px-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
             <span className="font-heading text-primary">
               {String(si + 1).padStart(2, "0")}
             </span>
             {section.title}
           </h3>
-          <ol className="grid gap-0.5">
+          <ol className="grid gap-1">
             {section.lessons.map((lesson) => {
               const Icon = ICONS[lesson.type];
               const current = lesson.id === currentId;
@@ -100,39 +100,42 @@ export function LessonList({
                 <>
                   {lesson.completed ? (
                     <CheckCircle2Icon
-                      className="mt-0.5 size-4 shrink-0 text-success"
+                      className="mt-1 size-4 shrink-0 text-success"
                       aria-label="Completed"
                       role="img"
                     />
                   ) : lesson.accessible ? (
                     <Icon
                       className={cn(
-                        "mt-0.5 size-4 shrink-0",
+                        "mt-1 size-4 shrink-0",
                         current ? "text-primary" : "text-muted-foreground",
                       )}
                       aria-hidden
                     />
                   ) : (
                     <LockIcon
-                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                      className="mt-1 size-4 shrink-0 text-muted-foreground"
                       aria-label="Locked"
                       role="img"
                     />
                   )}
                   <span className="min-w-0 flex-1">{lesson.title}</span>
                   {current && (
-                    <span aria-hidden className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-white uppercase">
+                    <span
+                      aria-hidden
+                      className="shrink-0 rounded-full bg-primary px-2 py-1 text-sm font-semibold text-primary-foreground uppercase"
+                    >
                       Now
                     </span>
                   )}
                 </>
               );
               const classes = cn(
-                "flex min-h-11 items-start gap-2 rounded-lg px-2 py-2.5 text-sm",
-                current && "bg-primary-soft font-medium text-ink",
+                "flex min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-sm",
+                current && "bg-primary-soft font-medium text-foreground",
                 !current &&
                   lesson.accessible &&
-                  "text-ink transition-colors hover:bg-muted",
+                  "text-foreground transition-colors hover:bg-muted",
                 !lesson.accessible && "text-muted-foreground",
               );
               return (

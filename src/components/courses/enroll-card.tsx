@@ -53,12 +53,12 @@ export function EnrollCard({
   ].filter(Boolean) as { icon: typeof Check; text: string }[];
 
   return (
-    <div className="flex flex-col gap-5 rounded-card border bg-surface p-6 shadow-lift">
+    <div className="flex flex-col gap-6 rounded-card border bg-surface p-6 shadow-lift">
       <div>
-        <p className="font-heading text-[34px] leading-none font-bold tracking-tight text-ink">
+        <p className="text-title font-heading leading-none font-bold tracking-tight text-foreground">
           {formatLkr(price)}
         </p>
-        <p className="mt-2 text-[15px] font-medium text-muted-foreground">
+        <p className="mt-2 text-base font-medium text-muted-foreground">
           One payment · 6 months access
         </p>
       </div>
@@ -82,18 +82,18 @@ export function EnrollCard({
           Watch free preview
         </a>
       )}
-      <div className="border-t pt-5">
-        <p className="mb-3 text-sm font-semibold text-ink">
+      <div className="border-t pt-6">
+        <p className="mb-4 text-sm font-semibold text-foreground">
           What&apos;s included
         </p>
-        <ul className="flex flex-col gap-2.5 text-[15px] text-ink">
+        <ul className="flex flex-col gap-2 text-base text-foreground">
           {includes.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-2.5">
+            <li key={text} className="flex items-center gap-2">
               <Icon aria-hidden className="size-4 shrink-0 text-primary" />
               {text}
             </li>
           ))}
-          <li className="flex items-center gap-2.5">
+          <li className="flex items-center gap-2">
             <Check aria-hidden className="size-4 shrink-0 text-primary" />
             Course announcements and updates
           </li>
@@ -103,7 +103,7 @@ export function EnrollCard({
         href={whatsappLink(`Hi! I have a question about ${title}.`)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-muted-foreground hover:text-primary-hover"
+        className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-muted-foreground hover:text-primary-hover"
       >
         <MessageCircle aria-hidden className="size-4 text-[#1DA851]" />
         Questions? Ask us on WhatsApp
@@ -121,13 +121,13 @@ export function MobileEnrollBar({
   price: number;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-surface/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(11_21_51/0.08)] backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-surface/95 px-4 py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(11_21_51/0.08)] backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
         <div>
-          <p className="font-heading text-xl leading-tight font-bold text-ink">
+          <p className="font-heading text-h3 leading-tight font-bold text-foreground">
             {formatLkr(price)}
           </p>
-          <p className="text-[13px] text-muted-foreground">6 months access</p>
+          <p className="text-sm text-muted-foreground">6 months access</p>
         </div>
         <Link
           href={enrollPath(slug)}

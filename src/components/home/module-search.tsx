@@ -118,7 +118,7 @@ export function ModuleSearch({
       }}
       className="relative w-full text-left"
     >
-      <div className="flex h-16 items-center rounded-full bg-surface pr-2 pl-5 shadow-[0_24px_60px_-16px_rgb(0_0_0/0.55)] ring-gold/60 focus-within:ring-4">
+      <div className="flex h-16 items-center rounded-full bg-surface pr-2 pl-6 shadow-[0_24px_60px_-16px_rgb(0_0_0/0.55)] ring-gold/70 has-[input:focus-visible]:ring-4">
         <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         <label htmlFor={inputId} className="sr-only">
           Search modules by code or name
@@ -136,6 +136,7 @@ export function ModuleSearch({
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
+          data-focus="none"
           role="combobox"
           aria-expanded={showList}
           aria-controls={listId}
@@ -151,7 +152,7 @@ export function ModuleSearch({
               ? "Search your module — e.g. SCS1301 or Discrete Maths"
               : "Search module, e.g. SCS1301"
           }
-          className="h-full min-w-0 flex-1 bg-transparent px-3 text-base text-ink outline-none placeholder:text-ellipsis placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+          className="h-full min-w-0 flex-1 bg-transparent px-4 text-base text-foreground outline-none placeholder:text-ellipsis placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
         <label htmlFor={`${id}-uni`} className="sr-only">
           University
@@ -161,7 +162,7 @@ export function ModuleSearch({
           name="university"
           value={university}
           onChange={(e) => setUniversity(e.target.value)}
-          className="mr-2 hidden h-10 max-w-44 cursor-pointer truncate border-l bg-transparent pr-1 pl-4 text-sm font-medium text-ink outline-none focus-visible:underline md:block"
+          className="mr-2 hidden h-10 max-w-44 cursor-pointer truncate border-l bg-transparent pr-1 pl-4 text-sm font-medium text-foreground outline-none focus-visible:underline md:block"
         >
           {universities.map((u) => (
             <option key={u} value={u}>
@@ -171,7 +172,7 @@ export function ModuleSearch({
         </select>
         <button
           type="submit"
-          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-gold px-5 text-[15px] font-semibold text-ink transition-colors hover:bg-[#F7C24A] focus-visible:ring-3 focus-visible:ring-ink/40 focus-visible:outline-none sm:px-7"
+          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-gold px-6 text-base font-semibold text-ink transition-colors hover:bg-[#F7C24A] motion-safe:active:scale-[0.98] sm:px-8"
         >
           <Search aria-hidden className="size-4 sm:hidden" />
           <span className="sr-only sm:not-sr-only">Search</span>
@@ -183,7 +184,7 @@ export function ModuleSearch({
         role="listbox"
         aria-label="Matching modules"
         hidden={!showList || results.length === 0}
-        className="absolute inset-x-0 top-full z-30 mt-2 max-h-[min(22rem,60vh)] overflow-auto rounded-card border bg-surface p-1.5 shadow-lift"
+        className="absolute inset-x-0 top-full z-30 mt-2 max-h-[min(22rem,60vh)] overflow-auto rounded-card border bg-surface p-2 shadow-lift"
       >
         {results.map((c, i) => (
           <li
@@ -195,20 +196,20 @@ export function ModuleSearch({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => openCourse(c)}
             onMouseMove={() => setActive(i)}
-            className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 aria-selected:bg-primary-soft"
+            className="flex cursor-pointer items-center gap-4 rounded-lg px-2 py-2 aria-selected:bg-primary-soft"
           >
             <span
               aria-hidden
-              className="flex size-10 shrink-0 items-center justify-center rounded-lg font-heading text-[13px] font-bold text-ink"
+              className="flex size-10 shrink-0 items-center justify-center rounded-lg font-heading text-sm font-bold text-foreground"
               style={{ backgroundColor: c.tint }}
             >
               {c.symbol}
             </span>
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-[15px] font-semibold text-ink">
+              <span className="truncate text-base font-semibold text-foreground">
                 {c.title}
               </span>
-              <span className="truncate text-[13px] text-muted-foreground">
+              <span className="truncate text-sm text-muted-foreground">
                 {[c.code, c.university].filter(Boolean).join(" · ")}
               </span>
             </span>
@@ -216,7 +217,7 @@ export function ModuleSearch({
         ))}
       </ul>
       {showList && results.length === 0 && (
-        <p className="absolute inset-x-0 top-full z-30 mt-2 rounded-card border bg-surface px-4 py-3 text-[15px] text-muted-foreground shadow-lift">
+        <p className="absolute inset-x-0 top-full z-30 mt-2 rounded-card border bg-surface px-4 py-4 text-base text-muted-foreground shadow-lift">
           No {scope ? `${scope} ` : ""}modules match “{q.trim()}”. Try a module
           code{scope ? " or another university" : ""}.
         </p>

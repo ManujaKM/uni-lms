@@ -13,7 +13,14 @@ import { whatsappLink } from "@/config/brand";
 import { getSiteSettings } from "@/lib/settings/queries";
 
 /** "How payment works": 4 steps; the approval time comes from settings. */
-export async function PaymentSteps({ className }: { className?: string }) {
+export async function PaymentSteps({
+  className,
+  band,
+}: {
+  className?: string;
+  /** Home page band chain (alternating background, globals.css). */
+  band?: "a" | "b";
+}) {
   const { approvalHours } = await getSiteSettings();
   const steps = [
     {
@@ -38,8 +45,12 @@ export async function PaymentSteps({ className }: { className?: string }) {
     },
   ];
   return (
-    <section aria-labelledby="payment-title" className={className}>
-      <div className="mx-auto max-w-page px-4 py-16 sm:px-6 lg:py-20">
+    <section
+      aria-labelledby="payment-title"
+      data-band={band}
+      className={className}
+    >
+      <div className="mx-auto max-w-page px-4 py-16 sm:px-6 lg:py-24">
         <Reveal>
           <SectionHeading
             id="payment-title"
@@ -47,21 +58,21 @@ export async function PaymentSteps({ className }: { className?: string }) {
             title="How payment works"
           />
         </Reveal>
-        <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(({ icon: Icon, title, text }, i) => (
             <li key={title}>
               <Reveal
                 delay={i * 60}
-                className="flex h-full gap-4 rounded-card border bg-surface p-5 shadow-card lg:flex-col"
+                className="flex h-full gap-4 rounded-card border bg-surface p-6 shadow-card lg:flex-col"
               >
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
                   <Icon aria-hidden className="size-5" />
                 </span>
                 <span className="flex flex-col gap-1">
-                  <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                     Step {i + 1}
                   </span>
-                  <span className="font-heading text-base font-semibold text-ink">
+                  <span className="font-heading text-base font-semibold text-foreground">
                     {title}
                   </span>
                   <span className="text-sm text-muted-foreground">{text}</span>
@@ -70,7 +81,7 @@ export async function PaymentSteps({ className }: { className?: string }) {
             </li>
           ))}
         </ol>
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
           <Link
             href="/refund-policy"
             className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2"
@@ -83,7 +94,7 @@ export async function PaymentSteps({ className }: { className?: string }) {
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary underline underline-offset-2"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline underline-offset-2"
           >
             <MessageCircle aria-hidden className="size-4" />
             Questions? WhatsApp us

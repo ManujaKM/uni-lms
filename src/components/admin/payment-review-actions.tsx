@@ -51,7 +51,7 @@ export function PaymentReviewActions({
           className="mt-0.5 size-5 shrink-0 accent-success"
         />
         <span className="grid gap-0.5">
-          <span className="font-medium text-ink">
+          <span className="font-medium text-foreground">
             I found this deposit in our bank account
           </span>
           <span className="text-xs text-muted-foreground">

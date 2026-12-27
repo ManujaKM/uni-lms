@@ -19,7 +19,14 @@ type Sample = NonNullable<Awaited<ReturnType<typeof getHomeSampleLesson>>>;
  * (home_sample). Hidden when none is chosen or it is no longer a free preview.
  * Title and course are cached; the Bunny embed URL is signed per request.
  */
-export async function SampleLesson({ className }: { className?: string }) {
+export async function SampleLesson({
+  className,
+  band,
+}: {
+  className?: string;
+  /** Home page band chain (alternating background, globals.css). */
+  band?: "a" | "b";
+}) {
   const { homeSample } = await getSiteSettings();
   if (!homeSample.lesson_id) return null;
   const sample = await getHomeSampleLesson(homeSample.lesson_id);
@@ -27,61 +34,75 @@ export async function SampleLesson({ className }: { className?: string }) {
   const { course } = sample;
 
   return (
-    <section aria-labelledby="sample-title" className={className}>
-      <div className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)] items-center gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12 lg:py-24">
-        <Reveal className="lg:order-2">
+    <section
+      aria-labelledby="sample-title"
+      data-band={band}
+      className={className}
+    >
+      <div className="mx-auto max-w-page px-4 py-16 sm:px-6 lg:py-24">
+        <Reveal>
           <SectionHeading
             id="sample-title"
             eyebrow="Free sample"
             title="Try a real lesson — free"
           />
-          <p className="mt-5 font-heading text-lg font-semibold text-ink">
-            {course.code ? `${course.code} · ` : ""}
-            {course.title}
-          </p>
-          <p className="mt-1 text-[15px] text-muted-foreground">
-            {sample.lessonTitle} · {course.university}
-          </p>
-          {homeSample.points.length > 0 && (
-            <>
-              <p className="mt-6 text-sm font-semibold tracking-wide text-ink uppercase">
-                What you&apos;ll learn
-              </p>
-              <ul className="mt-3 flex flex-col gap-3">
-                {homeSample.points.map((point) => (
-                  <li key={point} className="flex gap-3 text-[15px] text-ink">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
-                      <Check aria-hidden className="size-3" strokeWidth={3} />
-                    </span>
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href={`/courses/${course.slug}`}
-              className={buttonVariants({ variant: "secondary", size: "lg" })}
-            >
-              Watch more free previews
-              <ArrowRight aria-hidden />
-            </Link>
-            <Link
-              href={enrollPath(course.slug)}
-              className={buttonVariants({ size: "lg" })}
-            >
-              Enroll
-            </Link>
-          </div>
         </Reveal>
-        <Reveal className="lg:order-1">
-          <div className="rounded-band border bg-surface p-2 shadow-lift sm:p-3">
-            <Suspense fallback={<PlayerPoster sample={sample} />}>
-              <SamplePlayer sample={sample} />
-            </Suspense>
-          </div>
-        </Reveal>
+        <div className="mt-12 grid grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12">
+          <Reveal className="lg:order-2">
+            <p className="font-heading text-lg font-semibold text-foreground">
+              {course.code ? `${course.code} · ` : ""}
+              {course.title}
+            </p>
+            <p className="mt-1 text-base text-muted-foreground">
+              {sample.lessonTitle} · {course.university}
+            </p>
+            {homeSample.points.length > 0 && (
+              <>
+                <p className="mt-6 text-sm font-semibold tracking-wide text-foreground uppercase">
+                  What you&apos;ll learn
+                </p>
+                <ul className="mt-4 flex flex-col gap-4">
+                  {homeSample.points.map((point) => (
+                    <li
+                      key={point}
+                      className="flex gap-4 text-base text-foreground"
+                    >
+                      <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+                        <Check aria-hidden className="size-3" strokeWidth={3} />
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+              <Link
+                href={`/courses/${course.slug}`}
+                className={buttonVariants({ variant: "secondary", size: "lg" })}
+              >
+                Watch more free previews
+                <ArrowRight aria-hidden />
+              </Link>
+              <Link
+                href={enrollPath(course.slug)}
+                className={cn(
+                  buttonVariants({ size: "lg" }),
+                  "w-full sm:w-auto",
+                )}
+              >
+                Enroll
+              </Link>
+            </div>
+          </Reveal>
+          <Reveal className="lg:order-1">
+            <div className="rounded-band border bg-surface p-2 shadow-lift sm:p-4">
+              <Suspense fallback={<PlayerPoster sample={sample} />}>
+                <SamplePlayer sample={sample} />
+              </Suspense>
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -114,7 +135,7 @@ function PlayerPoster({
         aria-hidden
         className="relative flex size-16 items-center justify-center rounded-full bg-white shadow-lift"
       >
-        <Play className="ml-1 size-7 fill-primary text-primary" />
+        <Play className="ml-1 size-7 fill-navy text-navy" />
       </span>
       <span className="relative px-6 text-center text-sm font-semibold text-white/90">
         {sample.lessonTitle}
@@ -122,7 +143,7 @@ function PlayerPoster({
     </>
   );
   const box =
-    "relative flex aspect-video flex-col items-center justify-center gap-3 overflow-hidden rounded-card bg-ink";
+    "relative flex aspect-video flex-col items-center justify-center gap-4 overflow-hidden rounded-card bg-ink";
   return link ? (
     <Link
       href={`/courses/${sample.course.slug}/preview/${sample.lessonId}`}

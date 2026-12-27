@@ -25,7 +25,7 @@ export function Watermark({ text }: { text: string }) {
     >
       <span
         style={{ top: `${pos.top}%`, left: `${pos.left}%` }}
-        className="absolute rounded px-2 py-1 text-xs font-medium whitespace-nowrap text-white/45 transition-[top,left] duration-[2500ms] ease-in-out [text-shadow:0_1px_2px_rgb(0_0_0/0.7)] sm:text-sm"
+        className="absolute rounded px-2 py-1 text-sm font-medium whitespace-nowrap text-white/45 transition-[top,left] duration-[2500ms] ease-in-out [text-shadow:0_1px_2px_rgb(0_0_0/0.7)] sm:text-sm"
       >
         {text}
       </span>

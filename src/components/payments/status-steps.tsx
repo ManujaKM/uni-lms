@@ -41,7 +41,7 @@ export function StatusSteps({
   return (
     <ol className="grid gap-0" aria-label="Payment status">
       {steps.map((step, i) => (
-        <li key={step.label} className="relative flex gap-3 pb-5 last:pb-0">
+        <li key={step.label} className="relative flex gap-4 pb-6 last:pb-0">
           {i < steps.length - 1 && (
             <span
               aria-hidden
@@ -66,9 +66,9 @@ export function StatusSteps({
             {step.state === "done" && <CheckIcon className="size-4" />}
             {step.state === "current" && <ClockIcon className="size-4" />}
             {step.state === "failed" && <XIcon className="size-4" />}
-            {step.state === "todo" && <span className="text-xs">{i + 1}</span>}
+            {step.state === "todo" && <span className="text-sm">{i + 1}</span>}
           </span>
-          <div className="grid gap-0.5 pt-1">
+          <div className="grid gap-1 pt-1">
             <p
               className={cn(
                 "text-sm font-medium",
@@ -88,7 +88,7 @@ export function StatusSteps({
               </span>
             </p>
             {step.detail && (
-              <p className="text-xs text-muted-foreground">{step.detail}</p>
+              <p className="text-sm text-muted-foreground">{step.detail}</p>
             )}
           </div>
         </li>

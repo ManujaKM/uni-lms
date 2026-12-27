@@ -16,7 +16,9 @@ export default async function AdminLeadsPage() {
     <div className="grid gap-6 pt-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-ink">Leads</h1>
+          <h1 className="font-heading text-2xl font-bold text-foreground">
+            Leads
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             People who asked for the free resource on the home page (newest
             first{leads.length === SHOWN ? `, latest ${SHOWN} shown` : ""}).
@@ -67,7 +69,9 @@ export default async function AdminLeadsPage() {
                   <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                     {formatDateTime(l.created_at)}
                   </td>
-                  <td className="px-4 py-3 font-medium text-ink">{l.name}</td>
+                  <td className="px-4 py-3 font-medium text-foreground">
+                    {l.name}
+                  </td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <a
                       href={`https://wa.me/${l.phone.replace(/\D/g, "")}`}

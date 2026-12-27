@@ -36,7 +36,7 @@ async function Preview({
     <>
       <Link
         href={`/courses/${slug}`}
-        className="inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-medium text-muted-foreground hover:text-ink"
+        className="inline-flex min-h-11 items-center gap-2 self-start text-base font-medium text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft aria-hidden className="size-4" /> Back to course
       </Link>
@@ -45,15 +45,13 @@ async function Preview({
           Free preview
         </Badge>
         <h1 className="text-title">{lesson.title}</h1>
-        <p className="text-[15px] text-muted-foreground">
-          {detail.course.title}
-        </p>
+        <p className="text-base text-muted-foreground">{detail.course.title}</p>
       </div>
 
       {media?.kind === "video" ? (
         <PreviewPlayer src={media.src} title={lesson.title} />
       ) : media?.kind === "pdf" ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <iframe
             src={media.url}
             title={lesson.title}
@@ -73,14 +71,14 @@ async function Preview({
           </a>
         </div>
       ) : (
-        <div className="flex aspect-video items-center justify-center rounded-card border border-dashed bg-surface p-6 text-center text-[15px] text-muted-foreground">
+        <div className="flex aspect-video items-center justify-center rounded-card border border-dashed bg-surface p-6 text-center text-base text-muted-foreground">
           This preview isn&apos;t available yet. Please check back soon.
         </div>
       )}
 
-      <div className="flex flex-col gap-4 rounded-card bg-primary p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-card bg-navy p-6 text-white sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-heading text-xl font-semibold">Like it?</p>
+          <p className="font-heading text-h3 font-semibold">Like it?</p>
           <p className="text-white/85">
             Enroll to unlock every lesson for 6 months ·{" "}
             {formatLkr(detail.course.price_lkr)}
@@ -101,7 +99,7 @@ export default function PreviewPage(
   props: PageProps<"/courses/[slug]/preview/[lessonId]">,
 ) {
   return (
-    <section className="mx-auto flex max-w-4xl flex-col gap-5 px-4 py-8 sm:px-6 lg:py-12">
+    <section className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6 lg:py-12">
       <Suspense fallback={<Skeleton className="aspect-video rounded-card" />}>
         <Preview {...props} />
       </Suspense>

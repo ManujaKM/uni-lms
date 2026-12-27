@@ -42,7 +42,7 @@ async function Review({ params }: PageProps<"/admin/payments/[paymentId]">) {
           <p className="text-xs font-semibold tracking-wide text-primary uppercase">
             Review payment
           </p>
-          <h1 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          <h1 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             <span className="font-mono">{payment.reference_code}</span>
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -67,7 +67,7 @@ async function Review({ params }: PageProps<"/admin/payments/[paymentId]">) {
 
           {payment.status === "pending" ? (
             <section aria-label="Decision" className="grid gap-2 border-t pt-5">
-              <h2 className="font-heading text-lg font-semibold text-ink">
+              <h2 className="font-heading text-lg font-semibold text-foreground">
                 Decision
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -279,7 +279,7 @@ export default function ReviewPaymentPage(
     <div className="grid gap-4 pt-4">
       <Link
         href="/admin/payments"
-        className="inline-flex min-h-11 items-center gap-1 justify-self-start text-sm font-medium text-muted-foreground hover:text-ink"
+        className="inline-flex min-h-11 items-center gap-1 justify-self-start text-sm font-medium text-muted-foreground hover:text-foreground"
       >
         <ArrowLeftIcon aria-hidden className="size-4" /> All payments
       </Link>

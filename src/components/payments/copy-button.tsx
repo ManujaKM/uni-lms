@@ -2,6 +2,7 @@
 
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 
@@ -10,6 +11,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
+    const name = label.charAt(0).toUpperCase() + label.slice(1);
     try {
       await navigator.clipboard.writeText(value);
     } catch {
@@ -21,9 +23,14 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
       el.style.opacity = "0";
       document.body.append(el);
       el.select();
-      document.execCommand("copy");
+      const ok = document.execCommand("copy");
       el.remove();
+      if (!ok) {
+        toast.error(`Couldn't copy the ${label}. Please copy it by hand.`);
+        return;
+      }
     }
+    toast.success(`${name} copied`, { id: `copy-${label}` });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
@@ -33,7 +40,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
       type="button"
       variant="secondary"
       onClick={copy}
-      className="h-11 shrink-0 px-3"
+      className="h-11 shrink-0 px-4"
       aria-label={copied ? `${label} copied` : `Copy ${label}`}
     >
       {copied ? <CheckIcon /> : <CopyIcon />}

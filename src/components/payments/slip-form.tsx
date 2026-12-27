@@ -9,6 +9,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import {
   Field,
@@ -74,6 +75,13 @@ export function SlipForm({
   );
   const fe = state.fieldErrors;
   const v = state.values;
+
+  // Errors also show as a toast (the inline alert stays for screen readers).
+  useEffect(() => {
+    if (state.error) toast.error(state.error);
+    else if (state.fieldErrors)
+      toast.error("Please check the highlighted fields.");
+  }, [state]);
 
   // The file lives in state (not the input) so it survives a failed submit,
   // when React resets the form. It is added to the form data on submit.
@@ -148,7 +156,7 @@ export function SlipForm({
           });
         }
       }}
-      className="grid gap-5"
+      className="grid gap-6"
       noValidate
     >
       <FormAlert error={state.error} />
@@ -158,7 +166,7 @@ export function SlipForm({
       <div className="grid gap-2" id="slip-picker">
         <Label id="slip-label">Deposit slip</Label>
         {file ? (
-          <div className="flex items-center gap-3 rounded-card border border-primary/30 bg-primary-soft/60 p-3">
+          <div className="flex items-center gap-4 rounded-card border border-primary/30 bg-primary-soft/60 p-4">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element -- local blob preview
               <img
@@ -178,10 +186,10 @@ export function SlipForm({
               >
                 {file.name}
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {formatSize(file.size)}
               </p>
-              <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-success">
+              <span className="mt-1 flex items-center gap-1 text-sm font-medium text-success">
                 <CheckCircle2Icon aria-hidden className="size-3.5" /> Ready to
                 submit
               </span>
@@ -200,7 +208,7 @@ export function SlipForm({
         ) : (
           <div
             className={cn(
-              "grid gap-3 rounded-card border-2 border-dashed bg-surface p-5 transition-colors sm:grid-cols-2 sm:p-6",
+              "grid gap-4 rounded-card border-2 border-dashed bg-surface p-6 transition-colors sm:grid-cols-2 sm:p-6",
               dragging && "border-primary bg-primary-soft",
               slipError && !dragging && "border-danger/60",
             )}
@@ -226,7 +234,7 @@ export function SlipForm({
               <span className="flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
                 <UploadIcon aria-hidden className="size-5" />
               </span>
-              <p className="font-medium text-ink">
+              <p className="font-medium text-foreground">
                 {dragging ? "Drop your slip here" : "Drag your slip here"}
               </p>
               <p className="text-sm text-muted-foreground">or</p>
@@ -267,7 +275,7 @@ export function SlipForm({
             </label>
             <p
               id="slip-hint"
-              className="text-center text-xs text-muted-foreground sm:col-span-2"
+              className="text-center text-sm text-muted-foreground sm:col-span-2"
             >
               {preparing ? (
                 <span className="inline-flex items-center gap-1">
@@ -286,7 +294,7 @@ export function SlipForm({
         />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <Field
           label="Deposit date"
           name="depositDate"
@@ -319,7 +327,7 @@ export function SlipForm({
             <label
               key={m.value}
               className={cn(
-                "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border bg-surface p-3 text-sm transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+                "flex min-h-14 cursor-pointer items-center gap-4 rounded-lg border bg-surface p-4 text-sm transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
                 method === m.value
                   ? "border-primary bg-primary-soft"
                   : "hover:border-primary/40",
@@ -335,7 +343,7 @@ export function SlipForm({
               />
               <span className="grid">
                 <span className="font-medium">{m.label}</span>
-                <span className="text-xs text-muted-foreground">{m.hint}</span>
+                <span className="text-sm text-muted-foreground">{m.hint}</span>
               </span>
             </label>
           ))}

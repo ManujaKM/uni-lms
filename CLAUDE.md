@@ -356,6 +356,28 @@ other users' payments, enrollments, progress, sessions or profiles.
   Animations use `motion-safe:` and stop under reduced motion.
 - Icons and the Open Graph image are generated from the mark (`app/icon.tsx`,
   `app/apple-icon.tsx`, `app/opengraph-image.tsx`, font in `assets/fonts/`).
+- **UI polish rules (Dec 2026).** Spacing only from 1, 2, 4, 6, 8, 12, 16, 24. Five type levels: `text-display`
+  (56/36), `text-title` (36/28), `text-h3` (22px), body `text-base`/`text-lg`, small `text-sm`; muted text
+  `muted-foreground`. `cn()` (`lib/utils.ts`, `createCn`) knows these sizes, so `cn("text-title text-white")` is safe now.
+  Gold only for badges, highlights, the hero underline, eyebrow pills (`eyebrowClass()` in `section-heading.tsx`) and at
+  most one CTA per screen (hero Search, final CTA band). Feature-list icons: `size-5` lucide in a `size-10` soft circle
+  (lucide stroke is 1.75 globally). **Focus:** one unlayered `:focus-visible` rule in globals.css (2px gold outline,
+  2px offset, navy inner edge in light mode); opt out with `data-focus="none"`, whole-card links use `.focus-card` +
+  `data-card-link`. Buttons press to 0.98 and show a not-allowed cursor when disabled.
+- **Dark mode:** next-themes (`components/theme/`, class `.dark` on `<html>`, storage key `modulo:theme`); toggle in the
+  header (`ThemeMenu`) and the mobile drawer (`ThemeToggle`). Dark tokens in the `.dark` block of globals.css. Use
+  `text-foreground` (not `text-ink`) for body text; `text-ink` only on gold. `bg-navy`/`text-navy` stay navy in both
+  themes (CTA band, auth panel, announcement bar). Small text on `bg-primary` uses `text-primary-foreground`.
+- **Course covers:** `components/courses/course-cover.tsx` (`CourseCover`, `CoverBackdrop`): SVG pattern per subject
+  (symbol map, then title keywords, else dots) in the course tint; used on course cards, the course page hero and
+  dashboard cards.
+- **Header:** active link has a gold underline (`nav-links.tsx`, client, inside Suspense); "Courses" is a mega-menu on
+  desktop (`courses-menu.tsx`, columns per year · semester from `lib/courses/menu.ts`) and an accordion in the drawer.
+- **Home bands:** sections carry `data-band="a" | "b" | "dark"` and globals.css alternates white/grey by position
+  (`:nth-child(odd of …)`), so sections that hide themselves never break the rhythm. No borders between bands.
+- **Toasts:** sonner (`components/theme/toaster.tsx`); `ToastOnMount` for toasts after a redirect (`?submitted=1`).
+- Phones: /courses filters open in a bottom sheet with Apply; featured courses are a scroll-snap carousel with dots
+  (`featured-carousel.tsx`); main CTAs are `w-full sm:w-auto`.
 - Never show fake social proof (testimonials, ratings, student counts).
 - Status pages: `app/not-found.tsx`, `app/error.tsx`, `app/global-error.tsx` (error files get
   `{ error, retry }` in this Next version, not `reset`), shared `components/feedback/status-page.tsx`.
@@ -364,8 +386,6 @@ other users' payments, enrollments, progress, sessions or profiles.
   so only request-time pieces swap in (no layout shift).
 - Accessibility bar: axe WCAG 2.1 AA clean, text contrast ≥ 4.5:1 (check new token pairs),
   tap targets ≥ 44px on phones (`icon-sm` buttons are 44px below `sm`), no horizontal scroll at 390px.
-- `cn()` (tailwind-merge) drops `text-display`/`text-title`/`text-lead` when combined with a
-  text colour; use plain template strings for those.
 
 ## Coding rules
 

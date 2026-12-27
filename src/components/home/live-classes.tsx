@@ -22,11 +22,22 @@ const TIME = new Intl.DateTimeFormat("en-GB", {
  * Next 3 live lessons (public parts only: no join links). Hidden when none are
  * scheduled. Times are shown in Sri Lanka time.
  */
-export async function LiveClasses({ className }: { className?: string }) {
+export async function LiveClasses({
+  className,
+  band,
+}: {
+  className?: string;
+  /** Home page band chain (alternating background, globals.css). */
+  band?: "a" | "b";
+}) {
   const classes = await getUpcomingLiveClasses(3);
   if (classes.length === 0) return null;
   return (
-    <section aria-labelledby="live-title" className={className}>
+    <section
+      aria-labelledby="live-title"
+      data-band={band}
+      className={className}
+    >
       <div className="mx-auto max-w-page px-4 py-16 sm:px-6 lg:py-24">
         <Reveal>
           <SectionHeading
@@ -36,7 +47,7 @@ export async function LiveClasses({ className }: { className?: string }) {
             description="Revision classes on Zoom or Meet. Recordings are added to the course afterwards."
           />
         </Reveal>
-        <ul className="mt-10 grid gap-4 md:grid-cols-3">
+        <ul className="mt-12 grid gap-4 md:grid-cols-3">
           {classes.map((c, i) => {
             const at = new Date(c.live_at);
             return (
@@ -44,7 +55,7 @@ export async function LiveClasses({ className }: { className?: string }) {
                 <Reveal delay={i * 60} className="h-full">
                   <Link
                     href={`/courses/${c.course_slug}`}
-                    className="flex h-full card-lift flex-col gap-3 rounded-card border bg-surface p-5 shadow-card focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
+                    className="flex h-full card-lift flex-col gap-4 rounded-card border bg-surface p-6 shadow-card focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
                   >
                     <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
                       <CalendarClock aria-hidden className="size-4" />
@@ -52,14 +63,14 @@ export async function LiveClasses({ className }: { className?: string }) {
                         {DAY.format(at)} · {TIME.format(at)}
                       </time>
                     </span>
-                    <span className="font-heading text-lg leading-snug font-semibold text-ink">
+                    <span className="font-heading text-lg leading-snug font-semibold text-foreground">
                       {c.lesson_title}
                     </span>
-                    <span className="text-[15px] text-muted-foreground">
+                    <span className="text-base text-muted-foreground">
                       {c.course_code ? `${c.course_code} · ` : ""}
                       {c.course_title}
                     </span>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[13px] text-muted-foreground">
+                    <span className="mt-auto inline-flex items-center gap-2 pt-2 text-sm text-muted-foreground">
                       <Lock aria-hidden className="size-3.5" />
                       Enrolled students get the link
                     </span>

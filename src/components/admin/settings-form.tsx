@@ -26,7 +26,7 @@ function Group({
 }) {
   return (
     <fieldset className="grid gap-4 rounded-xl border p-4 sm:p-5">
-      <legend className="px-1 font-heading text-lg font-semibold text-ink">
+      <legend className="px-1 font-heading text-lg font-semibold text-foreground">
         {title}
       </legend>
       <p className="-mt-2 text-sm text-muted-foreground">{description}</p>

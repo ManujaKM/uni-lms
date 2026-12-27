@@ -34,10 +34,10 @@ export async function InlinePreview({
         )}
       </span>
       <div className="flex-1">
-        <p className="font-heading text-lg font-semibold text-ink">
+        <p className="font-heading text-lg font-semibold text-foreground">
           {lesson.title}
         </p>
-        <p className="text-[15px] text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           {lesson.type === "pdf"
             ? "Free PDF notes from this course."
             : "Free preview lesson."}

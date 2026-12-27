@@ -24,7 +24,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 rounded-card border border-dashed border-[#CBD1E1] bg-surface px-6 py-10 text-center",
+        "flex flex-col items-center gap-4 rounded-card border border-dashed border-input bg-surface px-6 py-12 text-center",
         className,
       )}
     >
@@ -33,16 +33,16 @@ export function EmptyState({
           <Icon aria-hidden className="size-6" />
         </span>
       )}
-      <Heading className="font-heading text-lg font-semibold text-ink">
+      <Heading className="font-heading text-lg font-semibold text-foreground">
         {title}
       </Heading>
       {description && (
-        <p className="max-w-md text-[15px] text-muted-foreground">
+        <p className="max-w-md text-base text-muted-foreground">
           {description}
         </p>
       )}
       {action && (
-        <div className="mt-2 flex flex-wrap justify-center gap-3">{action}</div>
+        <div className="mt-2 flex flex-wrap justify-center gap-4">{action}</div>
       )}
     </div>
   );

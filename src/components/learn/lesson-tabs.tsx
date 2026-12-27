@@ -63,17 +63,17 @@ export function LessonTabs({ tabs }: { tabs: LessonTab[] }) {
               onClick={() => setActive(tab.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                "-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                 selected
                   ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-ink",
+                  : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
               {tab.label}
               {tab.count !== undefined && tab.count > 0 && (
                 <span
                   className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[11px] leading-none font-semibold",
+                    "rounded-full px-2 py-1 text-sm leading-none font-semibold",
                     selected
                       ? "bg-primary-soft text-primary"
                       : "bg-muted text-muted-foreground",

@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Soft wave between two sections. Its fill is `currentColor`: give it the
- * colour of the section it leads into (text-surface, text-ink, text-background)
+ * colour of the section it leads into (text-surface, text-foreground, text-background)
  * and put it at the bottom of the section above.
  */
 export function WaveDivider({

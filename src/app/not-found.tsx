@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { StatusPage } from "@/components/feedback/status-page";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -18,7 +19,10 @@ export default function NotFound() {
       description="The link may be old, or the course may have moved. Try the course list, or go back to the home page."
       actions={
         <>
-          <Link href="/courses" className={buttonVariants({ size: "lg" })}>
+          <Link
+            href="/courses"
+            className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}
+          >
             Browse courses
           </Link>
           <Link

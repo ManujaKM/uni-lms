@@ -22,7 +22,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="bg-background font-sans text-ink antialiased">
+      <body className="bg-background font-sans text-foreground antialiased">
         <main className="mx-auto flex min-h-svh max-w-xl flex-col items-center justify-center px-4 text-center">
           <p className="text-sm font-semibold tracking-widest text-primary uppercase">
             {brand.name}
@@ -36,7 +36,7 @@ export default function GlobalError({
           <button
             type="button"
             onClick={() => retry()}
-            className="mt-8 inline-flex h-12 items-center rounded-lg bg-primary px-6 font-medium text-white hover:bg-primary-hover"
+            className="mt-8 inline-flex h-12 items-center rounded-lg bg-primary px-6 font-medium text-primary-foreground hover:bg-primary-hover"
           >
             Try again
           </button>

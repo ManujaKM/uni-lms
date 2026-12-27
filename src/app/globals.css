@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Header over a dark photo hero: a page marks its hero with data-header-overlay;
    until the page is scrolled (header[data-scrolled]) the header is transparent
@@ -24,6 +24,9 @@
 
   /* Brand palette */
   --color-ink: var(--ink);
+  /* Fixed brand navy: stays navy in dark mode (CTA band, auth panel, bars). */
+  --color-navy: #1e3a8a;
+  --color-navy-deep: #172e6e;
   --color-surface: var(--surface);
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
@@ -78,10 +81,13 @@
   --radius-band: 24px;
 
   /* Shadows */
-  --shadow-card:
-    0 1px 2px rgb(11 21 51 / 0.04), 0 2px 8px -2px rgb(11 21 51 / 0.06);
-  --shadow-lift:
-    0 2px 4px rgb(11 21 51 / 0.04), 0 14px 32px -8px rgb(11 21 51 / 0.16);
+  /* Two shadows only: card (resting) and lift (hover, menus, dialogs). */
+  --shadow-card: var(--elev-card);
+  --shadow-lift: var(--elev-lift);
+
+  /* h3 level (22px); display/title/lead are utilities below. */
+  --text-h3: 22px;
+  --text-h3--line-height: 1.3;
 
   /* Page content width (home sections, header, footer): 1200px */
   --container-page: 75rem;
@@ -196,11 +202,56 @@
   --input: #d3d8e5;
   --ring: var(--primary);
   --radius: 10px;
+  --skeleton: #e8ebf3;
+  /* Inner edge of the gold focus ring, so it stays visible on white (gold alone is 1.8:1). */
+  --focus-halo: var(--primary);
+  --elev-card:
+    0 1px 2px rgb(11 21 51 / 0.04), 0 2px 8px -2px rgb(11 21 51 / 0.06);
+  --elev-lift:
+    0 2px 4px rgb(11 21 51 / 0.04), 0 14px 32px -8px rgb(11 21 51 / 0.16);
+}
+
+/* Dark theme (next-themes puts .dark on <html>). Contrast checked: text
+   #E6EAF5 13.5:1 and muted #A9B3CC 7.8:1 on surfaces, primary #6E8BFF 5.3:1. */
+.dark {
+  color-scheme: dark;
+  --primary: #6e8bff;
+  --primary-hover: #8da4ff;
+  --primary-soft: #16224b;
+  --primary-foreground: #0b1533;
+  --gold: #f5b524;
+  --gold-soft: #3a2c0c;
+  --gold-foreground: #f7c55a;
+  /* Dark bands sit a step below the page background. */
+  --ink: #070e26;
+  --on-dark: #c7d0e8;
+  --surface: #121e42;
+  --success: #4cc77e;
+  --success-soft: #0f2f22;
+  --warning: #f2a14a;
+  --warning-soft: #35230e;
+  --danger: #ff8a7a;
+  --danger-soft: #3a1717;
+
+  --background: #0b1533;
+  --foreground: #e6eaf5;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --muted: #18244d;
+  --muted-foreground: #a9b3cc;
+  --accent-foreground: #c9d4ff;
+  --border: #26335f;
+  --input: #33416f;
+  --skeleton: #1c2955;
+  --focus-halo: transparent;
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px -2px rgb(0 0 0 / 0.35);
+  --elev-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 14px 32px -8px rgb(0 0 0 / 0.55);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   html {
     @apply scroll-smooth font-sans;
@@ -213,7 +264,7 @@
   h2,
   h3,
   h4 {
-    @apply font-heading tracking-tight text-ink;
+    @apply font-heading tracking-tight text-foreground;
     text-wrap: balance;
   }
   /* No motion at all for people who ask for less. */
@@ -406,4 +457,54 @@ body:has(#splash:not([data-skip])) .hero-underline {
   body[data-mobile-cta] [data-whatsapp-fab] {
     display: none;
   }
+}
+
+/* Focus: one style for every button, link and field. Unlayered so it beats
+   the outline-none / ring utilities left in components. A 2px gold outline with
+   a 2px offset; the offset is filled with navy in light mode (gold alone on
+   white is too faint). Elements that show focus another way opt out with
+   data-focus="none" (and style it themselves). */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-halo);
+}
+[data-focus="none"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+/* Whole-card links: the card shows the ring when its title link is focused. */
+.focus-card:has([data-card-link]:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-halo);
+}
+
+/* lucide icons: 1.75 stroke unless a component asks for another width. */
+.lucide[stroke-width="2"] {
+  stroke-width: 1.75;
+}
+
+/* Scroll-snap carousels: no scrollbar (dots show the position). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Home page bands (app/page.tsx): sections alternate white / light grey by
+   position among the sections that actually render (some hide themselves
+   when empty). Chain "a" runs before the dark band, chain "b" after it, so
+   the section after the dark band is always white. */
+[data-band] {
+  background-color: var(--surface);
+}
+[data-band="a"]:nth-child(even of [data-band="a"]),
+[data-band="b"]:nth-child(even of [data-band="b"]) {
+  background-color: var(--background);
+}
+[data-band="dark"] {
+  background-color: var(--ink);
+  color: #fff;
 }

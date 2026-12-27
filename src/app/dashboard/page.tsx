@@ -161,12 +161,12 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
             <li
               key={c.courseId}
               data-testid="ended-course"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-card border bg-surface p-4"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-card border bg-surface p-4"
             >
               <div>
-                <p className="font-medium text-ink">{c.title}</p>
+                <p className="font-medium text-foreground">{c.title}</p>
                 {c.expiresAt && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Ended on {formatDate(c.expiresAt)}
                   </p>
                 )}
@@ -186,14 +186,14 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
   return (
     // Wider than other pages (7xl): the admin course table needs room beside
     // the announcements column.
-    <section className="mx-auto grid w-full max-w-7xl gap-4 px-4 pt-6 pb-10 sm:px-6">
+    <section className="mx-auto grid w-full max-w-7xl gap-4 px-4 pt-6 pb-12 sm:px-6">
       {message && <FormAlert message={message} />}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          <h1 className="text-title text-foreground">
             Hi{firstName ? `, ${firstName}` : ""} 👋
           </h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
             {isAdmin ? (
               <span>Admin · you can open every course</span>
             ) : (
@@ -230,18 +230,18 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
       {cont && contCourse && (
         <section
           aria-labelledby="continue"
-          className="relative overflow-hidden rounded-card bg-ink px-5 py-4 text-white"
+          className="relative overflow-hidden rounded-card bg-ink px-6 py-4 text-white"
           data-testid="continue-learning"
         >
           <div
             aria-hidden
             className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-gold/20 blur-3xl"
           />
-          <div className="relative flex flex-wrap items-center justify-between gap-3">
-            <div className="grid min-w-0 gap-0.5">
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div className="grid min-w-0 gap-1">
               <h2
                 id="continue"
-                className="text-xs font-semibold tracking-wide text-on-dark uppercase"
+                className="text-sm font-semibold tracking-wide text-on-dark uppercase"
               >
                 Continue learning
               </h2>
@@ -264,7 +264,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
       )}
 
       <ul
-        className="grid gap-3 sm:grid-cols-3"
+        className="grid gap-4 sm:grid-cols-3"
         aria-label={isAdmin ? "Courses at a glance" : "Your progress"}
       >
         {isAdmin ? (
@@ -310,14 +310,14 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
       </ul>
 
       {updates.length > 0 && (
-        <section aria-labelledby="payments" className="grid gap-3">
+        <section aria-labelledby="payments" className="grid gap-4">
           <h2
             id="payments"
-            className="font-heading text-lg font-semibold text-ink"
+            className="font-heading text-lg font-semibold text-foreground"
           >
             Payments
           </h2>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {updates.map((p) => (
               <PaymentCard key={p.id} payment={p} />
             ))}
@@ -332,7 +332,7 @@ async function DashboardContent({ searchParams }: PageProps<"/dashboard">) {
       >
         <h2
           id="my-courses-heading"
-          className="font-heading text-lg font-semibold text-ink"
+          className="font-heading text-lg font-semibold text-foreground"
         >
           {isAdmin ? "All courses" : "My courses"}
         </h2>
@@ -402,18 +402,18 @@ function StatTile({
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
         {icon}
       </span>
-      <span className="grid min-w-0 gap-0.5">
+      <span className="grid min-w-0 gap-1">
         <span className="text-sm text-muted-foreground">{label}</span>
         <span
           className={cn(
-            "font-heading font-semibold text-ink",
-            small ? "text-base leading-snug" : "text-2xl leading-none",
+            "font-heading font-semibold text-foreground",
+            small ? "text-base leading-snug" : "text-h3 leading-none",
           )}
         >
           {value}
         </span>
         {detail && (
-          <span className="truncate text-xs text-muted-foreground">
+          <span className="truncate text-sm text-muted-foreground">
             {detail}
           </span>
         )}
@@ -421,7 +421,7 @@ function StatTile({
     </>
   );
   const cls =
-    "flex h-full items-center gap-3 rounded-card border bg-surface px-4 py-2.5 shadow-card";
+    "flex h-full items-center gap-4 rounded-card border bg-surface px-4 py-2 shadow-card";
   return (
     <li>
       {href ? (
@@ -441,18 +441,18 @@ function PaymentCard({ payment }: { payment: DashboardPayment }) {
     <article
       data-testid="payment-card"
       className={cn(
-        "grid gap-4 rounded-card border bg-surface p-5 shadow-card",
+        "grid gap-4 rounded-card border bg-surface p-6 shadow-card",
         rejected ? "border-danger/40" : "border-warning/30",
       )}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-heading font-semibold text-ink">
+          <p className="font-heading font-semibold text-foreground">
             {payment.course.title}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Reference{" "}
-            <span className="font-mono font-medium text-ink">
+            <span className="font-mono font-medium text-foreground">
               {payment.reference_code}
             </span>{" "}
             · {formatLkr(payment.amount_lkr)}
@@ -466,10 +466,10 @@ function PaymentCard({ payment }: { payment: DashboardPayment }) {
 
       {rejected ? (
         <>
-          <div className="flex gap-2 rounded-lg bg-danger-soft p-3 text-sm text-ink">
+          <div className="flex gap-2 rounded-lg bg-danger-soft p-4 text-sm text-foreground">
             <TriangleAlertIcon
               aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-danger"
+              className="mt-1 size-4 shrink-0 text-danger"
             />
             <p>
               <span className="font-medium">Reason: </span>
@@ -478,7 +478,7 @@ function PaymentCard({ payment }: { payment: DashboardPayment }) {
           </div>
           <Link
             href={enrollPath(payment.course.slug)}
-            className={buttonVariants()}
+            className={cn(buttonVariants(), "w-full sm:w-auto")}
           >
             Upload a new slip
           </Link>

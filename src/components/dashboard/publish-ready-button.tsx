@@ -38,7 +38,7 @@ export function PublishReadyButton({
         id={hintId}
         role="status"
         className={cn(
-          "text-xs",
+          "text-sm",
           state.error ? "text-danger" : "text-muted-foreground",
           // Until something happens the hint is only for screen readers
           // (and the button's tooltip), to keep the header tidy.

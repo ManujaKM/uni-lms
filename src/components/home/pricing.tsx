@@ -66,7 +66,14 @@ function minPrice(courses: Course[]) {
 }
 
 /** Three plans with prices from the published catalogue and the bundle % from settings. */
-export async function Pricing({ className }: { className?: string }) {
+export async function Pricing({
+  className,
+  band,
+}: {
+  className?: string;
+  /** Home page band chain (alternating background, globals.css). */
+  band?: "a" | "b";
+}) {
   const [courses, settings] = await Promise.all([
     getPublishedCourses(),
     getSiteSettings(),
@@ -122,12 +129,15 @@ export async function Pricing({ className }: { className?: string }) {
   ];
 
   return (
-    <section aria-labelledby="pricing-title" className={className}>
+    <section
+      aria-labelledby="pricing-title"
+      data-band={band}
+      className={className}
+    >
       <div className="mx-auto max-w-page px-4 py-16 sm:px-6 lg:py-24">
         <Reveal>
           <SectionHeading
             id="pricing-title"
-            align="center"
             eyebrow="Pricing"
             title="Simple prices, per module"
             description="Every plan includes the same lessons and notes. Pay once per module, by bank deposit."
@@ -141,7 +151,7 @@ export async function Pricing({ className }: { className?: string }) {
                 className={cn(
                   "relative flex w-full flex-col rounded-card border bg-surface p-6 shadow-card",
                   plan.highlight &&
-                    "border-2 border-primary shadow-lift lg:-my-3 lg:py-9",
+                    "border-2 border-primary shadow-lift lg:-my-4 lg:py-8",
                 )}
               >
                 {plan.highlight && (
@@ -149,14 +159,14 @@ export async function Pricing({ className }: { className?: string }) {
                     Best value
                   </Badge>
                 )}
-                <h3 className="font-heading text-xl font-semibold text-ink">
+                <h3 className="font-heading text-h3 font-semibold text-foreground">
                   {plan.name}
                 </h3>
-                <p className="mt-2 text-[15px] text-muted-foreground">
+                <p className="mt-2 text-base text-muted-foreground">
                   {plan.blurb}
                 </p>
-                <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-heading text-3xl font-bold text-ink">
+                <p className="mt-6 flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-title text-foreground">
                     {plan.price}
                   </span>
                   {"was" in plan && plan.was && (
@@ -165,14 +175,14 @@ export async function Pricing({ className }: { className?: string }) {
                     </span>
                   )}
                 </p>
-                <p className="mt-6 text-sm font-semibold text-ink">
+                <p className="mt-6 text-sm font-semibold text-foreground">
                   What&apos;s included
                 </p>
-                <ul className="mt-3 flex flex-col gap-2.5">
+                <ul className="mt-4 flex flex-col gap-2">
                   {INCLUDED.map((item) => (
                     <li
                       key={item}
-                      className="flex items-center gap-2.5 text-[15px] text-ink"
+                      className="flex items-center gap-2 text-base text-foreground"
                     >
                       <Check
                         aria-hidden
@@ -183,7 +193,7 @@ export async function Pricing({ className }: { className?: string }) {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-auto flex flex-col gap-3 pt-7">
+                <div className="mt-auto flex flex-col gap-4 pt-8">
                   <Link
                     href={plan.cta.href}
                     className={buttonVariants({
@@ -195,7 +205,7 @@ export async function Pricing({ className }: { className?: string }) {
                     <ArrowRight aria-hidden />
                   </Link>
                   {"note" in plan && plan.note && (
-                    <p className="text-[13px] text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       {plan.note}{" "}
                       <a
                         href={whatsappLink("Hi! I'd like the semester bundle.")}

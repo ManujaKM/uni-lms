@@ -13,6 +13,7 @@ import {
   Search,
   Upload,
   Zap,
+  type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -20,13 +21,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import {
-  CourseGrid,
+  CourseCard,
   CourseGridSkeleton,
 } from "@/components/courses/course-card";
 import { CampusStrip } from "@/components/home/campus-strip";
 import { CourseMarquee } from "@/components/home/course-marquee";
 import { ExamCountdown } from "@/components/home/exam-countdown";
 import { FaqList, type Faq } from "@/components/home/faq-list";
+import { FeaturedCarousel } from "@/components/home/featured-carousel";
 import { LeadMagnet } from "@/components/home/lead-magnet";
 import { LiveClasses } from "@/components/home/live-classes";
 import { MobileCtaBar } from "@/components/home/mobile-cta-bar";
@@ -46,7 +48,7 @@ import { initialsOf } from "@/components/layout/nav-types";
 import { Reveal } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { eyebrowClass, SectionHeading } from "@/components/ui/section-heading";
 import { brand, whatsappLink } from "@/config/brand";
 import { BACKGROUNDS } from "@/data/photoCredits";
 import { UNIVERSITIES } from "@/lib/auth/constants";
@@ -190,30 +192,32 @@ export default function HomePage() {
         }}
       />
       <Hero />
+      {/* Bands alternate white / grey (data-band, globals.css): chain "a"
+          up to the dark band, chain "b" after it. */}
       <TrustStrip />
-      <SampleLesson className="bg-background" />
-      <CampusStrip />
-      <Suspense fallback={<div className="h-[54px] border-y bg-surface" />}>
-        <CourseMarquee />
+      <SampleLesson band="a" />
+      <CampusStrip band="a" />
+      <Suspense fallback={<div className="h-[54px]" />}>
+        <CourseMarquee band="a" />
       </Suspense>
       <Suspense fallback={<div className="h-[420px]" />}>
-        <StudyPath />
+        <StudyPath band="a" />
       </Suspense>
       <FeaturedCourses />
       <HowItWorks />
       <InsideLesson />
       <Suspense>
-        <LiveClasses />
+        <LiveClasses band="a" />
       </Suspense>
       <WhyModulo />
       <Suspense>
-        <ExamCountdown />
+        <ExamCountdown band="b" />
       </Suspense>
       <MeetTutor />
-      <Pricing className="border-t bg-background" />
-      <PaymentSteps className="bg-background" />
+      <Pricing band="b" />
+      <PaymentSteps band="b" />
       <FaqSection />
-      <LeadMagnet className="border-t bg-background" />
+      <LeadMagnet band="b" />
       <FinalCta />
       <MobileCtaBar />
     </>
@@ -229,12 +233,12 @@ function Hero() {
     >
       <HeroBackground photo={BACKGROUNDS.hero} />
       <HeroFloatingCards />
-      <div className="relative z-10 mx-auto flex w-full max-w-[880px] flex-1 flex-col items-center justify-center px-4 pt-10 pb-14 text-center sm:px-6 lg:pt-12 lg:pb-16">
-        <span className="glass-badge inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-white">
+      <div className="relative z-10 mx-auto flex w-full max-w-[880px] flex-1 flex-col items-center justify-center px-4 pt-12 pb-12 text-center sm:px-6 lg:pt-12 lg:pb-16">
+        <span className="glass-badge inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white">
           <GraduationCap aria-hidden className="size-4 text-gold" />
           For 1st &amp; 2nd year university students
         </span>
-        <h1 className="mt-6 font-heading text-[38px] leading-[1.1] font-bold tracking-tight text-balance text-white sm:text-5xl lg:text-[64px] lg:leading-[1.05]">
+        <h1 className="mt-6 text-display text-balance text-white">
           Pass your university modules with{" "}
           <span className="relative inline-block text-gold">
             confidence.
@@ -266,10 +270,10 @@ function Hero() {
             <HeroSearch />
           </Suspense>
         </div>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
           <Link
             href="/courses"
-            className="group inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-semibold text-gold underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-gold/50 focus-visible:outline-none"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-base font-semibold text-white underline-offset-4 hover:underline"
           >
             Browse all courses
             <ArrowRight
@@ -313,7 +317,7 @@ async function HeroSearch() {
     <>
       <ModuleSearch courses={searchable} universities={SEARCH_UNIVERSITIES} />
       {popular.length > 0 && (
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
           <span className="mr-1 text-sm font-medium text-[#D5DCEE]">
             Popular:
           </span>
@@ -321,7 +325,7 @@ async function HeroSearch() {
             <Link
               key={c.id}
               href={`/courses/${c.slug}`}
-              className="glass-badge inline-flex min-h-11 max-w-[16rem] items-center rounded-full px-4 text-[13px] font-medium text-white transition-colors hover:bg-white/20 focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none"
+              className="glass-badge inline-flex min-h-11 max-w-[16rem] items-center rounded-full px-4 text-sm font-medium text-white transition-colors hover:bg-white/20 focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none"
             >
               <span className="truncate">
                 {c.code ? `${c.code} ` : ""}
@@ -339,7 +343,7 @@ function HeroSearchFallback() {
   return (
     <>
       <ModuleSearch courses={[]} universities={SEARCH_UNIVERSITIES} />
-      <div className="mt-5 h-11" />
+      <div className="mt-6 h-11" />
     </>
   );
 }
@@ -347,7 +351,7 @@ function HeroSearchFallback() {
 /** Small glass notes around the centred text (xl and up only). */
 function HeroFloatingCards() {
   const card =
-    "hero-glass absolute flex items-center gap-2.5 rounded-card px-4 py-3 text-sm font-semibold text-white motion-safe:animate-hover-y";
+    "hero-glass absolute flex items-center gap-2 rounded-card px-4 py-4 text-sm font-semibold text-white motion-safe:animate-hover-y";
   return (
     <div
       aria-hidden
@@ -373,7 +377,7 @@ function HeroFloatingCards() {
         className={cn(card, "top-[60%] left-[4%]")}
         style={{ animationDelay: "-4s" }}
       >
-        <Languages className="size-4 text-gold" />
+        <Languages className="size-4 text-white/90" />
         Sinhala + English
       </div>
     </div>
@@ -382,18 +386,13 @@ function HeroFloatingCards() {
 
 function TrustStrip() {
   return (
-    <section
-      aria-label="Why students choose us"
-      className="border-b bg-surface"
-    >
-      <ul className="mx-auto grid max-w-page grid-cols-2 gap-x-4 gap-y-5 px-4 pt-4 pb-8 sm:px-6 lg:grid-cols-4">
+    <section aria-label="Why students choose us" data-band="a">
+      <ul className="mx-auto grid max-w-page grid-cols-2 gap-x-4 gap-y-6 px-4 pt-4 pb-8 sm:px-6 lg:grid-cols-4">
         {TRUST.map(({ icon: Icon, text }, i) => (
           <li key={text}>
-            <Reveal delay={i * 50} className="flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold text-ink shadow-card">
-                <Icon aria-hidden className="size-5" />
-              </span>
-              <span className="text-[15px] leading-snug font-semibold text-ink">
+            <Reveal delay={i * 50} className="flex items-center gap-4">
+              <IconCircle icon={Icon} />
+              <span className="text-base leading-snug font-semibold text-foreground">
                 {text}
               </span>
             </Reveal>
@@ -404,32 +403,56 @@ function TrustStrip() {
   );
 }
 
+/** Feature-list icon: 20px lucide icon in a 40px soft tinted circle. */
+function IconCircle({
+  icon: Icon,
+  tone = "light",
+}: {
+  icon: LucideIcon;
+  tone?: "light" | "dark";
+}) {
+  return (
+    <span
+      className={cn(
+        "flex size-10 shrink-0 items-center justify-center rounded-full",
+        tone === "dark"
+          ? "bg-white/10 text-white"
+          : "bg-primary-soft text-primary",
+      )}
+    >
+      <Icon aria-hidden className="size-5" />
+    </span>
+  );
+}
+
 function FeaturedCourses() {
   return (
-    <section aria-labelledby="featured-title" className="border-y bg-surface">
+    <section aria-labelledby="featured-title" data-band="a">
       <div className={SECTION}>
-        <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <Reveal>
           <SectionHeading
             id="featured-title"
             eyebrow="Courses"
             title="Featured courses"
             description="Start with the free preview lessons, then enroll when you're ready."
           />
+        </Reveal>
+        <div className="mt-12">
+          <Suspense fallback={<CourseGridSkeleton />}>
+            <FeaturedGrid />
+          </Suspense>
+        </div>
+        <div className="mt-8 flex justify-center">
           <Link
             href="/courses"
             className={cn(
-              buttonVariants({ variant: "ghost" }),
-              "self-start px-3 text-primary sm:self-auto",
+              buttonVariants({ variant: "secondary", size: "lg" }),
+              "w-full sm:w-auto",
             )}
           >
             View all courses
             <ArrowRight aria-hidden />
           </Link>
-        </Reveal>
-        <div className="mt-10">
-          <Suspense fallback={<CourseGridSkeleton />}>
-            <FeaturedGrid />
-          </Suspense>
         </div>
       </div>
     </section>
@@ -440,80 +463,87 @@ async function FeaturedGrid() {
   const courses = await getFeaturedCourses(3);
   if (courses.length === 0) {
     return (
-      <p className="text-muted-foreground">New courses are coming soon.</p>
+      <p className="text-center text-muted-foreground">
+        New courses are coming soon.
+      </p>
     );
   }
   const stats = await getCourseStats(courses.map((c) => c.id));
-  return <CourseGrid courses={courses} stats={stats} />;
+  return (
+    <FeaturedCarousel
+      labels={courses.map((c) => c.title)}
+      items={courses.map((course, i) => (
+        <CourseCard
+          key={course.id}
+          course={course}
+          stats={stats[course.id]}
+          priority={i < 2}
+        />
+      ))}
+    />
+  );
 }
 
 function HowItWorks() {
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className={SECTION}>
-      <Reveal>
-        <SectionHeading
-          id="how-title"
-          eyebrow="How it works"
-          title="Three steps to your first lesson"
-          description="No card needed: pay by bank deposit and start learning as soon as we confirm it."
-        />
-      </Reveal>
-      <ol className="mt-10 grid gap-5 md:grid-cols-3">
-        {STEPS.map(({ icon: Icon, title, text }, i) => (
-          <li key={title}>
-            <Reveal delay={i * 80} className="h-full">
-              <div className="relative flex h-full card-lift flex-col gap-4 rounded-card border bg-surface p-6 shadow-card">
-                <div className="flex items-center justify-between">
-                  <span className="flex size-11 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-white">
-                    {i + 1}
-                  </span>
-                  <span className="flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
-                    <Icon aria-hidden className="size-6" />
-                  </span>
+    <section id="how-it-works" aria-labelledby="how-title" data-band="a">
+      <div className={SECTION}>
+        <Reveal>
+          <SectionHeading
+            id="how-title"
+            eyebrow="How it works"
+            title="Three steps to your first lesson"
+            description="No card needed: pay by bank deposit and start learning as soon as we confirm it."
+          />
+        </Reveal>
+        <ol className="mt-12 grid gap-6 md:grid-cols-3">
+          {STEPS.map(({ icon, title, text }, i) => (
+            <li key={title}>
+              <Reveal delay={i * 80} className="h-full">
+                <div className="relative flex h-full card-lift flex-col gap-4 rounded-card border bg-surface p-6 shadow-card">
+                  <div className="flex items-center justify-between">
+                    <span className="flex size-10 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">
+                      {i + 1}
+                    </span>
+                    <IconCircle icon={icon} />
+                  </div>
+                  <h3 className="text-h3">{title}</h3>
+                  <p className="text-base text-muted-foreground">{text}</p>
                 </div>
-                <h3 className="text-xl font-semibold">{title}</h3>
-                <p className="text-[16px] text-muted-foreground">{text}</p>
-              </div>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
 
 function InsideLesson() {
   return (
-    <section aria-labelledby="inside-title" className="border-y bg-surface">
-      <div
-        className={cn(
-          SECTION,
-          "grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14",
-        )}
-      >
-        <Reveal className="order-2 lg:order-1">
-          <LessonMock />
+    <section aria-labelledby="inside-title" data-band="a">
+      <div className={SECTION}>
+        <Reveal>
+          <SectionHeading
+            id="inside-title"
+            eyebrow="Inside a lesson"
+            title="Everything for the module in one place"
+          />
         </Reveal>
-        <div className="order-1 flex flex-col gap-8 lg:order-2">
+        <div className="mt-12 grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <Reveal>
-            <SectionHeading
-              id="inside-title"
-              eyebrow="Inside a lesson"
-              title="Everything for the module in one place"
-            />
+            <LessonMock />
           </Reveal>
-          <ul className="flex flex-col gap-5">
-            {LESSON_POINTS.map(({ icon: Icon, title, text }, i) => (
+          <ul className="flex flex-col gap-6">
+            {LESSON_POINTS.map(({ icon, title, text }, i) => (
               <li key={title}>
                 <Reveal delay={i * 60} className="flex gap-4">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-                    <Icon aria-hidden className="size-5" />
-                  </span>
-                  <span className="flex flex-col gap-0.5">
-                    <span className="font-heading text-lg font-semibold text-ink">
+                  <IconCircle icon={icon} />
+                  <span className="flex flex-col gap-1">
+                    <span className="font-heading text-lg font-semibold text-foreground">
                       {title}
                     </span>
-                    <span className="text-[15px] text-muted-foreground">
+                    <span className="text-base text-muted-foreground">
                       {text}
                     </span>
                   </span>
@@ -531,15 +561,15 @@ function WhyModulo() {
   return (
     <section
       aria-labelledby="why-title"
-      className="relative overflow-hidden bg-ink text-white"
+      data-band="dark"
+      className="relative isolate overflow-hidden bg-ink text-white"
     >
       <PhotoBackground photo={BACKGROUNDS.why} />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-ink/90"
       />
-      <WaveDivider className="relative rotate-180 text-surface" />
-      <div className="relative mx-auto max-w-page px-4 py-12 sm:px-6 lg:py-16">
+      <div className={cn(SECTION, "relative")}>
         <Reveal>
           <SectionHeading
             id="why-title"
@@ -548,23 +578,20 @@ function WhyModulo() {
             title="Built around your exams, not a textbook"
           />
         </Reveal>
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map(({ icon: Icon, title, text }, i) => (
+        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map(({ icon, title, text }, i) => (
             <li key={title}>
               <Reveal delay={i * 70} className="h-full">
-                <div className="flex h-full card-lift flex-col gap-3 rounded-card glass p-6">
-                  <span className="flex size-12 items-center justify-center rounded-full bg-gold/15 text-gold ring-1 ring-gold/30">
-                    <Icon aria-hidden className="size-5" />
-                  </span>
-                  <h3 className="text-lg font-semibold text-white">{title}</h3>
-                  <p className="text-[15px] text-on-dark">{text}</p>
+                <div className="flex h-full card-lift flex-col gap-4 rounded-card glass p-6">
+                  <IconCircle icon={icon} tone="dark" />
+                  <h3 className="text-h3 text-white">{title}</h3>
+                  <p className="text-base text-on-dark">{text}</p>
                 </div>
               </Reveal>
             </li>
           ))}
         </ul>
       </div>
-      <WaveDivider flip className="relative text-background" />
     </section>
   );
 }
@@ -572,70 +599,69 @@ function WhyModulo() {
 function MeetTutor() {
   const { tutor } = brand;
   return (
-    <section aria-labelledby="tutor-title" className={SECTION}>
-      <Reveal>
-        <div className="grid items-center gap-8 rounded-band border bg-surface p-6 shadow-card sm:p-10 md:grid-cols-[auto_1fr] md:gap-12">
-          {/* TODO: your photo is brand.tutor.photo in src/config/brand.ts (square, in public/). */}
-          <div className="relative mx-auto size-40 shrink-0 overflow-hidden rounded-band bg-primary-soft sm:size-48 md:mx-0">
-            {tutor.photo ? (
-              <Image
-                src={tutor.photo}
-                alt={`${tutor.name}, ${brand.name} tutor`}
-                fill
-                sizes="192px"
-                className="object-cover"
-              />
-            ) : (
-              <span
-                aria-hidden
-                className="flex size-full items-center justify-center font-heading text-6xl font-bold text-primary"
-              >
-                {initialsOf(tutor.name)}
-              </span>
-            )}
-          </div>
-          <div className="flex flex-col items-start gap-4">
-            <p className="text-sm font-semibold tracking-wide text-primary uppercase">
-              Meet your tutor
-            </p>
-            <div>
-              <h2 id="tutor-title" className="text-title">
-                {tutor.name}
-              </h2>
-              <p className="mt-1 font-medium text-muted-foreground">
-                {tutor.degree}
-              </p>
+    <section aria-labelledby="tutor-title" data-band="b">
+      <div className={SECTION}>
+        <Reveal>
+          <div className="grid items-center gap-8 rounded-band border bg-surface p-6 shadow-card sm:p-12 md:grid-cols-[auto_1fr] md:gap-12">
+            {/* TODO: your photo is brand.tutor.photo in src/config/brand.ts (square, in public/). */}
+            <div className="relative mx-auto size-40 shrink-0 overflow-hidden rounded-band bg-primary-soft sm:size-48 md:mx-0">
+              {tutor.photo ? (
+                <Image
+                  src={tutor.photo}
+                  alt={`${tutor.name}, ${brand.name} tutor`}
+                  fill
+                  sizes="192px"
+                  className="object-cover"
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex size-full items-center justify-center font-heading text-6xl font-bold text-primary"
+                >
+                  {initialsOf(tutor.name)}
+                </span>
+              )}
             </div>
-            {/* TODO: replace with your own intro (2–3 lines) in src/config/brand.ts. */}
-            {tutor.intro.map((line) => (
-              <p key={line} className="text-lead text-ink/85">
-                {line}
-              </p>
-            ))}
-            <a
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant: "secondary" })}
-            >
-              <MessageCircle aria-hidden className="text-[#1DA851]" />
-              Message {brand.tutorName} on WhatsApp
-            </a>
+            <div className="flex flex-col items-start gap-4">
+              <p className={eyebrowClass()}>Meet your tutor</p>
+              <div>
+                <h2 id="tutor-title" className="text-title">
+                  {tutor.name}
+                </h2>
+                <p className="mt-1 font-medium text-muted-foreground">
+                  {tutor.degree}
+                </p>
+              </div>
+              {/* TODO: replace with your own intro (2–3 lines) in src/config/brand.ts. */}
+              {tutor.intro.map((line) => (
+                <p key={line} className="text-lead text-foreground/85">
+                  {line}
+                </p>
+              ))}
+              <a
+                href={whatsappLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "secondary" }),
+                  "w-full sm:w-auto",
+                )}
+              >
+                <MessageCircle aria-hidden className="text-[#1DA851]" />
+                Message {brand.tutorName} on WhatsApp
+              </a>
+            </div>
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      </div>
     </section>
   );
 }
 
 function FaqSection() {
   return (
-    <section
-      id="faq"
-      aria-labelledby="faq-title"
-      className="border-t bg-surface"
-    >
-      <div className={cn(SECTION, "grid gap-10 lg:grid-cols-[0.8fr_1.2fr]")}>
+    <section id="faq" aria-labelledby="faq-title" data-band="b">
+      <div className={SECTION}>
         <Reveal>
           <SectionHeading
             id="faq-title"
@@ -644,7 +670,7 @@ function FaqSection() {
             description="Something else on your mind? Message us on WhatsApp."
           />
         </Reveal>
-        <Reveal>
+        <Reveal className="mx-auto mt-12 max-w-3xl">
           <FaqList items={FAQS} />
         </Reveal>
       </div>
@@ -656,17 +682,18 @@ function FinalCta() {
   return (
     <section
       aria-labelledby="cta-title"
-      className="bg-surface px-4 pb-16 sm:px-6 lg:pb-24"
+      data-band="b"
+      className="px-4 py-16 sm:px-6 lg:py-24"
     >
       <Reveal>
-        <div className="relative mx-auto max-w-page overflow-hidden rounded-band bg-primary text-white shadow-lift">
+        <div className="relative mx-auto max-w-page overflow-hidden rounded-band bg-navy text-white shadow-lift">
           <PhotoBackground
             photo={BACKGROUNDS.cta}
             sizes="(min-width: 1248px) 1200px, 100vw"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-primary/85"
+            className="pointer-events-none absolute inset-0 bg-navy/85"
           />
           <div className="relative flex flex-col items-start gap-6 px-6 py-12 sm:px-12 sm:py-16 md:flex-row md:items-center md:justify-between">
             <div className="flex max-w-xl flex-col gap-2">
@@ -678,7 +705,8 @@ function FinalCta() {
                 we&apos;ll send you the next session.
               </p>
             </div>
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row md:flex-col lg:flex-row">
+            <div className="flex w-full flex-col gap-4 sm:w-auto sm:flex-row md:flex-col lg:flex-row">
+              {/* The one gold call to action on this screen. */}
               <a
                 href={whatsappLink(FREE_SESSION_MESSAGE)}
                 target="_blank"

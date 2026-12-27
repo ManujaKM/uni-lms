@@ -11,6 +11,7 @@ import {
   SubmitButton,
 } from "@/components/auth/form-parts";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { submitLead } from "@/lib/leads/actions";
 import type { LeadFormState } from "@/lib/leads/validation";
 
@@ -27,15 +28,15 @@ export function LeadForm({
   if (state.done) {
     return (
       <div role="status" className="flex h-full flex-col justify-center gap-4">
-        <p className="font-heading text-xl font-semibold text-ink">
+        <p className="font-heading text-h3 font-semibold text-foreground">
           Thanks! Your practice set is ready.
         </p>
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col gap-4 sm:flex-row">
           <a
             href={state.done.pdfUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonVariants({ size: "lg" })}
+            className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}
           >
             <Download aria-hidden />
             Download the PDF
@@ -110,8 +111,8 @@ export function LeadForm({
           autoComplete="off"
         />
       </div>
-      <div className="grid gap-1.5">
-        <div className="flex items-start gap-3">
+      <div className="grid gap-2">
+        <div className="flex items-start gap-4">
           <input
             id="consent"
             name="consent"
@@ -119,9 +120,9 @@ export function LeadForm({
             defaultChecked={v?.consent === "on"}
             aria-invalid={fe?.consent ? true : undefined}
             aria-describedby={fe?.consent ? "consent-error" : undefined}
-            className="mt-0.5 size-5 shrink-0 accent-primary"
+            className="mt-1 size-5 shrink-0 accent-primary"
           />
-          <label htmlFor="consent" className="text-sm text-ink">
+          <label htmlFor="consent" className="text-sm text-foreground">
             Send me the practice set and contact me on WhatsApp about courses. I
             can ask you to stop at any time.
           </label>

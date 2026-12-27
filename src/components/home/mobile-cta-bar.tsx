@@ -54,15 +54,15 @@ export function MobileCtaBar() {
       inert={!show}
       aria-hidden={!show}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 md:hidden",
+        "fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink/95 px-4 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 md:hidden",
         show ? "translate-y-0" : "translate-y-full",
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4">
         <Link
           href="/courses"
           className={cn(
-            buttonVariants({ variant: "gold", size: "lg" }),
+            buttonVariants({ variant: "white", size: "lg" }),
             "flex-1",
           )}
         >

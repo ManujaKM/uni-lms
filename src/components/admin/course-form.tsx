@@ -92,7 +92,7 @@ export function CourseForm({ course }: { course?: Course }) {
       />
 
       <fieldset className="grid gap-5 rounded-card border p-4 sm:p-5">
-        <legend className="px-1 text-sm font-semibold text-ink">
+        <legend className="px-1 text-sm font-semibold text-foreground">
           Module details and card
         </legend>
         <div className="grid gap-5 sm:grid-cols-2">

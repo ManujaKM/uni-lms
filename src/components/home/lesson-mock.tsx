@@ -52,7 +52,7 @@ export function LessonMock() {
               <span className="mt-1 text-gold">T(n) = 2T(n/2) + O(n)</span>
             </div>
             <span className="relative flex size-12 items-center justify-center rounded-full bg-white/95 shadow-lift">
-              <Play className="ml-0.5 size-5 fill-primary text-primary" />
+              <Play className="ml-0.5 size-5 fill-navy text-navy" />
             </span>
             {/* watermark, as in the real player */}
             <span className="absolute top-3 right-3 text-[9px] text-white/30">
@@ -69,10 +69,10 @@ export function LessonMock() {
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="font-heading text-[15px] font-semibold text-ink">
+            <p className="font-heading text-[15px] font-semibold text-foreground">
               Sorting: merge sort
             </p>
-            <span className="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-white">
+            <span className="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground">
               Mark complete
             </span>
           </div>
@@ -97,8 +97,8 @@ export function LessonMock() {
                     l.icon === "done"
                       ? "flex size-5 shrink-0 items-center justify-center rounded-full bg-success-soft text-success"
                       : l.icon === "play"
-                        ? "flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-white"
-                        : "flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-ink"
+                        ? "flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                        : "flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground"
                   }
                 >
                   {l.icon === "done" && (
@@ -110,7 +110,7 @@ export function LessonMock() {
                   {l.icon === "pdf" && <FileText className="size-3" />}
                   {l.icon === "live" && <Radio className="size-3" />}
                 </span>
-                <span className="truncate text-[11px] font-medium text-ink">
+                <span className="truncate text-[11px] font-medium text-foreground">
                   {l.title}
                 </span>
               </li>

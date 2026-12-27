@@ -88,7 +88,7 @@ function AdminRow({ course }: { course: DashboardItem }) {
       </span>
 
       <p
-        className="line-clamp-2 self-center text-sm leading-snug font-semibold text-ink [grid-area:title]"
+        className="line-clamp-2 self-center text-sm leading-snug font-semibold text-foreground [grid-area:title]"
         title={course.title}
       >
         {course.title}
@@ -98,7 +98,7 @@ function AdminRow({ course }: { course: DashboardItem }) {
         {course.code && (
           <>
             <span
-              className="font-mono text-[13px] font-medium text-ink [grid-area:code]"
+              className="font-mono text-[13px] font-medium text-foreground [grid-area:code]"
               data-testid="course-code"
             >
               {course.code}
@@ -150,7 +150,9 @@ function AdminRow({ course }: { course: DashboardItem }) {
         <span className="[grid-area:stat]">
           <Badge
             variant={course.isPublished ? "default" : "neutral"}
-            className={cn(course.isPublished && "bg-primary text-white")}
+            className={cn(
+              course.isPublished && "bg-primary text-primary-foreground",
+            )}
             data-testid="course-status"
           >
             {course.isPublished ? "Published" : "Draft"}

@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { TrackEvent } from "@/components/analytics/track-event";
+import { CourseCover, CoverBackdrop } from "@/components/courses/course-cover";
 import { Curriculum } from "@/components/courses/curriculum";
 import {
   EnrollCard,
@@ -34,7 +35,7 @@ import {
   yearLabel,
 } from "@/lib/courses/format";
 import { getCourseBySlug, getPublishedSlugs } from "@/lib/courses/queries";
-import { courseArt, courseKind } from "@/lib/courses/subject";
+import { courseKind } from "@/lib/courses/subject";
 import { siteConfig } from "@/lib/site";
 
 // Prebuild every published course. New courses render on first visit and are
@@ -109,7 +110,6 @@ export default async function CoursePage({
     lessons.find((l) => l.isFreePreview && l.type !== "live");
   const counts: LessonCounts = { video: 0, pdf: 0, live: 0 };
   lessons.forEach((l) => counts[l.type]++);
-  const art = courseArt(course);
   const codeLine = courseCodeLine(course);
   const intro = course.description?.split(/\n\s*\n/)[0];
   const learn = sections.map((s) => s.title).slice(0, 8);
@@ -143,27 +143,15 @@ export default async function CoursePage({
       />
 
       {/* Hero band in the course tint */}
-      <header
-        className="relative overflow-hidden border-b"
-        style={{ backgroundColor: art.tint }}
-      >
-        <div
-          aria-hidden
-          className="absolute inset-0 [background-image:radial-gradient(rgb(11_21_51/0.07)_1px,transparent_1px)] [background-size:18px_18px]"
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -right-6 -bottom-10 font-heading text-[180px] leading-none font-bold text-primary opacity-[0.12] select-none sm:text-[240px]"
-        >
-          {art.symbol}
-        </span>
-        <div className="relative mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:pt-8 lg:pb-14">
+      <header className="relative isolate overflow-hidden">
+        <CoverBackdrop course={course} />
+        <div className="relative mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 lg:pt-8 lg:pb-12">
           <nav aria-label="Breadcrumb" className="mb-6">
-            <ol className="flex items-center gap-1 text-sm font-medium text-ink/70">
+            <ol className="flex items-center gap-1 text-sm font-medium text-foreground/70">
               <li>
                 <Link
                   href="/courses"
-                  className="rounded px-1 py-0.5 hover:text-ink hover:underline"
+                  className="rounded px-1 py-1 hover:text-foreground hover:underline"
                 >
                   Courses
                 </Link>
@@ -174,63 +162,70 @@ export default async function CoursePage({
               <li>
                 <Link
                   href={`/courses?university=${encodeURIComponent(course.university)}`}
-                  className="rounded px-1 py-0.5 hover:text-ink hover:underline"
+                  className="rounded px-1 py-1 hover:text-foreground hover:underline"
                 >
                   {course.university}
                 </Link>
               </li>
             </ol>
           </nav>
-          <div className="flex max-w-3xl flex-col gap-4">
-            <div className="flex flex-wrap gap-2">
-              <Badge
-                variant={
-                  courseKind(course) === "Crash course" ? "gold" : "outline"
-                }
-                className="border-transparent"
-              >
-                {courseKind(course)}
-              </Badge>
-              {previewCount > 0 && (
-                <Badge variant="gold">
-                  <PlayCircle aria-hidden />
-                  Free preview
+          <div className="flex items-center justify-between gap-12">
+            <div className="flex max-w-3xl flex-col gap-4">
+              <div className="flex flex-wrap gap-2">
+                <Badge
+                  variant={
+                    courseKind(course) === "Crash course" ? "gold" : "outline"
+                  }
+                  className="border-transparent"
+                >
+                  {courseKind(course)}
                 </Badge>
+                {previewCount > 0 && (
+                  <Badge variant="gold">
+                    <PlayCircle aria-hidden />
+                    Free preview
+                  </Badge>
+                )}
+              </div>
+              {codeLine && (
+                <p
+                  className="text-sm font-semibold tracking-wide text-primary"
+                  data-testid="course-code"
+                >
+                  {codeLine}
+                </p>
               )}
-            </div>
-            {codeLine && (
-              <p
-                className="text-sm font-semibold tracking-wide text-primary"
-                data-testid="course-code"
-              >
-                {codeLine}
-              </p>
-            )}
-            <h1 className="text-display">{course.title}</h1>
-            {intro && (
-              <p className="max-w-2xl text-lead text-ink/80">
-                {excerpt(intro, 220)}
-              </p>
-            )}
-            <ul className="flex flex-wrap gap-2 pt-1">
-              <MetaChip icon={GraduationCap}>{course.university}</MetaChip>
-              <MetaChip>
-                {yearLabel(course.year)} · {semesterLabel(course.semester)}
-              </MetaChip>
-              <MetaChip icon={BookOpen}>
-                {lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}
-              </MetaChip>
-              {counts.live > 0 && (
-                <MetaChip icon={CalendarClock}>
-                  {counts.live} live {counts.live === 1 ? "class" : "classes"}
+              <h1 className="text-display">{course.title}</h1>
+              {intro && (
+                <p className="max-w-2xl text-lead text-foreground/80">
+                  {excerpt(intro, 220)}
+                </p>
+              )}
+              <ul className="flex flex-wrap gap-2 pt-1">
+                <MetaChip icon={GraduationCap}>{course.university}</MetaChip>
+                <MetaChip>
+                  {yearLabel(course.year)} · {semesterLabel(course.semester)}
                 </MetaChip>
-              )}
-            </ul>
+                <MetaChip icon={BookOpen}>
+                  {lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}
+                </MetaChip>
+                {counts.live > 0 && (
+                  <MetaChip icon={CalendarClock}>
+                    {counts.live} live {counts.live === 1 ? "class" : "classes"}
+                  </MetaChip>
+                )}
+              </ul>
+            </div>
+            <CourseCover
+              course={course}
+              size="hero"
+              className="hidden size-64 shrink-0 rounded-band shadow-lift ring-1 ring-navy/10 lg:flex dark:ring-white/10"
+            />
           </div>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_360px] lg:items-start lg:py-14">
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_360px] lg:items-start lg:py-12">
         <div className="flex min-w-0 flex-col gap-12">
           {/* Enrolled students: continue link + course announcements. */}
           <Suspense fallback={null}>
@@ -238,17 +233,17 @@ export default async function CoursePage({
           </Suspense>
 
           {learn.length > 0 && (
-            <section aria-labelledby="learn" className="flex flex-col gap-5">
-              <h2 id="learn" className="text-2xl font-bold">
+            <section aria-labelledby="learn" className="flex flex-col gap-6">
+              <h2 id="learn" className="text-h3 font-bold">
                 What you&apos;ll learn
               </h2>
-              <ul className="grid gap-3 rounded-card border bg-surface p-6 shadow-card sm:grid-cols-2">
+              <ul className="grid gap-4 rounded-card border bg-surface p-6 shadow-card sm:grid-cols-2">
                 {learn.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                  <li key={item} className="flex items-start gap-4">
+                    <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
                       <Check aria-hidden className="size-3.5" strokeWidth={3} />
                     </span>
-                    <span className="text-[16px] text-ink">{item}</span>
+                    <span className="text-base text-foreground">{item}</span>
                   </li>
                 ))}
               </ul>
@@ -259,13 +254,13 @@ export default async function CoursePage({
             <section
               id="preview"
               aria-labelledby="preview-title"
-              className="flex scroll-mt-24 flex-col gap-5"
+              className="flex scroll-mt-24 flex-col gap-6"
             >
               <div>
-                <h2 id="preview-title" className="text-2xl font-bold">
+                <h2 id="preview-title" className="text-h3 font-bold">
                   Try a free lesson
                 </h2>
-                <p className="mt-1 text-[16px] text-muted-foreground">
+                <p className="mt-1 text-base text-muted-foreground">
                   No account needed. See how the course is taught before you
                   enroll.
                 </p>
@@ -282,12 +277,12 @@ export default async function CoursePage({
             </section>
           )}
 
-          <section aria-labelledby="curriculum" className="flex flex-col gap-5">
+          <section aria-labelledby="curriculum" className="flex flex-col gap-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="curriculum" className="text-2xl font-bold">
+              <h2 id="curriculum" className="text-h3 font-bold">
                 Curriculum
               </h2>
-              <p className="text-[15px] text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 {sections.length}{" "}
                 {sections.length === 1 ? "section" : "sections"} · {lessonCount}{" "}
                 {lessonCount === 1 ? "lesson" : "lessons"}
@@ -299,10 +294,10 @@ export default async function CoursePage({
 
           {course.description && (
             <section aria-labelledby="about" className="flex flex-col gap-4">
-              <h2 id="about" className="text-2xl font-bold">
+              <h2 id="about" className="text-h3 font-bold">
                 About this course
               </h2>
-              <div className="text-[16px] leading-relaxed whitespace-pre-line text-ink/85">
+              <div className="text-base leading-relaxed whitespace-pre-line text-foreground/85">
                 {course.description}
               </div>
             </section>
@@ -310,8 +305,8 @@ export default async function CoursePage({
 
           <TutorMini />
 
-          <section aria-labelledby="course-faq" className="flex flex-col gap-5">
-            <h2 id="course-faq" className="text-2xl font-bold">
+          <section aria-labelledby="course-faq" className="flex flex-col gap-6">
+            <h2 id="course-faq" className="text-h3 font-bold">
               Common questions
             </h2>
             <FaqList items={COURSE_FAQS} />
@@ -343,8 +338,8 @@ function MetaChip({
   children: React.ReactNode;
 }) {
   return (
-    <li className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface/80 px-3.5 text-sm font-semibold text-ink shadow-card">
-      {Icon && <Icon aria-hidden className="size-4 text-ink/70" />}
+    <li className="inline-flex h-9 items-center gap-2 rounded-full bg-surface/80 px-4 text-sm font-semibold text-foreground shadow-card">
+      {Icon && <Icon aria-hidden className="size-4 text-foreground/70" />}
       {children}
     </li>
   );
@@ -355,7 +350,7 @@ function TutorMini() {
   return (
     <section
       aria-label="Your tutor"
-      className="flex items-center gap-4 rounded-card border bg-surface p-5 shadow-card"
+      className="flex items-center gap-4 rounded-card border bg-surface p-6 shadow-card"
     >
       {tutor.photo ? (
         <Image
@@ -368,19 +363,19 @@ function TutorMini() {
       ) : (
         <span
           aria-hidden
-          className="flex size-14 shrink-0 items-center justify-center rounded-card bg-primary-soft font-heading text-xl font-bold text-primary"
+          className="flex size-14 shrink-0 items-center justify-center rounded-card bg-primary-soft font-heading text-h3 font-bold text-primary"
         >
           {initialsOf(tutor.name)}
         </span>
       )}
       <div>
-        <p className="text-[13px] font-semibold tracking-wide text-primary uppercase">
+        <p className="text-sm font-semibold tracking-wide text-primary uppercase">
           Your tutor
         </p>
-        <p className="font-heading text-lg font-semibold text-ink">
+        <p className="font-heading text-lg font-semibold text-foreground">
           {tutor.name}
         </p>
-        <p className="text-[15px] text-muted-foreground">{tutor.degree}</p>
+        <p className="text-base text-muted-foreground">{tutor.degree}</p>
       </div>
     </section>
   );

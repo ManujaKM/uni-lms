@@ -17,11 +17,11 @@ export function LegalPage({
         Last updated {updated}
       </p>
       {/* TODO: replace this draft with your reviewed policy text, then remove this notice. */}
-      <p className="mt-6 rounded-lg border border-warning/30 bg-warning-soft px-4 py-3 text-[15px] text-warning">
+      <p className="mt-6 rounded-lg border border-warning/30 bg-warning-soft px-4 py-4 text-base text-warning">
         This page is a draft and will be finalised before launch. Questions?
         Message us on WhatsApp.
       </p>
-      <div className="mt-8 flex flex-col gap-4 text-[16px] text-ink/90 [&_h2]:mt-6 [&_h2]:font-heading [&_h2]:text-xl [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5">
+      <div className="mt-8 flex flex-col gap-4 text-base text-foreground/90 [&_h2]:mt-6 [&_h2]:font-heading [&_h2]:text-h3 [&_h2]:font-semibold [&_li]:ml-6 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">
         {children}
       </div>
     </div>
