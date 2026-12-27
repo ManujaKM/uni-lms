@@ -399,3 +399,11 @@ body:has(#splash:not([data-skip])) .hero-underline {
     stroke-dashoffset: 0;
   }
 }
+
+/* Phones: the home page's sticky CTA bar (components/home/mobile-cta-bar.tsx)
+   replaces the floating WhatsApp button while it shows. */
+@media (max-width: 767px) {
+  body[data-mobile-cta] [data-whatsapp-fab] {
+    display: none;
+  }
+}

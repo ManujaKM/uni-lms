@@ -389,6 +389,60 @@ export type Database = {
         ];
       };
       /** Signed-in sessions (device limit). Written only by register_session(). */
+      site_settings: {
+        Row: {
+          key: string;
+          value: Json;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          key: string;
+          value: Json;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          key?: string;
+          value?: Json;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
+      leads: {
+        Row: {
+          id: string;
+          name: string;
+          phone: string;
+          email: string | null;
+          university: string;
+          resource: string;
+          consent: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          phone: string;
+          email?: string | null;
+          university: string;
+          resource: string;
+          consent: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          phone?: string;
+          email?: string | null;
+          university?: string;
+          resource?: string;
+          consent?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       user_sessions: {
         Row: {
           session_id: string;
@@ -462,6 +516,19 @@ export type Database = {
       can_read_lesson_file: {
         Args: { p_object_name: string };
         Returns: boolean;
+      };
+      /** Public parts of future live lessons on published courses (no links). */
+      get_upcoming_live_classes: {
+        Args: { p_limit?: number };
+        Returns: {
+          lesson_id: string;
+          lesson_title: string;
+          live_at: string;
+          course_title: string;
+          course_code: string | null;
+          course_slug: string;
+          university: string;
+        }[];
       };
       get_course_outline: {
         Args: { p_course_id: string };

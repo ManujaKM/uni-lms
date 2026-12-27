@@ -21,7 +21,7 @@ export function WhatsAppFab() {
   // Course pages have a sticky enroll bar at the bottom on phones.
   const raised = /^\/courses\/[^/]+$/.test(pathname);
   return (
-    <aside aria-label="Chat with us">
+    <aside aria-label="Chat with us" data-whatsapp-fab>
       <a
         href={whatsappLink()}
         target="_blank"

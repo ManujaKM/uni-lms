@@ -27,6 +27,12 @@ import { CampusStrip } from "@/components/home/campus-strip";
 import { CourseMarquee } from "@/components/home/course-marquee";
 import { ExamCountdown } from "@/components/home/exam-countdown";
 import { FaqList, type Faq } from "@/components/home/faq-list";
+import { LeadMagnet } from "@/components/home/lead-magnet";
+import { LiveClasses } from "@/components/home/live-classes";
+import { MobileCtaBar } from "@/components/home/mobile-cta-bar";
+import { PaymentSteps } from "@/components/home/payment-steps";
+import { Pricing } from "@/components/home/pricing";
+import { SampleLesson } from "@/components/home/sample-lesson";
 import { HeroBackground } from "@/components/home/hero-background";
 import { LessonMock } from "@/components/home/lesson-mock";
 import {
@@ -185,6 +191,7 @@ export default function HomePage() {
       />
       <Hero />
       <TrustStrip />
+      <SampleLesson className="bg-background" />
       <CampusStrip />
       <Suspense fallback={<div className="h-[54px] border-y bg-surface" />}>
         <CourseMarquee />
@@ -195,13 +202,20 @@ export default function HomePage() {
       <FeaturedCourses />
       <HowItWorks />
       <InsideLesson />
+      <Suspense>
+        <LiveClasses />
+      </Suspense>
       <WhyModulo />
       <Suspense>
         <ExamCountdown />
       </Suspense>
       <MeetTutor />
+      <Pricing className="border-t bg-background" />
+      <PaymentSteps className="bg-background" />
       <FaqSection />
+      <LeadMagnet className="border-t bg-background" />
       <FinalCta />
+      <MobileCtaBar />
     </>
   );
 }

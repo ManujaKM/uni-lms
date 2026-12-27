@@ -18,6 +18,8 @@ export const RATE_LIMITS = {
   resetPerEmail: { limit: 3, windowSeconds: 60 * 60 },
   resetPerIp: { limit: 10, windowSeconds: 60 * 60 },
   slipPerUser: { limit: 5, windowSeconds: 60 * 60 },
+  leadPerIp: { limit: 5, windowSeconds: 60 * 60 },
+  leadPerPhone: { limit: 3, windowSeconds: 24 * 60 * 60 },
 } as const;
 
 type Rule = { key: string; limit: number; windowSeconds: number };

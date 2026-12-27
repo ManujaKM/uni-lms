@@ -156,6 +156,23 @@ Defined in `supabase/migrations/20261221000000_initial_schema.sql`.
   re-running never overwrites price, publish status, description or slug). New courses use the
   module code as `short_code` too.
 
+## Site settings and leads
+
+Migration `20261228000000_site_settings_and_leads.sql`.
+
+- `site_settings` (key → JSON; public read, admin write). Keys: `announcement_bar` (text, link, end
+  date; bar above the header on every page, dismissible), `home_sample` (free-preview video lesson +
+  3 points), `bundle_discount_percent`, `approval_hours`, `lead_magnet` (title, description, PDF link,
+  WhatsApp channel). Schemas/defaults in `src/lib/settings/schema.ts` (invalid or missing values fall
+  back to defaults); cached read `getSiteSettings()` (tag `settings`); admin form `/admin/settings`
+  (`saveSiteSettings`, calls `updateTag("settings")`). Sections with nothing set hide themselves.
+- `leads` (free resource form): no insert policy; `submitLead` (server action, zod, honeypot, rate
+  limits 5/hour per IP and 3/day per phone) inserts with the service role. Admin read/delete only.
+  `/admin/leads` lists them; `/admin/leads/export` downloads a CSV (formula-safe cells).
+- `get_upcoming_live_classes(p_limit)`: security definer, returns only title/time/course of future
+  live lessons on published courses (never `live_url`).
+- Semester bundle checkout is not built yet: plan in `docs/plans/bundles.md`.
+
 ## Admin panel
 
 - `/admin` (dashboard counts), `/admin/courses` (list, publish/unpublish, delete),
@@ -317,10 +334,13 @@ other users' payments, enrollments, progress, sessions or profiles.
   transparent with white text until scrolled 40px, via the CSS-only `on-hero:` variant in globals.css;
   Ken Burns zoom; radial navy overlay; module search `components/home/module-search.tsx`: combobox over
   published courses, submits to `/courses?q=&university=`, matcher shared with /courses in
-  `lib/courses/search.ts`; "Popular" chips = first 4 featured courses; glass floating cards xl+ only), trust strip, campus strip (`components/home/campus-strip.tsx`, data in
+  `lib/courses/search.ts`; "Popular" chips = first 4 featured courses; glass floating cards xl+ only), trust strip,
+  free sample lesson (`sample-lesson.tsx`), campus strip (`components/home/campus-strip.tsx`, data in
   `src/data/campuses.ts`), course marquee, study path (`study-path.tsx`, published courses per term),
-  featured, how it works, inside a lesson (`lesson-mock.tsx`), Why Modulo (photo + `glass` cards),
-  exam countdown (`EXAM_DATE` in brand.ts; null hides it), tutor, FAQ, CTA band. Content width
+  featured, how it works, inside a lesson (`lesson-mock.tsx`), upcoming live classes (`live-classes.tsx`),
+  Why Modulo (photo + `glass` cards), exam countdown (`EXAM_DATE` in brand.ts; null hides it), tutor,
+  pricing (`pricing.tsx`), how payment works (`payment-steps.tsx`), FAQ, free resource (`lead-magnet.tsx`),
+  CTA band, and a phone-only sticky CTA bar (`mobile-cta-bar.tsx`; hides the WhatsApp button while shown). Content width
   `max-w-page` (1200px), sections `py-16 lg:py-24`. Button variants `gold` and `outline-white` are for
   dark backgrounds only.
 - **Photos**: `src/data/photoCredits.ts` holds every photo (path, size, blur placeholder, author, licence,

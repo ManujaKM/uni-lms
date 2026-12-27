@@ -10,6 +10,8 @@ const LINKS = [
   { href: "/admin/courses", label: "Courses" },
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/announcements", label: "Announcements" },
+  { href: "/admin/leads", label: "Leads" },
+  { href: "/admin/settings", label: "Home page" },
 ];
 
 export function AdminNav() {

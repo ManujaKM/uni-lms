@@ -218,3 +218,53 @@ export async function getFreePreviewLesson(lessonId: string, courseId: string) {
   if (error) return null;
   return data;
 }
+
+/**
+ * The home page sample lesson (setting home_sample.lesson_id): its title and
+ * course, without media fields. Read as anon, so RLS returns it only while it
+ * is a free preview; it must also be a video on a published course. Media are
+ * signed per request with getFreePreview().
+ */
+export async function getHomeSampleLesson(lessonId: string) {
+  "use cache";
+  cacheTag(COURSES_TAG);
+  cacheLife("hours");
+
+  const { data, error } = await createPublicClient()
+    .from("lessons")
+    .select(
+      "id, title, type, is_free_preview, sections!inner(course_id, courses!inner(id, title, code, slug, university, is_published))",
+    )
+    .eq("id", lessonId)
+    .eq("is_free_preview", true)
+    .maybeSingle();
+  if (error || !data) return null;
+  const course = data.sections.courses;
+  if (data.type !== "video" || !course.is_published) return null;
+  return {
+    lessonId: data.id,
+    lessonTitle: data.title,
+    course: {
+      id: course.id,
+      title: course.title,
+      code: course.code,
+      slug: course.slug,
+      university: course.university,
+    },
+  };
+}
+
+/** Next live classes (public parts only, via get_upcoming_live_classes). */
+export async function getUpcomingLiveClasses(limit = 3) {
+  "use cache";
+  cacheTag(COURSES_TAG);
+  cacheLife("minutes");
+
+  const { data, error } = await createPublicClient().rpc(
+    "get_upcoming_live_classes",
+    { p_limit: limit },
+  );
+  if (error || !data) return [];
+  const now = Date.now();
+  return data.filter((c) => Date.parse(c.live_at) > now);
+}
